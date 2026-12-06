@@ -1196,6 +1196,10 @@ nav.tabs button.on{color:var(--inchiostro);font-weight:650}
 /* come Planter: il grigio del piano parte con gli angoli tondi sul
    bianco della testata */
 body.vista-piano{background:var(--carta)}
+#agg-barra{position:fixed;left:12px;right:12px;bottom:calc(84px + env(safe-area-inset-bottom));z-index:90;
+  display:flex;align-items:center;justify-content:space-between;gap:10px;padding:10px 10px 10px 16px;
+  background:#1c1c1e;color:#fff;border-radius:16px;box-shadow:0 8px 24px rgba(0,0,0,.2);font-size:.92rem}
+#agg-barra button{background:var(--pl-arancio);color:#fff;border:0;border-radius:999px;padding:9px 16px;font:inherit;font-weight:700}
 .foglio{background:var(--pl-fondo);margin:0 -18px;padding:6px 18px 120px;border-radius:22px 22px 0 0;min-height:70vh}
 .gstrip{margin:0 -8px}
 .gs-dd{gap:0}
@@ -1545,7 +1549,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'c3c6eb52ca';
+const VERSIONE = 'a2f67c5ebb';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -18095,6 +18099,30 @@ render();
 /* la nuvola parte dopo il primo disegno: se online c'e un piano piu
    nuovo, lo sostituisce e ridisegna */
 avviaNuvola();
+
+/* L'AGGIORNAMENTO DA SOLO (6 dicembre 2026). Aperto dalla schermata
+   Home, Vegian e una web app senza barra: non si puo ricaricare tirando
+   giu, e iPhone tiene la pagina vecchia anche dopo il caricamento su
+   GitHub. Allora e l'app a guardare: all'apertura e ogni volta che torna
+   in primo piano legge la pagina pubblicata senza cache e, se il timbro
+   della build e diverso, mostra una barra "Aggiorna". */
+let AGG_VISTO = null;
+async function controllaAggiornamento(){
+  if(!/^https?:/.test(location.protocol) || /^__/.test(VERSIONE)) return;
+  try{
+    const url = location.pathname + '?controllo=' + Date.now();
+    const t = await (await fetch(url, {cache: 'no-store'})).text();
+    const m = t.match(/const VERSIONE = '([0-9a-f]{6,})'/);
+    if(!m || m[1] === VERSIONE || m[1] === AGG_VISTO) return;
+    AGG_VISTO = m[1];
+    let b = document.getElementById('agg-barra');
+    if(!b){ b = document.createElement('div'); b.id = 'agg-barra'; document.body.appendChild(b); }
+    b.innerHTML = '<span>C\'è una versione nuova di Vegian</span><button type="button">Aggiorna</button>';
+    b.querySelector('button').onclick = () => location.replace(location.pathname + '?v=' + m[1]);
+  }catch(e){ /* offline: si riprova al prossimo ritorno */ }
+}
+setTimeout(controllaAggiornamento, 1500);
+document.addEventListener('visibilitychange', () => { if(!document.hidden) controllaAggiornamento(); });
 
 </script>
 </body>
