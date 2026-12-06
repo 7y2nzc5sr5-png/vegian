@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="apple-mobile-web-app-title" content="Vegian">
@@ -63,6 +63,15 @@ h1,h2,h3{margin:0;font-weight:650;letter-spacing:-.02em;line-height:1.25}
 h1{font-size:1.55rem} h2{font-size:1.15rem} h3{font-size:1rem}
 button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
 input,select,textarea{font:inherit;color:inherit}
+/* IL TELEFONO NON DEVE INGRANDIRE LA PAGINA DA SE (6 dicembre: scheda della
+   ricetta "decentrata", ingrandita e spostata di lato). Su iPhone succede in
+   due modi: toccando due volte di fila un pulsante (le linguette
+   Ingredienti / Preparazione / Note) e toccando un campo con il testo sotto
+   i 16 px. Il primo si ferma con touch-action, il secondo con i campi a
+   16 px e maximum-scale=1 nel viewport. Il pizzico per ingrandire resta:
+   Safari lo concede comunque, per l'accessibilita. */
+html{touch-action:manipulation;-webkit-text-size-adjust:100%}
+input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:max(16px,1em)}
 a{color:var(--accento)}
 
 /* ---------- struttura ---------- */
@@ -330,7 +339,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accento)}
   font-family:inherit}
 .gg.on{border-color:var(--accento);color:var(--accento);font-weight:650}
 .dett-t{width:100%;padding:9px 11px;border:1px solid var(--bordo);border-radius:10px;
-  font-size:.9rem;font-family:inherit;background:var(--carta);color:inherit}
+  font-size:16px;font-family:inherit;background:var(--carta);color:inherit}
 /* IL CALENDARIO. Una riga per giorno, una colonna per pasto. Il nome
    del giorno porta la data vera, perche "lunedi" da solo non dice quale
    lunedi; le colonne restano strette apposta, cosi tutta la settimana
@@ -1311,12 +1320,18 @@ const ESCLUSIONI = {
   gluten:'Glutine', soy:'Soia', nuts:'Frutta a guscio',
   peanut:'Arachidi', sesame:'Sesamo'
 };
+/* La ripartizione della giornata e quella delle guide di sanita pubblica
+   italiane costruite sui LARN: colazione 20%, spuntino 5%, pranzo 40%,
+   merenda 5%, cena 30% (es. ATS Insubria, "La giornata alimentare"; i
+   LARN danno alla colazione il 15-20%). Prima era 22/8/33/8/29, numeri
+   senza fonte: spuntini grossi e piatti piccoli. Con questa i pranzi e le
+   cene si avvicinano a quelli di Planter (6 dicembre 2026). */
 const SLOTS = [
-  {id:'colazione', l:'Colazione', q:0.22},
-  {id:'spuntino1', l:'Spuntino mattina', q:0.08},
-  {id:'pranzo',    l:'Pranzo', q:0.33},
-  {id:'spuntino2', l:'Spuntino pomeriggio', q:0.08},
-  {id:'cena',      l:'Cena', q:0.29}
+  {id:'colazione', l:'Colazione', q:0.20},
+  {id:'spuntino1', l:'Spuntino mattina', q:0.05},
+  {id:'pranzo',    l:'Pranzo', q:0.40},
+  {id:'spuntino2', l:'Spuntino pomeriggio', q:0.05},
+  {id:'cena',      l:'Cena', q:0.30}
 ];
 /* QUANTO DI UNA GIORNATA SPETTA A OGNI PASTO.
    Le quote fisse vanno bene finche i pasti restano pasti: a 4000 kcal il
@@ -1358,7 +1373,7 @@ function quotaDi(slotId, kcal){
   const q = quoteDelGiorno(kcal);
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '6475793da7';
+const VERSIONE = 'c5b41bf1c1';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -1873,9 +1888,13 @@ function calcolaSpesa(opz){
       const r = R_BY_ID[m.rid]; if(!r) return;
       let molt = moltBase;
       if(extra && (!g.ospitiSlot || g.ospitiSlot === m.slot)) molt += extra;
-      const scala = (m.porz * molt) / Math.max(1, porzioniDi(r));
+      /* corpo secondo l'energia, accessori a testa: come nella scheda */
+      let teste = Math.max(1, tavolaDelPasto(g, m.slot).length);
+      if(extra && (!g.ospitiSlot || g.ospitiSlot === m.slot)) teste += extra;
+      const fc = fattoriComponenti(r, m.porz * molt, dosiAccessori(m.porz * molt, teste));
       r.ingredienti.forEach(i=>{
         if(!i.foodId || !i.grammi) return;
+        const scala = fattoreIngrediente(i, fc);
         /* nel carrello finisce la bevanda che compri davvero */
         const id = ciboUsato(i.foodId);
         need[id] = (need[id]||0) + i.grammi*scala;
@@ -2131,8 +2150,9 @@ function porzioniPerQuota(r, quota, slotId){
      colazioni del ricettario sono piccole: lì si arriva al triplo */
   let tetto = assemblato(slotId) ? 3 : 2;
   /* e mai oltre il peso massimo del piatto, da qualunque strada arrivi */
-  const pp = pesoPorzione(r);
-  if(pp > 0) tetto = Math.max(0.25, Math.min(tetto, Math.floor(pesoMassimo(r, slotId) / pp * 4) / 4));
+  const pmax = pesoMassimo(r, slotId);
+  while(tetto > 0.25 && pesoPiatto(r, tetto) > pmax) tetto -= 0.25;
+  tetto = Math.max(0.25, Math.floor(tetto * 4) / 4);
   /* Quarti, non mezzi. L'app non chiede di contare porzioni: scrive i
      grammi, quindi il mezzo passo non serviva a nessuno e costava energia.
      Su un piatto da 548 kcal mezza porzione sono 274 kcal, e una cena che
@@ -2163,7 +2183,21 @@ function fattoreOk(r, quota, slotId){
      gia tagliate dal tetto il controllo passava sempre, e il piatto
      finiva lontano dalla sua quota */
   const voluto = Math.max(0.25, Math.round(f * 4) / 4);
-  return pesoPorzione(r) * voluto <= pesoMassimo(r, slotId);
+  return pesoPiatto(r, voluto) <= pesoMassimo(r, slotId);
+}
+
+/* Quanto pesa il piatto di UNA persona che ne mangia "porz" porzioni.
+   Con le dosi per componente (dosi.js) la verdura e gli aromi restano una
+   dose a testa e cresce solo il corpo: chi mangia 1,5 porzioni di pasta
+   e fagioli ha piu pasta e piu fagioli, non una volta e mezza il sedano.
+   Prima il peso si contava come se crescesse tutto, e il tetto dei 600 g
+   fermava il pranzo dei piu affamati al 29% della giornata invece del 40%. */
+function pesoPiatto(r, porz){
+  if(typeof fattoriComponenti !== 'function') return pesoPorzione(r) * porz;
+  const fc = fattoriComponenti(r, porz, dosiAccessori(porz, 1));
+  if(fc.uniforme) return pesoPorzione(r) * porz;
+  const g = grammiPentola(r, fc);
+  return g.corpo + g.acc;
 }
 
 /* I pasti composti — una colazione dettata a parole, uno spuntino di frutta —
@@ -5932,16 +5966,139 @@ function fattoreDosi(gi, mi){
      rimedio lo scrive su tutta la catena proprio per questo. */
   const r = ricettaDelPasto(capo);
   if(!r) return null;
-  let porzioni = 0;
+  let porzioni = 0, teste = 0, dosiAcc = 0;
   cat.serviti.forEach(s=>{
     const m = S.piano.giorni[s.gi].pasti[s.mi];
     if(m.off) return;                       // pasto fuori casa: non si cucina
-    porzioni += m.porz * personeAlPasto(s.gi, s.mi);
+    const pq = m.porz * personeAlPasto(s.gi, s.mi), tq = testeAlPasto(s.gi, s.mi);
+    porzioni += pq;
+    teste += tq;
+    dosiAcc += dosiAccessori(pq, tq);
   });
   return {
-    cat, capo, r, porzioni,
-    fattore: porzioni / Math.max(1, porzioniDi(r))
+    cat, capo, r, porzioni, teste,
+    fattore: porzioni / Math.max(1, porzioniDi(r)),
+    fc: fattoriComponenti(r, porzioni, dosiAcc)
   };
+}
+
+/* ---------- DOSI PER COMPONENTE, COME PLANTER ----------
+   Prima ogni ingrediente si moltiplicava per lo stesso numero: con 3/4 di
+   porzione uscivano "27 g di avocado" e "24 g di lime", e chi mangiava di
+   piu riceveva in proporzione anche piu aromi. Planter fa diversamente:
+   il CORPO del piatto (cereali, legumi, verdura, olio) segue l'energia di
+   chi mangia, mentre lime, avocado, aromi, spezie, frutta secca e salse
+   restano alla dose del ricettario, una porzione A TESTA.
+   Secondo giro (6 dicembre, sulle schede di Planter: gnocchi di cannellini
+   per due, 190 g di fagioli a Giuseppe e 125 a Elena ma 125 g di passata
+   a testa; mezza cipolla, sei foglie di basilico divise a meta): anche la
+   VERDURA e una dose a testa. Segue l'energia solo cio che la porta:
+   cereali, patate, legumi, tofu e simili, olio.
+   Le kcal del piatto non cambiano: il corpo si scala di quanto serve
+   perche il totale resti quello deciso dal piano (porz × kcal porzione).
+   Quindi i conti della giornata restano giusti; cambia solo come si
+   distribuiscono i grammi fra corpo e accessori.
+   Vale per i piatti salati: dolci, colazioni e merende si scalano come
+   prima, tutti gli ingredienti insieme (in una torta lo zucchero e la
+   farina vanno di pari passo). E serve che il corpo porti almeno il 35%
+   delle kcal: con meno, chi mangia poco resterebbe senza riso. */
+const SEZIONI_UNIFORMI = ['Dolci', 'Colazione e merende'];
+const AROMI_RE = /^(aglio|cipoll|scalogn|erba_cipollina|prezzemol|basilic|zenzer|peperoncin|rosmarin|salvia|timo|origan|menta|coriandol|aneto|alloro|limone|lime)/;
+const CAT_ACCESSORI = ['Frutta', 'Frutta secca e semi', 'Erbe e spezie', 'Dolcificanti e altro', 'Verdura'];
+function accessorio(i){
+  const f = F_BY_ID[i.foodId];
+  if(!f) return true;
+  /* le patate sono verdura nella tabella ma amido nel piatto: in un
+     arakas o in uno spezzatino fanno la parte della pasta */
+  if(/^patat/.test(i.foodId)) return false;
+  if(AROMI_RE.test(i.foodId)) return true;
+  /* il latte di cocco in un curry e il sugo, non un ornamento */
+  if(/^(latte_cocco|crema_cocco|panna)/.test(i.foodId)) return false;
+  if(CAT_ACCESSORI.indexOf(f.c) >= 0) return true;
+  /* fra i condimenti l'olio e corpo (Planter lo scala), le salse no */
+  if(f.c === 'Grassi e condimenti') return !/^(olio|burro|margarin)/.test(i.foodId);
+  return false;
+}
+const _PARTI = {};
+function partiRicetta(r){
+  if(_PARTI[r.id] && _PARTI[r.id].v === S.fortificate) return _PARTI[r.id];
+  let corpo = 0, acc = 0;
+  (r.ingredienti || []).forEach(i=>{
+    const f = F_BY_ID[i.foodId];
+    const k = f ? (f.kcal || 0) * (i.grammi || 0) / 100 : 0;
+    if(accessorio(i)) acc += k; else corpo += k;
+  });
+  return (_PARTI[r.id] = {corpo, acc, v: S.fortificate});
+}
+/* Quante dosi di accessori servono a un pasto: una a testa. Chi mangia
+   meno di 2/3 di porzione non riceve un avocado intero ma in proporzione,
+   altrimenti nel suo piatto gli accessori schiaccerebbero il riso.
+   E una somma pasto per pasto, quindi la pentola di una cucinata e la
+   lista della spesa (che conta un pasto alla volta) tornano uguali. */
+const SOGLIA_ACC = 0.65;
+function dosiAccessori(porzioni, teste){
+  return Math.max(0, Math.min(teste || 0, (porzioni || 0) / SOGLIA_ACC));
+}
+/* porzioni = porzioni-equivalenti nella pentola (come prima);
+   dosiAcc = dosi di accessori (dosiAccessori, sommate sui pasti).
+   Restituisce i due moltiplicatori rispetto alla dose del libro. */
+function fattoriComponenti(r, porzioni, dosiAcc){
+  const nP = Math.max(1, porzioniDi(r));
+  const uni = porzioni / nP;
+  const out = {corpo: uni, acc: uni, uniforme: true};
+  if(!(dosiAcc > 0) || !(porzioni > 0)) return out;
+  const pr = partiRicetta(r), tot = pr.corpo + pr.acc;
+  if(SEZIONI_UNIFORMI.indexOf(r.sezione) >= 0) return out;
+  if(!tot || pr.acc <= 0 || pr.corpo / tot < 0.35) return out;
+  const acc = dosiAcc / nP;
+  const corpo = (tot * uni - pr.acc * acc) / pr.corpo;
+  if(!(corpo > 0)) return out;
+  return {corpo, acc, uniforme: false, porzioni};
+}
+function fattoreIngrediente(i, fc){ return accessorio(i) ? fc.acc : fc.corpo; }
+/* Che parte del CORPO tocca a chi riceve la quota d'energia "parte" e la
+   quota "quotaAcc" degli accessori. Gli accessori non seguono l'energia:
+   chi mangia meno ha gia un avocado intero, piu della sua quota, e gli va
+   tolto dal riso. Cosi le kcal nel piatto di ciascuno restano esattamente
+   quelle del suo piano. */
+function quotaCorpo(parte, totK, accK, accRicevuto){
+  const corpo = totK - accK;
+  if(!(corpo > 0)) return parte;
+  return Math.max(0, (parte * totK - accRicevuto) / corpo);
+}
+function kcalComponenti(r, fc){
+  const pr = partiRicetta(r);
+  return {totK: pr.corpo * fc.corpo + pr.acc * fc.acc, accK: pr.acc * fc.acc};
+}
+/* le quote di accessori di chi siede allo stesso pasto: una a testa,
+   meno per chi mangia meno di 2/3 di porzione (dosiAccessori) */
+function quoteAccessori(fc, parti){
+  if(!fc || fc.uniforme) return parti.slice();
+  const d = parti.map(p => dosiAccessori(p * fc.porzioni, 1));
+  const t = d.reduce((a, x)=> a + x, 0) || 1;
+  return d.map(x => x / t);
+}
+function parteCorpo(r, fc, parte, quotaAcc){
+  if(!fc || fc.uniforme) return parte;
+  const kc = kcalComponenti(r, fc);
+  return quotaCorpo(parte, kc.totK, kc.accK, kc.accK * quotaAcc);
+}
+/* grammi di un piatto: il corpo diviso secondo l'energia, gli accessori
+   a testa. parte = quota d'energia di chi mangia (0..1), teste = persone */
+function grammiPentola(r, fc){
+  let corpo = 0, acc = 0;
+  (r.ingredienti || []).forEach(i=>{
+    if(accessorio(i)) acc += (i.grammi || 0) * fc.acc; else corpo += (i.grammi || 0) * fc.corpo;
+  });
+  return {corpo, acc};
+}
+
+/* Quante persone siedono a quel pasto (teste, non porzioni). */
+function testeAlPasto(gi, mi){
+  const g = S.piano && S.piano.giorni && S.piano.giorni[gi];
+  const m = g && g.pasti && g.pasti[mi];
+  if(!m) return 1;
+  return Math.max(1, tavolaDelPasto(g, m.slot).length) + numeroOspiti(g, m);
 }
 
 /* ---------- scalatura della quantità scritta ---------- */
@@ -6044,6 +6201,23 @@ function scalaQta(qta, k){
      diventerebbe "1 kg". */
   const inGrammi = /\d\s*(g|gr|ml)\b/i.test(s);
   const inGrandi  = /\d\s*(kg|l)\b/i.test(s);
+  /* "0,4 cucchiai" non si misura con niente che stia in cucina. Sotto il
+     cucchiaio si passa ai cucchiaini (1 cucchiaio = 3 cucchiaini), al
+     mezzo; sopra si arrotonda al quarto di cucchiaio. */
+  const unCucchiaio = /\d\s*cucchiai[oi]?\b/i.test(s) && !/cucchiain/i.test(s);
+  if(unCucchiaio && !/[-–]/.test(s)){
+    const m = s.match(/(\d+(?:[.,]\d+)?)/);
+    if(m){
+      const v = parseFloat(m[1].replace(',', '.')) * k;
+      if(v < 0.875){
+        const c = Math.max(0.5, Math.round(v * 3 * 2) / 2);
+        const sc = numeroLeggibile(c);
+        return accordaPlurale(s.replace(m[1], sc).replace(/cucchiai[oi]?/i, 'cucchiaino').trim(), c, /[½¼¾]/.test(sc), sc);
+      }
+      const q = Math.round(v * 4) / 4, sq = numeroLeggibile(q);
+      return accordaPlurale(s.replace(m[1], sq).trim(), q, /[½¼¾]/.test(sq), sq);
+    }
+  }
   const scrivi = v => {
     if(inGrammi) return String(Math.round(v));
     if(inGrandi) return (Math.round(v * 10) / 10).toString().replace('.', ',');
@@ -6102,14 +6276,17 @@ function toggleDosiSpartite(){
 function spartizioneCucinata(serviti){
   const pezzi = serviti.map(s=>{
     const m = S.piano.giorni[s.gi].pasti[s.mi];
-    return {gi: s.gi, mi: s.mi, m: m, peso: (m.porz || 1) * personeAlPasto(s.gi, s.mi)};
+    const peso = (m.porz || 1) * personeAlPasto(s.gi, s.mi);
+    return {gi: s.gi, mi: s.mi, m: m, peso: peso,
+            acc: dosiAccessori(peso, testeAlPasto(s.gi, s.mi))};
   });
   const somma = pezzi.reduce((a, x)=> a + x.peso, 0) || 1;
-  pezzi.forEach(x=>{ x.quota = x.peso / somma; });
+  const sommaA = pezzi.reduce((a, x)=> a + x.acc, 0) || 1;
+  pezzi.forEach(x=>{ x.quota = x.peso / somma; x.quotaAcc = x.acc / sommaA; });
   return pezzi;
 }
 
-function righeIngredienti(r, k, serviti, persone){
+function righeIngredienti(r, kUnico, serviti, persone, fc){
   let h = '', parte = null;
   const pezzi = (DOSI_SPARTITE && serviti && serviti.length)
     ? spartizioneCucinata(serviti) : null;
@@ -6118,6 +6295,14 @@ function righeIngredienti(r, k, serviti, persone){
       parte = i.parte;
       h += `<tr><td colspan="2" class="xsmall muted" style="padding-top:12px;font-weight:700;letter-spacing:.05em;border-bottom:0">${esc(parte)}</td></tr>`;
     }
+    /* corpo e accessori si scalano diversamente (vedi fattoriComponenti):
+       gli accessori vanno a testa, uguali per tutti */
+    const k = fc ? fattoreIngrediente(i, fc) : kUnico;
+    const aTesta = !!(fc && !fc.uniforme && accessorio(i));
+    const qAcc = persone ? quoteAccessori(fc, persone.map(pp => pp.parte)) : null;
+    const parteDi = (pp, n) => !persone ? pp.parte
+      : aTesta ? qAcc[n]
+      : parteCorpo(r, fc, pp.parte, qAcc[n]);
     let qScalata = scalaQta(i.qta, k);
     const g = (i.grammi || 0) * k;
     /* Un numero senza unità si tiene finché resta leggibile — "¼ di avocado"
@@ -6146,24 +6331,34 @@ function righeIngredienti(r, k, serviti, persone){
       /* Una sola unita per ingrediente: "1 ¼" accanto a "112 g" non si
          confronta, e "0,9 cucchiai" non si misura. Se anche una sola quota
          non si legge in cucchiai o pezzi, si passa ai grammi per tutti. */
-      const scritte = persone.map(pp => eQb ? 'q.b.' : scalaQta(i.qta, k * pp.parte));
+      const scritte = persone.map((pp, n) => eQb ? 'q.b.' : scalaQta(i.qta, k * parteDi(pp, n)));
       const inGrammi = !eQb && (i.grammi || 0) * k >= 2 &&
         (mostraG || scritte.some(q => /\d,\d/.test(q || '') || !/\d/.test(q || '')));
       persone.forEach((pp, n)=>{
-        const q = inGrammi ? grammiLeggibili((i.grammi || 0) * k * pp.parte) : (scritte[n] || 'q.b.');
+        const q = inGrammi ? grammiLeggibili((i.grammi || 0) * k * parteDi(pp, n)) : (scritte[n] || 'q.b.');
         h += `<tr class="ing-chi"><td>${esc(pp.nome)}</td><td>${esc(q)}</td></tr>`;
       });
     }
     /* la spartizione, sotto la riga dell'ingrediente */
     if(pezzi && g >= 5 && !eQb){
       pezzi.forEach(p=>{
-        const gp = g * p.quota;
+        const gp = g * (aTesta ? p.quotaAcc : parteCorpo(r, fc, p.quota, p.quotaAcc));
         if(gp < 1) return;
         const quote = quoteTavola(S.piano.giorni[p.gi], p.m.slot);
         const sommaQ = quote.reduce((a, q)=> a + q.quota, 0) || 1;
+        /* dentro il pasto si divide con la stessa regola: corpo secondo
+           l'energia (corretta per gli accessori), accessori a testa */
+        const parti = quote.map(x => x.quota / sommaQ);
+        const qa = (fc && !fc.uniforme) ? quoteAccessori({porzioni: p.peso}, parti) : parti;
+        const kc = (fc && !fc.uniforme) ? kcalComponenti(r, fc) : null;
+        const fetta = n => {
+          if(aTesta) return qa[n];
+          if(!kc) return parti[n];
+          const accPasto = kc.accK * p.quotaAcc;
+          return quotaCorpo(parti[n], kc.totK * p.quota, accPasto, accPasto * qa[n]);
+        };
         const chi = quote.length > 1
-          ? quote.map(q =>
-              esc(q.nome) + ' ' + grammiLeggibili(gp * q.quota / sommaQ)).join(' · ')
+          ? quote.map((q, n) => esc(q.nome) + ' ' + grammiLeggibili(gp * fetta(n))).join(' · ')
           : '';
         /* tutto su una riga: il pasto a sinistra, i grammi a destra e la
            spartizione subito sotto il totale, dove si legge nell'ordine in
@@ -6298,7 +6493,11 @@ function apriRicettaGiorno(gi, mi){
   if(Math.abs(k - 1) > 0.01){
     const verso = k > 1 ? 'moltiplicate' : 'ridotte';
     hi += `<div class="xsmall muted" style="margin-top:9px">Le dosi di partenza sono per ${porzioniDi(r)} porzioni:
-      qui sotto sono già ${verso} (×${numeroLeggibile(k)}) per le ${numeroLeggibile(porzioni)} che ti servono.</div>`;
+      qui sotto sono già ${verso} per ${numeroLeggibile(porzioni) === '1' ? 'la porzione' : 'le ' + numeroLeggibile(porzioni) + ' porzioni'} che ti ${numeroLeggibile(porzioni) === '1' ? 'serve' : 'servono'}.</div>`;
+    if(d.fc && !d.fc.uniforme)
+      hi += `<div class="xsmall muted" style="margin-top:7px">Pasta, riso, patate, legumi, tofu e olio
+        seguono il fabbisogno di chi mangia; verdura, aromi, frutta e frutta secca sono
+        una dose a testa, come nel ricettario.</div>`;
   }
   hi += `</div>`;
 
@@ -6316,7 +6515,7 @@ function apriRicettaGiorno(gi, mi){
         onchange="toggleDosiSpartite()"></label>`;
   }
   hi += `<table class="ing">`;
-  hi += righeIngredienti(r, k, valeSpartire ? serviti : null, chiMangia(gi, mi, serviti));
+  hi += righeIngredienti(r, k, valeSpartire ? serviti : null, chiMangia(gi, mi, serviti), d.fc);
   hi += `</table></div>`;
 
   /* chi mangia insieme divide: prima si legge cosa cucinare, poi come
@@ -7298,8 +7497,9 @@ function stampaRicette(giorni){
         parte = i.parte;
         h += `<tr><td colspan="2" class="p-parte">${esc(parte)}</td></tr>`;
       }
-      let qs = scalaQta(i.qta, k);
-      const g = (i.grammi || 0) * k;
+      const ki = d.fc ? fattoreIngrediente(i, d.fc) : k;
+      let qs = scalaQta(i.qta, ki);
+      const g = (i.grammi || 0) * ki;
       if(qtaSenzaUnita(qs) && g >= 1) qs = grammiLeggibili(g);
       const eQb = /^\s*q\.?\s*b\.?/i.test(qs || '');
       const mostraG = g >= 5 && !eQb && !/\b\d+([.,]\d+)?\s*(g|kg|ml|l)\b/i.test(qs || '');
@@ -8886,7 +9086,32 @@ function chiavePasto(m){ return JSON.stringify([m.rid || null, m.contorno || nul
 
 /* Copia nel mio piano i piatti dei pasti insieme e li segna. Non tocca un
    pasto che ho segnato "fuori". */
-function riallineaInsieme(){
+/* Le porzioni di un piatto insieme sono MIE, non del piatto. Copiando il
+   piatto scelto dall'altro si teneva il mio m.porz di prima, pensato per un
+   altro piatto: a Giuseppe una cena da 1 porzione arrivava a 3/4 (60 g di
+   riso invece di 80) perche la sua cena precedente ne voleva 3/4. Ora,
+   ogni volta che il piatto cambia, la porzione si ricalcola sulla MIA
+   quota, contorno tolto, con la stessa funzione del generatore. Le
+   aggiunte dense erano state scelte per il piatto di prima: si tolgono. */
+function ridosaPastoInsieme(m){
+  const p = profiloAttivo();
+  if(!p || m.off) return;
+  const kcal = piano(p).e.kcal;
+  const quota = kcal * quotaDi(m.slot, kcal);
+  if(m.extra) m.extra = m.extra.filter(x => !x.denso);
+  if(m.extra && !m.extra.length) delete m.extra;
+  const kcCont = m.contorno ? (nutrPorzione(contornoCondito(m)).kcal || 0) : 0;
+  const r = m.rid && R_BY_ID[m.rid];
+  if(r){
+    m.porz = porzioniPerQuota(r, Math.max(quota * 0.25, quota - kcCont), m.slot);
+  } else if(m.libero){
+    m.porz = 1;
+    const k1 = (kcalDelPasto(m) || 0) - kcCont;
+    if(k1 > 0) m.porz = Math.max(0.25, Math.min(3, Math.round((quota - kcCont) / k1 * 4) / 4));
+  }
+}
+
+function riallineaInsieme(appenaGenerato){
   if(!S.piano || !S.piano.giorni) return false;
   const att = insiemeAttivo();
   const pasti = (S.insieme && S.insieme.pasti) || {};
@@ -8904,6 +9129,13 @@ function riallineaInsieme(){
         if(c.contorno) m.contorno = c.contorno; else delete m.contorno;
         if(c.libero) m.libero = copia(c.libero); else delete m.libero;
         if(!m.porz) m.porz = 1;
+        cambiato = true;
+      }
+      /* il piatto e stato dosato per me? (un piano appena generato si,
+         il generatore lo ha gia fatto; un piatto copiato dall'altro no) */
+      if((m.rid || m.libero) && !m.off && m._dosato !== chiavePasto(m)){
+        if(!appenaGenerato) ridosaPastoInsieme(m);
+        m._dosato = chiavePasto(m);
         cambiato = true;
       }
     });
@@ -8957,7 +9189,7 @@ function aggiungiPastiInComune(cfg){
   }
 }
 /* nome di prima, chiamato dal generatore */
-function riallineaComuni(){ return riallineaInsieme(); }
+function riallineaComuni(){ return riallineaInsieme(true); }
 
 /* ---------- LA PAGINA "DA SOLO O INSIEME" ---------- */
 
@@ -11555,17 +11787,22 @@ function divisionePasto(gi, mi){
      leggere "295 g" a chi nel piatto ne aveva 420. La sua dose è pensata
      per una persona, quindi si scala come il piatto. */
   const cont = contornoDi(m);
-  const pesoUno = pesoPorzione(r) * m.porz;
   const pesoCont = cont ? pesoPorzione(cont) : 0;
   const somma = quote.reduce((a, q)=> a + q.quota, 0);
+  /* il corpo del piatto si divide secondo l'energia, gli accessori (lime,
+     avocado, aromi) a testa: la stessa regola delle dosi in pentola */
+  const fc = fattoriComponenti(r, m.porz * somma, dosiAccessori(m.porz * somma, quote.length));
+  const gp = grammiPentola(r, fc);
+  const qAcc = quoteAccessori(fc, quote.map(q => q.quota / somma));
+  const piatto = quote.map((q, n) => gp.corpo * parteCorpo(r, fc, q.quota / somma, qAcc[n]) + gp.acc * qAcc[n]);
   return {
     tipo: 'piatto',
     quote,
     contorno: cont ? cont.nome : null,
-    perPiatto: quote.map(q => Math.round(pesoUno * q.quota)),
+    perPiatto: piatto.map(Math.round),
     perContorno: cont ? quote.map(q => Math.round(pesoCont * q.quota)) : null,
-    totale: Math.round((pesoUno + pesoCont) * somma),
-    per: quote.map(q => Math.round((pesoUno + pesoCont) * q.quota))
+    totale: Math.round(gp.corpo + gp.acc + pesoCont * somma),
+    per: quote.map((q, n) => Math.round(piatto[n] + pesoCont * q.quota))
   };
 }
 
@@ -11907,7 +12144,29 @@ function porzioniPasto(m){
     /* la ricetta COME VIENE CUCINATA: se il rimedio ha ridotto il
        condimento, l'olio che conta e quello rimasto */
     const r = ricettaDelPasto(m);
-    if(r) somma(porzioniRicetta(r), m.porz);
+    if(r){
+      somma(porzioniRicetta(r), m.porz);
+      /* Le dosi per componente (dosi.js) spostano grammi fra il corpo del
+         piatto e la verdura a testa, a kcal invariate: il piatto di chi
+         mangia 1,25 porzioni ha una porzione di verdura, non 1,25. Qui si
+         aggiunge la differenza fra quello che c'e davvero nel piatto e la
+         scala unica. Il piatto di ciascuno e lo stesso che avrebbe da solo
+         (la divisione in due e lineare), quindi basta la sua porzione. */
+      const fc = fattoriComponenti(r, m.porz, dosiAccessori(m.porz, 1));
+      if(!fc.uniforme){
+        const uni = m.porz / Math.max(1, porzioniDi(r));
+        const d = vpVuoto();
+        (r.ingredienti || []).forEach(i=>{
+          const f = F_BY_ID[i.foodId];
+          if(!f || !i.grammi) return;
+          const g = i.grammi * (fattoreIngrediente(i, fc) - uni);
+          if(f.vp && f.vps > 0) d[f.vp] += g / f.vps;
+          d.calcio += (f.ca || 0) * g / 100 / VP_CALCIO_MG;
+          d.omega3 += (f.ala || 0) * g / 100 / VP_OMEGA3_ALA;
+        });
+        GRUPPI_VP_TUTTI.forEach(k => out[k] += d[k]);
+      }
+    }
     const c = contornoCondito(m);
     if(c) somma(porzioniRicetta(c), 1);
   }
