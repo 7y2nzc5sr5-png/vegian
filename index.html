@@ -755,7 +755,7 @@ table.ing.wrap td:last-child{text-align:left;white-space:normal;padding-left:0;
 .giorno-riga .esito{grid-column:1 / -1;margin:4px 0 0;font-size:.76rem}
 /* la barra di copertura di una giornata chiusa: una sola, non quaranta
    trattini da contare a occhio */
-.barra-g{grid-column:1;display:block;height:7px;border-radius:999px;
+.barra-g{grid-column:1 / -1;display:block;height:7px;border-radius:999px;
   background:var(--bordo);overflow:hidden;margin-top:8px}
 .barra-g>i{display:block;height:100%;border-radius:999px;background:var(--accento);
   transition:width .35s}
@@ -1348,6 +1348,41 @@ table.ing tr:last-child td{border-bottom:0}
   header.top .nv-segno{display:none !important}
   /* senza Profilo le cinque voci in basso prendono tutta la larghezza */
   nav.tabs{grid-template-columns:repeat(5,1fr)}
+  /* la settimana sta in verticale nella colonna: in cima resta solo il titolo */
+  .piano-cima{display:none}
+  .foglio{border-radius:22px 22px 0 0;margin-top:2px}
+  .fl-sett{gap:0;padding:4px}
+  .fl-sett .fl-cal{height:42px}
+  .fl-sett .fl-su{height:22px}
+  .fl-sett .fl-su svg{width:16px;height:16px}
+  .fl-g{width:40px;height:40px;border-radius:999px;display:flex;flex-direction:column;align-items:center;
+    justify-content:center;line-height:1;font-size:.95rem;font-weight:500;color:var(--inchiostro);
+    font-variant-numeric:tabular-nums;border:0;background:transparent;padding:0;margin:1px 0}
+  .fl-pillola button.fl-g{width:40px;height:40px}
+  .fl-g i{font-style:normal;font-size:.56rem;font-weight:600;color:var(--pl-grigio, #8e8e93);margin-bottom:2px;letter-spacing:.02em}
+  .fl-g.oggi{font-weight:750}
+  .fl-g.on{background:var(--pl-arancio, var(--accento));color:#fff;font-weight:700}
+  .fl-g.on i{color:rgba(255,255,255,.85)}
+  .fl-g.spento{opacity:.3}
+  /* schermi bassi (iPhone SE): giorni piu stretti, senza lettera */
+  @media (max-height:740px){
+    .fl-pillola button.fl-g,.fl-g{height:32px}
+    .fl-g i{display:none}
+    .fl-sett .fl-cal{height:36px}
+  }
+  /* la scheda del pasto, con la colonna accanto: miniatura piu piccola, i
+     tasti uno sopra l'altro, e il nome ha tutta la larghezza che resta */
+  main{padding-left:14px !important}
+  .foglio{margin-left:-14px;padding-left:14px}
+  .meal .m-riga{gap:11px;padding:10px 6px 10px 10px}
+  .meal .m-riga + .m-riga,.meal .m-cont{margin:0 6px 0 10px}
+  .mini{width:60px;height:46px}
+  .meal .nome{font-size:.95rem;line-height:1.28}
+  .meal .sotto{font-size:.8rem;line-height:1.35}
+  .m-az{display:flex;flex-direction:column;align-items:center;flex:none;margin-left:-4px}
+  .m-az .scambia{width:34px;height:32px}
+  .m-riga .impiatta{margin-right:0}
+  .slot-sez{margin-top:38px}
   /* "il resto della settimana" e "Da guardare" stanno nel foglio del mese */
   .solo-largo{display:none}
   #flottanti > *{pointer-events:auto}
@@ -1387,7 +1422,14 @@ table.ing tr:last-child td{border-bottom:0}
 .ag-sotto summary em{font-style:normal;font-weight:500;font-size:.85rem;color:var(--pl-grigio, #888)}
 .ag-sotto summary svg{width:18px;height:18px;color:var(--pl-grigio, #888);transition:transform .2s}
 .ag-sotto[open] summary svg{transform:rotate(90deg)}
-.ag-sotto-c .card,.ag-sotto-c .sett{margin-left:0;margin-right:0}
+.ag-sotto-c{display:flex;flex-direction:column;gap:12px;padding-bottom:6px}
+.ag-sotto-c .card,.ag-sotto-c .sett{margin:0}
+.ag-sotto[open] summary{padding-bottom:10px}
+/* il cambio consigliato dentro la spiegazione di una riga di "Da guardare" */
+.cn-card{border:1.5px solid var(--accento-velo, #f6e3cf)}
+.cn-card h3{font-size:1rem;margin:0 0 6px}
+.cn-card p{font-size:.9rem;line-height:1.5;margin:0 0 9px}
+.cn-card .btn{margin-top:4px}
 </style>
 </head>
 <body class="vista-piano">
@@ -1476,12 +1518,8 @@ table.ing tr:last-child td{border-bottom:0}
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M7 10l5 5 5-5"/></svg></button>
   </div>
+  <div class="fl-pillola fl-sett" id="fl-sett"></div>
   <div class="fl-pillola">
-    <button id="fl-mese" aria-label="Il mese" onclick="apriFoglioAgenda('mese')">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
-        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
-        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button>
     <button id="fl-giorno" aria-label="Il riepilogo del giorno" onclick="apriFoglioAgenda('giorno')">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>
@@ -2101,7 +2139,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'a4e163e15d';
+const VERSIONE = '1d4d40f30c';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -9827,6 +9865,41 @@ function renderFlottanti(){
   b.classList.toggle('vuoto', !n);
   b.setAttribute('aria-label', n ? 'Profilo di ' + n : 'Profilo');
   b.classList.toggle('on', VISTA === 'profilo');
+  /* la settimana in verticale: l'icona del calendario apre il mese (con
+     la settimana e le cose da guardare), sotto i sette giorni; il giorno
+     aperto e il tondo arancio, i giorni fuori dal piano spenti */
+  const ws = document.getElementById('fl-sett');
+  if(ws){
+    const gg = (S.piano && S.piano.giorni) || [];
+    const ap = (GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) ? GIORNO_APERTO : 0;
+    const da = Math.floor(ap / 7) * 7;
+    const oggi = oggiISO();
+    let h = '<button class="fl-cal" aria-label="Il mese e le cose da guardare" onclick="apriFoglioAgenda(\'mese\')">' +
+      '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
+      '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>' +
+      '<line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>' +
+      '<path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button>';
+    if(gg.length){
+      if(da > 0) h += '<button class="fl-su" aria-label="Settimana prima" onclick="flGiorno(' + (da - 7) + ')">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 15l6-6 6 6"/></svg></button>';
+      const primo = new Date(gg[da].data + 'T00:00:00');
+      for(let k = 0; k < 7; k++){
+        const gi = da + k, g = gg[gi];
+        const d = g ? new Date(g.data + 'T00:00:00') : new Date(primo.getTime() + k * 864e5);
+        const lettera = INIZIALE_GIORNO[d.getDay()];
+        if(!g){
+          h += '<span class="fl-g spento" aria-hidden="true"><i>' + lettera + '</i>' + d.getDate() + '</span>';
+          continue;
+        }
+        h += '<button class="fl-g' + (gi === GIORNO_APERTO && VISTA === 'piano' ? ' on' : '') +
+          (g.data === oggi ? ' oggi' : '') + '" onclick="flGiorno(' + gi + ')" aria-label="' +
+          esc(dataLeggibile(g.data)) + '"><i>' + lettera + '</i>' + d.getDate() + '</button>';
+      }
+      if(gg.length > da + 7) h += '<button class="fl-su giu" aria-label="Settimana dopo" onclick="flGiorno(' + (da + 7) + ')">' +
+        '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
+    }
+    ws.innerHTML = h;
+  }
   /* annulla: lo stato lo tengono i pulsanti della testata (storico.js) */
   const a = document.getElementById('btn-annulla'), s = document.getElementById('btn-storico');
   const fa = document.getElementById('fl-annulla'), fs = document.getElementById('fl-storico');
@@ -15919,6 +15992,142 @@ function statoGruppi(g){
 }
 
 /* ==========================================================
+   IL CAMBIO CONSIGLIATO
+   "Se ci sono problemi con le quantità consiglia cosa fare e perché:
+   allora perché non lo fa lui la modifica, spiegando perché va fatta?"
+
+   Alcune righe di "Da guardare" non si sistemano aggiungendo: lo zinco
+   sta dentro i piatti principali, la frutta secca non entra perché
+   l'energia è già al limite, i grassi stanno nell'olio delle ricette.
+   Prima la scheda diceva "si risolve cambiando un piatto" e lasciava
+   cercare quale. Qui il piatto lo cerca Vegian: prova, per ogni pasto
+   della settimana, le alternative valide della finestra "cambia" (stessi
+   vincoli, stessi filtri, energia simile), misura quanto migliora la
+   cosa da sistemare senza aprire un buco altrove, e propone il cambio
+   migliore con il suo perché. Un tocco e lo fa; Annulla lo disfa.
+   ========================================================== */
+
+/* prova un pasto diverso al posto di quello di adesso e misura; il pasto
+   torna sempre com'era */
+function cnProva(gi, mi, alt, misura){
+  const m = S.piano.giorni[gi].pasti[mi];
+  const era = JSON.stringify(m);
+  delete m.libero; delete m.svelto; delete m.chiesta;
+  m.rid = alt.r.id; m.porz = alt.porz;
+  let v;
+  try { v = misura(S.piano.giorni[gi]); }
+  finally { Object.keys(m).forEach(k => delete m[k]); Object.assign(m, JSON.parse(era)); }
+  return v;
+}
+
+function cnKcalGiorno(g){ return totaliGiorno(g).n.kcal || 0; }
+function cnBuchi(g){ return gruppiMancantiGiorno(g).length; }
+
+/* Il cambio migliore per una riga di "Da guardare", o null. */
+function consiglioCambio(x){
+  if(!S.piano || !S.piano.giorni || !x) return null;
+  const p = profiloAttivo(); if(!p) return null;
+  const pl = piano(p);
+  let misura, soglia, giorni;
+  if(x.tipo === 'micro'){
+    misura = g => totaliGiorno(g).n[x.k] || 0;
+    soglia = (pl.micro[x.k] || 0) * 0.12;
+    giorni = S.piano.giorni.map((g, gi) => gi);
+  } else if(x.tipo === 'gruppo'){
+    misura = g => (totaliGiorno(g).gruppi[x.k] || 0);
+    soglia = 0.3;
+    giorni = S.piano.giorni.map((g, gi) => gi)
+      .filter(gi => gruppiMancantiGiorno(S.piano.giorni[gi]).indexOf(x.k) >= 0);
+  } else if(x.tipo === 'troppo'){
+    misura = g => -quotaGrassi(g);
+    soglia = 0.025;
+    giorni = S.piano.giorni.map((g, gi) => gi).filter(gi => troppiGrassi(S.piano.giorni[gi]));
+  } else return null;
+
+  let meglio = null;
+  giorni.forEach(gi=>{
+    const g = S.piano.giorni[gi];
+    const prima = misura(g), kPrima = cnKcalGiorno(g), bPrima = cnBuchi(g);
+    g.pasti.forEach((m, mi)=>{
+      if(m.off || m.avanzo || (!m.rid && !m.libero)) return;
+      /* un piatto cucinato per piu pasti non si stacca di nascosto */
+      if(m.rid && typeof catenaDi === 'function' && catenaDi(gi, mi).serviti.length > 1) return;
+      let alt;
+      try { alt = alternativeValide(gi, mi).slice(0, 30); } catch(e){ return; }
+      alt.forEach(a=>{
+        if(Math.abs(a.dkcal) > Math.max(120, kPrima * 0.06)) return;
+        const r = cnProva(gi, mi, a, gg => ({v: misura(gg), k: cnKcalGiorno(gg), b: cnBuchi(gg)}));
+        const guad = r.v - prima;
+        if(guad < soglia) return;
+        if(r.b > bPrima) return;                       /* non si apre un buco altrove */
+        if(x.tipo === 'gruppo' && r.k > kPrima + 80) return;   /* l'energia era il limite */
+        const punti = guad / (soglia || 1) - Math.abs(a.dkcal) / 300 + (a.simile || 0);
+        if(!meglio || punti > meglio.punti)
+          meglio = {gi, mi, rid: a.r.id, porz: a.porz, prima, dopo: r.v, guad, punti,
+                    dkcal: r.k - kPrima, slot: m.slot,
+                    daNome: m.rid ? R_BY_ID[m.rid].nome : (m.libero.nome || 'il pasto libero'),
+                    aNome: a.r.nome};
+      });
+    });
+  });
+  return meglio;
+}
+
+/* Il perché del cambio, in parole. */
+function perCheCambio(x, c){
+  const g = S.piano.giorni[c.gi];
+  const quando = nomeSlotBreve(c.slot).toLowerCase() + ' di ' + dataLeggibile(g.data).toLowerCase();
+  let cosa = '', perche = '';
+  if(x.tipo === 'micro'){
+    const meta = MICRO_META[x.k];
+    cosa = 'porta <b>' + numeroVirgola(Math.round(c.guad * 10) / 10) + ' ' + meta.u + ' di ' +
+      esc(meta.l.toLowerCase()) + '</b> in più quel giorno';
+    perche = esc(meta.l) + ' non si aggiunge negli spuntini come la frutta: sta dentro i piatti ' +
+      '(ne portano ' + PORTANO[x.k] + '). Per alzarlo bisogna cambiare un piatto, e questo è quello ' +
+      'che ne porta di più restando simile per energia e gruppi.';
+  } else if(x.tipo === 'gruppo'){
+    cosa = 'porta <b>' + numeroVirgola(Math.round(c.guad * 10) / 10) + ' porzioni di ' +
+      esc(GRUPPI[x.k].toLowerCase()) + '</b> in più';
+    perche = 'Aggiungerla negli spuntini porterebbe la giornata oltre il fabbisogno: per questo ' +
+      '"Sistema le quantità" si ferma. Cambiando il piatto entra <i>al posto</i> di qualcos\'altro, ' +
+      'quindi l\'energia resta quella.';
+  } else {
+    cosa = 'abbassa i grassi al <b>' + Math.round(-c.dopo * 100) + '% dell\'energia</b> (prima ' +
+      Math.round(-c.prima * 100) + '%)';
+    perche = 'I grassi in eccesso stanno nell\'olio dentro le ricette: togliere non si può senza ' +
+      'rifare il piatto, quindi si sceglie un piatto che ne porta meno.';
+  }
+  const kc = Math.round(c.dkcal);
+  return {quando, testo:
+    '<p>Al posto di <b>' + esc(c.daNome) + '</b> (' + esc(quando) + ') metto <b>' +
+    esc(c.aNome) + '</b>: ' + cosa + (Math.abs(kc) >= 15 ? ', con ' + (kc > 0 ? '+' : '') + kc +
+    ' kcal nella giornata' : ', con la stessa energia') + '.</p><p><b>Perché va fatto.</b> ' + perche +
+    '</p><p class="xsmall muted">Gli altri gruppi della giornata restano coperti come prima. ' +
+    'Se non ti va, lo disfi con Annulla.</p>'};
+}
+
+/* Fa il cambio proposto. */
+function faiCambio(gi, mi, rid, porz){
+  const m = S.piano.giorni[gi] && S.piano.giorni[gi].pasti[mi];
+  if(!m || !R_BY_ID[rid]) return;
+  const da = m.rid ? R_BY_ID[m.rid].nome : (m.libero && m.libero.nome) || 'il pasto';
+  delete m.libero; delete m.svelto; delete m.chiesta;
+  m.rid = rid; m.porz = porz; m.avanzo = false;
+  salva(); chiudi(); render();
+  toast(da + ' → ' + R_BY_ID[rid].nome);
+}
+
+/* Il riquadro del consiglio dentro la spiegazione di una riga. */
+function bloccoConsiglio(x){
+  const c = consiglioCambio(x);
+  if(!c) return '';
+  const p = perCheCambio(x, c);
+  return '<div class="card cn-card"><h3>Il cambio che lo sistema</h3>' + p.testo +
+    '<button class="btn full" onclick="faiCambio(' + c.gi + ',' + c.mi + ',\'' + c.rid + '\',' +
+    c.porz + ')">Fai il cambio</button></div>';
+}
+
+/* ==========================================================
    FOTO DEI PIATTI
    Planter mette accanto a ogni piatto la sua foto. Vegian non ha foto:
    le disegna. Ogni ricetta riceve un'illustrazione vista dall'alto, sul
@@ -16791,6 +17000,12 @@ function vaiAlGiorno(gi){
   GIORNO_APERTO = gi;
   render();
 }
+/* dalla settimana verticale del telefono: da qualunque vista si torna al piano */
+function flGiorno(gi){
+  if(VISTA !== 'piano') vai('piano');
+  vaiAlGiorno(gi);
+  window.scrollTo(0, 0);
+}
 function spostaGiorno(d){
   const n = S.piano.giorni.length;
   const da = GIORNO_APERTO >= 0 ? GIORNO_APERTO : 0;
@@ -17239,11 +17454,14 @@ function rigaPasto(g, gi, m, mi){
       miniatura(r || {libero: m.libero}) +
       '<div class="piatto"><div class="nome">' + esc(nome) + '</div>' + sotto + '</div>' +
       /* come impiattare: solo se il piatto si divide fra piu persone o pasti */
+      /* i tasti del piatto in un gruppo: su telefono stanno uno sopra
+         l'altro, cosi il nome ha la larghezza che gli serve */
+      '<span class="m-az">' +
       (r && !m.off && typeof partiDelPiatto === 'function' && partiDelPiatto(gi, mi)
         ? '<button class="scambia impiatta" onclick="event.stopPropagation();apriImpiatta(' + gi + ',' + mi + ')" aria-label="Come impiattare">' +
           SVG_PIATTO + '</button>' : '') +
       '<button class="scambia" onclick="event.stopPropagation();apriSostituisci(' + gi + ',' + mi + ')" aria-label="Cambia il piatto">' +
-        SVG_SCAMBIA + '</button></div>' +
+        SVG_SCAMBIA + '</button></span></div>' +
     contRiga + accRighe +
     consiglioVerdura(g, gi, m, mi) +
     piedePasto(g, gi, m, mi, quanti, angoloKcal(gi, mi, kcal)) +
@@ -17686,9 +17904,9 @@ function statoRimedio(x){
       if(q && q.taglio) puo = true;
     });
     return puo ? {puo:true, perche:''}
-               : {puo:false, perche:'si riduce solo cambiando il piatto'};
+               : {puo:false, perche:'si riduce cambiando un piatto: tocca'};
   }
-  if(x.tipo === 'micro') return {puo:false, perche:'si risolve cambiando un piatto'};
+  if(x.tipo === 'micro') return {puo:false, perche:'si sistema cambiando un piatto: tocca'};
   /* un gruppo: si guarda se almeno una giornata ha ancora qualcosa da
      fare per lui */
   let azioni = 0, gia = 0, senzaSpazio = 0;
@@ -17702,7 +17920,7 @@ function statoRimedio(x){
   });
   if(azioni) return {puo:true, perche:''};
   if(gia) return {puo:false, perche:'già sistemato quanto si poteva'};
-  if(senzaSpazio) return {puo:false, perche:'l\'energia è al limite'};
+  if(senzaSpazio) return {puo:false, perche:'energia al limite: tocca per il cambio'};
   return {puo:false, perche:''};
 }
 
@@ -17779,7 +17997,7 @@ function apriAvviso(i){
   const v = avvisiPiano();
   const x = v[i];
   if(!x) return;
-  let titolo = x.nome, sotto = x.valore, corpo = '', azione = '';
+  let titolo = x.nome, sotto = x.valore, corpo = '', azione = '', consiglio = '';
 
   if(x.tipo === 'micro'){
     const meta = MICRO_META[x.k];
@@ -17792,6 +18010,7 @@ function apriAvviso(i){
       '<p>Nel tuo ricettario i piatti che ne hanno di più sono <b>' +
       piattiRicchiDi(x.k, 3).map(esc).join('</b>, <b>') + '</b>. Mettine uno al posto di un ' +
       'pasto della settimana con <b>cambia</b>, e la mediana si alza.</p>';
+    consiglio = bloccoConsiglio(x);
   }
   else if(x.tipo === 'gruppo'){
     const t = vegplateTarget(piano(profiloAttivo()).e.kcal);
@@ -17801,7 +18020,9 @@ function apriAvviso(i){
       esc(porzioneInParole(x.k)) + '.</p>' +
       '<p>Si chiude aggiungendo qualcosa agli spuntini: lo fa <b>Sistema le quantità</b>, ' +
       'che calcola quanto serve e lo mostra prima di toccare il piano.</p>';
-    azione = '<button class="btn full" onclick="chiudi();apriSistema()">Sistema le quantità</button>';
+    if(x.stato && x.stato.puo)
+      azione = '<button class="btn full" onclick="chiudi();apriSistema()">Sistema le quantità</button>';
+    else consiglio = bloccoConsiglio(x);
   }
   else if(x.tipo === 'troppo'){
     sotto = 'oltre il 35% dell\'energia in ' + x.valore;
@@ -17812,6 +18033,7 @@ function apriAvviso(i){
       'porta via anche il resto di quel piatto. In <b>Sistema le quantità</b> è una voce ' +
       'a parte, spenta, col suo costo scritto accanto.</p>';
     azione = '<button class="btn full" onclick="chiudi();apriSistema()">Sistema le quantità</button>';
+    consiglio = bloccoConsiglio(x);
   }
   else if(x.tipo === 'ripete'){
     sotto = x.valore + ' in questo piano';
@@ -17824,6 +18046,8 @@ function apriAvviso(i){
   let hh = '<div class="modal-h"><div><h2>' + esc(titolo) + '</h2>' +
     '<div class="small muted">' + esc(sotto) + '</div></div>' +
     '<button class="icon-btn" data-close>✕</button></div>';
+  /* prima il cambio che lo sistema (se c'e), poi la spiegazione */
+  if(consiglio) hh += consiglio;
   hh += '<div class="card av-testo">' + corpo + '</div>';
   if(azione) hh += azione;
   modale(hh);
