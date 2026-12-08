@@ -515,6 +515,11 @@ table.ing td{padding:7px 0;border-bottom:1px solid var(--bordo);vertical-align:t
 table.ing td:last-child{text-align:right;font-variant-numeric:tabular-nums;
   white-space:nowrap;padding-left:12px;color:var(--grigio)}
 /* tabella esplicativa: il testo deve andare a capo, non uscire dallo schermo */
+/* B12: il nome intero su una riga, la dose a destra che va a capo se serve
+   (8 dicembre: "1000 µg 2 volte a settimana" usciva dal bordo) */
+table.ing.dosi-b12 td{vertical-align:baseline}
+table.ing.dosi-b12 td:first-child{white-space:nowrap;padding-right:12px}
+table.ing.dosi-b12 td:last-child{white-space:normal}
 table.ing.wrap{table-layout:fixed;width:100%}
 table.ing.wrap td{white-space:normal;word-break:break-word}
 table.ing.wrap td:first-child{width:34%;padding-right:10px}
@@ -1202,6 +1207,18 @@ nav.tabs button.on{color:var(--inchiostro);font-weight:650}
    bianco della testata */
 body.vista-piano{background:var(--carta)}
 #btn-aggiorna.gira svg{animation:gira-agg .8s linear infinite}
+/* come impiattare (impiatta.js) */
+.m-riga .impiatta{margin-right:-6px}
+.imp-card{padding:14px 16px;margin-bottom:12px}
+.imp-titolo{font-weight:650;font-size:1rem;margin-bottom:10px}
+.imp-corpo{display:flex;align-items:center;gap:16px}
+.imp-corpo svg{flex:none}
+.imp-righe{display:flex;flex-direction:column;gap:7px;min-width:0}
+.imp-come{font-size:.92rem;color:var(--grigio)}
+.imp-chi{display:flex;align-items:flex-start;gap:9px;font-size:.95rem;line-height:1.3}
+.imp-chi b{display:block}
+.imp-chi span{display:block;color:var(--grigio);font-size:.88rem}
+.imp-pal{width:12px;height:12px;border-radius:50%;flex:none;margin-top:4px}
 /* annulla + freccetta: una coppia stretta, come un pulsante solo */
 .annulla-gruppo{display:inline-flex;align-items:center}
 .annulla-gruppo #btn-storico{width:22px;margin-left:-6px}
@@ -2002,7 +2019,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '690841bfd2';
+const VERSIONE = '58c74ea3eb';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -15790,14 +15807,14 @@ function ftTavolo(i){
 }
 function ftPiatto(cx, cy, r){
   cx = cx || 73; cy = cy || 56; r = r || 44;
-  return '<ellipse cx="' + (cx + 3) + '" cy="' + (cy + 5) + '" rx="' + r + '" ry="' + (r - 2) + '" fill="' + FT.ombra + '"/>' +
+  return '<ellipse cx="' + (cx + 3) + '" cy="' + (cy + 5) + '" rx="' + r + '" ry="' + (r - 2) + '" fill="' + FT.ombra + '" filter="url(#ftb)"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + FT.piatto + '" stroke="' + FT.bordo + '" stroke-width="1.2"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 9) + '" fill="none" stroke="#f1ede7" stroke-width="1.4"/>';
 }
 /* una ciotola vista dall'alto: il bordo spesso e dentro il cibo */
 function ftCiotola(colore, cx, cy, r, bordo){
   cx = cx || 73; cy = cy || 56; r = r || 42;
-  return '<ellipse cx="' + (cx + 3) + '" cy="' + (cy + 5) + '" rx="' + r + '" ry="' + (r - 2) + '" fill="' + FT.ombra + '"/>' +
+  return '<ellipse cx="' + (cx + 3) + '" cy="' + (cy + 5) + '" rx="' + r + '" ry="' + (r - 2) + '" fill="' + FT.ombra + '" filter="url(#ftb)"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + r + '" fill="' + (bordo || '#ffffff') + '" stroke="' + FT.bordo + '" stroke-width="1.2"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 7) + '" fill="' + colore + '"/>' +
     '<circle cx="' + cx + '" cy="' + cy + '" r="' + (r - 7) + '" fill="none" stroke="#000" stroke-opacity=".06" stroke-width="3"/>';
@@ -15950,7 +15967,7 @@ function ftPolpette(rnd, n){
 }
 /* burger e panino col burger, visti di lato */
 function ftBurger(rnd, n){
-  let h = '<ellipse cx="76" cy="92" rx="40" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="76" cy="92" rx="40" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<path d="M42 70 h62 a6 6 0 0 1 -6 14 h-50 a6 6 0 0 1 -6 -14z" fill="#d79649"/>';
   h += '<rect x="40" y="58" width="66" height="13" rx="6" fill="#6b3f22"/>';
   h += '<path d="M38 58 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0" fill="' + FT.verde + '"/>';
@@ -15961,43 +15978,75 @@ function ftBurger(rnd, n){
 }
 /* wrap, burrito, kebab: due metà arrotolate, si vede il ripieno */
 function ftWrap(rnd, n){
-  let h = ftPiatto(73, 56, 46);
-  [[56, 58, -18], [90, 54, 18]].forEach(([x, y, a]) => {
+  /* il wrap tagliato in due, le meta appoggiate: si vede la piadina
+     arrotolata e, nel taglio, il ripieno (8 dicembre: sembravano
+     bastoncini) */
+  const ripieno = [FT.verde, /avocado/.test(n) ? FT.avocado : FT.pomodoro,
+    /tofu|shawarma|kebab|souvlaki/.test(n) ? '#c98a3e' : /fagioli/.test(n) ? FT.fagioliN : FT.ceci, '#f4f0e6'];
+  let h = ftPiatto(73, 56, 48);
+  [[54, 60, -28], [94, 52, 22]].forEach(([x, y, a]) => {
     h += '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">' +
-      '<rect x="' + (x - 13) + '" y="' + (y - 22) + '" width="26" height="44" rx="11" fill="#f0d9a6" stroke="#d6b77a"/>' +
-      '<ellipse cx="' + x + '" cy="' + (y - 14) + '" rx="10" ry="7" fill="#f7e6bd"/>' +
-      '<circle cx="' + (x - 3) + '" cy="' + (y - 15) + '" r="3" fill="' + FT.verde + '"/>' +
-      '<circle cx="' + (x + 3) + '" cy="' + (y - 13) + '" r="2.6" fill="' + (/avocado/.test(n) ? FT.avocado : FT.pomodoro) + '"/>' +
-      '<circle cx="' + (x + 1) + '" cy="' + (y - 18) + '" r="2.4" fill="' + (/tofu|shawarma|kebab|souvlaki/.test(n) ? '#c98a3e' : /fagioli/.test(n) ? FT.fagioliN : FT.ceci) + '"/></g>';
+      '<rect x="' + (x - 15) + '" y="' + (y - 4) + '" width="30" height="34" rx="9" fill="#ead2a0" stroke="#d1b075" stroke-width="1.2"/>' +
+      '<path d="M' + (x - 14) + ' ' + (y + 10) + ' h28 M' + (x - 14) + ' ' + (y + 20) + ' h28" stroke="#b9874a" stroke-opacity=".45" stroke-width="2.5"/>' +
+      '<ellipse cx="' + x + '" cy="' + (y - 4) + '" rx="15" ry="10" fill="#e3c38c"/>' +
+      '<ellipse cx="' + x + '" cy="' + (y - 4) + '" rx="12" ry="7.6" fill="#f3e3bd"/>';
+    for(let i = 0; i < 9; i++){
+      const ang = rnd() * Math.PI * 2, d = rnd() * 7;
+      h += '<circle cx="' + f1(x + Math.cos(ang) * d * 1.4) + '" cy="' + f1(y - 4 + Math.sin(ang) * d * .8) + '" r="' + f1(1.8 + rnd() * 1.8) + '" fill="' + ripieno[i % ripieno.length] + '"/>';
+    }
+    h += '<path d="M' + (x - 12) + ' ' + (y - 4) + ' a12 7.6 0 0 1 24 0" fill="none" stroke="#d8b77d" stroke-width="1.1"/></g>';
   });
-  return h;
+  return h + ftFoglia(74, 84, -10, '#4c8a3a', 8);
 }
+
 /* pane, toast, bruschette, panini aperti: la fetta con sopra la crema */
 function ftToast(rnd, n){
-  let h = '';
-  const sopra = /burro di arachidi|arachidi/.test(n) ? '#b97a3e' : /nocciole|cacao|cioccolat/.test(n) ? '#5e3a22'
-    : /avocado/.test(n) ? FT.avocado : /hummus|ceci|tahina/.test(n) ? '#e3c58f' : /confettura/.test(n) ? '#b8323a'
+  /* la fetta di pane: crosta dorata con le due "spalle" in alto, mollica
+     chiara, sopra la crema e le guarnizioni (8 dicembre: prima sembrava
+     una sagoma strana) */
+  const sopra = /burro di arachidi|arachidi/.test(n) ? '#b97a3e' : /nocciole|cacao|cioccolat/.test(n) ? '#6b4128'
+    : /avocado/.test(n) ? FT.avocado : /hummus|ceci|tahina/.test(n) ? '#e6c891' : /confettura/.test(n) ? '#b8323a'
     : /tofu|ricotta/.test(n) ? '#f7f1e2' : /pomodor/.test(n) ? FT.pomodoro : null;
+  const scura = /segale|integrale/.test(n);
+  const gallette = /gallett/.test(n);
+  const forma = (x, y, k) => 'M' + f1(x - 19 * k) + ' ' + f1(y + 17 * k) + ' L' + f1(x - 19 * k) + ' ' + f1(y - 5 * k) +
+    ' C' + f1(x - 26 * k) + ' ' + f1(y - 9 * k) + ' ' + f1(x - 24 * k) + ' ' + f1(y - 24 * k) + ' ' + f1(x - 11 * k) + ' ' + f1(y - 23 * k) +
+    ' Q' + x + ' ' + f1(y - 27 * k) + ' ' + f1(x + 11 * k) + ' ' + f1(y - 23 * k) +
+    ' C' + f1(x + 24 * k) + ' ' + f1(y - 24 * k) + ' ' + f1(x + 26 * k) + ' ' + f1(y - 9 * k) + ' ' + f1(x + 19 * k) + ' ' + f1(y - 5 * k) +
+    ' L' + f1(x + 19 * k) + ' ' + f1(y + 17 * k) + ' Q' + x + ' ' + f1(y + 20 * k) + ' ' + f1(x - 19 * k) + ' ' + f1(y + 17 * k) + 'z';
   const fetta = (x, y, a) => {
-    let s = '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">' +
-      '<path d="M' + (x - 20) + ' ' + (y + 18) + ' v-24 a10 10 0 0 1 4 -14 a16 12 0 0 1 32 0 a10 10 0 0 1 4 14 v24z" fill="' + FT.crosta + '"/>' +
-      '<path d="M' + (x - 16) + ' ' + (y + 15) + ' v-21 a8 8 0 0 1 3 -11 a13 10 0 0 1 26 0 a8 8 0 0 1 3 11 v21z" fill="' + (/segale|integrale/.test(n) ? '#c99a62' : FT.pane) + '"/>';
-    if(sopra) s += '<path d="M' + (x - 13) + ' ' + (y + 11) + ' v-17 a7 7 0 0 1 3 -8 a10 8 0 0 1 20 0 a7 7 0 0 1 3 8 v17z" fill="' + sopra + '"/>';
-    if(/banana/.test(n)) [[-6, -6], [5, -3], [-4, 6], [6, 8]].forEach(([dx, dy]) => { s += '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="4.6" fill="' + FT.banana + '" stroke="' + FT.bananaS + '"/>'; });
-    if(/pomodor/.test(n) && sopra !== FT.pomodoro) [[-5, -4], [5, 2], [-3, 8]].forEach(([dx, dy]) => { s += '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="3.6" fill="' + FT.pomodoro + '"/>'; });
-    if(/mela/.test(n)) [[-4, -2], [5, 5]].forEach(([dx, dy]) => { s += '<path d="M' + (x + dx - 6) + ' ' + (y + dy) + ' a6 4 0 0 1 12 0z" fill="#f4e6b8" stroke="#c44b3a"/>'; });
-    return s + '</g>';
+    let t = '<g transform="rotate(' + a + ' ' + x + ' ' + y + ')">';
+    if(gallette){
+      t += '<circle cx="' + x + '" cy="' + y + '" r="22" fill="#ecd9a8" stroke="#d2b679" stroke-width="1.5"/>';
+      for(let i = 0; i < 18; i++) t += '<circle cx="' + f1(x + (rnd() - .5) * 34) + '" cy="' + f1(y + (rnd() - .5) * 34) + '" r="1.6" fill="#f8edcc"/>';
+    } else {
+      t += '<path d="' + forma(x, y, 1) + '" fill="' + (scura ? '#8a5a32' : FT.crosta) + '"/>' +
+        '<path d="' + forma(x, y - 1, 0.84) + '" fill="' + (scura ? '#c9a06a' : '#f0cf92') + '"/>';
+      for(let i = 0; i < 10; i++) t += '<ellipse cx="' + f1(x + (rnd() - .5) * 26) + '" cy="' + f1(y + (rnd() - .5) * 26) + '" rx="1.6" ry="1" fill="#000" fill-opacity=".07"/>';
+    }
+    if(sopra) t += '<path d="' + forma(x, y + 1, 0.66) + '" fill="' + sopra + '"/>' +
+      '<path d="' + forma(x - 2, y - 1, 0.5) + '" fill="#fff" fill-opacity=".1"/>';
+    if(/banana/.test(n)) [[-7, -6], [5, -4], [-4, 6], [7, 7]].forEach(([dx, dy]) => {
+      t += '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="5" fill="' + FT.banana + '" stroke="' + FT.bananaS + '" stroke-width="1"/>' +
+        '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="1.4" fill="#e2c97a"/>'; });
+    if(/avocado/.test(n)) [[-6, -3], [6, 4]].forEach(([dx, dy]) => { t += '<path d="M' + (x + dx - 7) + ' ' + (y + dy) + ' q7 -6 14 0 q-7 6 -14 0z" fill="#c8de8a" stroke="#6f9a35"/>'; });
+    if(/pomodor/.test(n) && sopra !== FT.pomodoro) [[-6, -5], [6, 1], [-3, 8]].forEach(([dx, dy]) => {
+      t += '<circle cx="' + (x + dx) + '" cy="' + (y + dy) + '" r="4.2" fill="' + FT.pomodoro + '"/><circle cx="' + (x + dx - 1) + '" cy="' + (y + dy - 1) + '" r="1.2" fill="#fff" fill-opacity=".35"/>'; });
+    if(/mela/.test(n)) [[-5, -3], [5, 5]].forEach(([dx, dy]) => { t += '<path d="M' + (x + dx - 7) + ' ' + (y + dy) + ' a7 4.5 0 0 1 14 0z" fill="#f6e9c2" stroke="#c44b3a" stroke-width="1.4"/>'; });
+    if(/nocciole|semi/.test(n)) for(let i = 0; i < 5; i++) t += '<circle cx="' + f1(x + (rnd() - .5) * 20) + '" cy="' + f1(y + (rnd() - .5) * 20) + '" r="1.8" fill="#c99a5b"/>';
+    return t + '</g>';
   };
-  const due = /bruschette|fette|gallette|toast|pane/.test(n);
-  h += '<ellipse cx="76" cy="92" rx="44" ry="6" fill="' + FT.ombra + '"/>';
-  if(due){ h += fetta(52, 56, -8) + fetta(94, 56, 8); }
+  let h = '<ellipse cx="76" cy="92" rx="48" ry="7" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
+  const due = /bruschett|fette|gallett|toast|pane|crema di ceci/.test(n);
+  if(due){ h += fetta(50, 55, -9) + fetta(96, 57, 7); }
   else h += fetta(73, 56, 0);
-  if(/basilico|bruschette/.test(n)) h += ftFoglia(60, 48, -30) + ftFoglia(98, 50, 20);
+  if(/basilico|bruschett/.test(n)) h += ftFoglia(56, 46, -30) + ftFoglia(100, 50, 20);
   return h;
 }
+
 /* panini chiusi, sandwich, flatbread */
 function ftPanino(rnd, n){
-  let h = '<ellipse cx="76" cy="90" rx="42" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="76" cy="90" rx="42" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<path d="M36 70 q37 12 74 0 v6 q-37 12 -74 0z" fill="#d79649"/>';
   h += '<path d="M34 66 q6 -5 12 0 t12 0 t12 0 t12 0 t12 0 t12 0 t6 0 v6 h-78z" fill="' + FT.verde + '"/>';
   h += '<rect x="38" y="60" width="70" height="7" rx="3" fill="' + (/hummus|ceci/.test(n) ? '#dfc08a' : /tofu|ricotta/.test(n) ? '#f5eedd' : '#8a5530') + '"/>';
@@ -16006,7 +16055,7 @@ function ftPanino(rnd, n){
   return h;
 }
 function ftPizza(rnd, n){
-  let h = '<ellipse cx="76" cy="61" rx="44" ry="42" fill="' + FT.ombra + '"/><circle cx="73" cy="56" r="44" fill="#d59a4f"/><circle cx="73" cy="56" r="37" fill="' + FT.pomodoro + '"/>';
+  let h = '<ellipse cx="76" cy="61" rx="44" ry="42" fill="' + FT.ombra + '" filter="url(#ftb)"/><circle cx="73" cy="56" r="44" fill="#d59a4f"/><circle cx="73" cy="56" r="37" fill="' + FT.pomodoro + '"/>';
   h += ftSparsi(rnd, 9, 73, 56, 28, (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="5" fill="#fbf6ea"/>');
   h += ftFoglia(64, 48, -20) + ftFoglia(84, 64, 40) + ftFoglia(80, 42, 120);
   return h + '<path d="M73 12 v88 M29 56 h88" stroke="#a5662b" stroke-opacity=".35" stroke-width="1"/>';
@@ -16052,7 +16101,7 @@ function ftYogurt(rnd, n){
 /* un bicchiere visto di lato: latte, bevanda di soia, frullato */
 function ftBicchiere(rnd, n){
   const c = /cacao|cioccolat/.test(n) ? '#8a5a3c' : /mango/.test(n) ? '#f1b94a' : /spinac|verde/.test(n) ? '#a8c46a' : /pera/.test(n) ? '#d8c99a' : '#f7f3ea';
-  let h = '<ellipse cx="80" cy="96" rx="34" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="80" cy="96" rx="34" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<ellipse cx="73" cy="88" rx="28" ry="7" fill="#d9cfc4"/><ellipse cx="73" cy="86" rx="24" ry="5.5" fill="#e8dfd5"/>';
   h += '<path d="M55 22 h36 l-3 62 a5 4 0 0 1 -5 3 h-20 a5 4 0 0 1 -5 -3z" fill="#ffffff" fill-opacity=".6" stroke="#cfc8c0" stroke-width="1.2"/>';
   h += '<path d="M57 38 h32 l-2.3 45 a4 3 0 0 1 -4 2.5 h-19.4 a4 3 0 0 1 -4 -2.5z" fill="' + c + '"/>';
@@ -16073,7 +16122,7 @@ function ftTorta(rnd, n){
   return h + '<circle cx="54" cy="76" r="4" fill="' + FT.fragola + '"/>';
 }
 function ftMuffin(rnd, n){
-  let h = '<ellipse cx="76" cy="92" rx="34" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="76" cy="92" rx="34" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<path d="M52 58 h42 l-5 30 h-32z" fill="#c9a274"/><path d="M58 58 v30 M66 58 v30 M74 58 v30 M82 58 v30 M90 58 l-1 30" stroke="#b08a5e" stroke-width="1.2"/>';
   h += '<path d="M47 60 C44 34 102 30 99 60z" fill="#5e3826"/>';
   h += ftSparsi(rnd, 6, 73, 46, 12, (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="2" fill="#2e1a10"/>');
@@ -16090,7 +16139,7 @@ function ftBiscotti(rnd, n){
   return h;
 }
 function ftGelato(rnd, n){
-  let h = '<ellipse cx="76" cy="92" rx="34" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="76" cy="92" rx="34" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<path d="M48 54 h50 l-6 34 h-38z" fill="#ffffff" stroke="#e0d8ce"/>';
   const c = /cioccolato/.test(n) ? '#6a4128' : /arachidi/.test(n) ? '#c9935a' : /biscotto/.test(n) ? '#efe4cf' : '#f5ecd4';
   h += '<circle cx="62" cy="50" r="13" fill="' + c + '"/><circle cx="84" cy="50" r="13" fill="' + c + '"/><circle cx="73" cy="38" r="13" fill="' + c + '"/>';
@@ -16099,7 +16148,7 @@ function ftGelato(rnd, n){
   return h;
 }
 function ftMousse(rnd, n){
-  let h = '<ellipse cx="76" cy="92" rx="30" ry="6" fill="' + FT.ombra + '"/>';
+  let h = '<ellipse cx="76" cy="92" rx="30" ry="6" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
   h += '<path d="M52 36 h42 l-4 50 h-34z" fill="#ffffff" fill-opacity=".6" stroke="#cfc8c0"/><path d="M54 48 h38 l-3 36 h-32z" fill="#5e3826"/>';
   h += '<path d="M56 48 q17 -10 34 0" fill="#7a4a30"/><circle cx="73" cy="42" r="3" fill="' + FT.fragola + '"/>';
   if(/salame/.test(n)) h = ftPiatto() + [[58, 56], [74, 56], [90, 56]].map(([x, y]) => '<circle cx="' + x + '" cy="' + y + '" r="9" fill="#5e3826"/>' +
@@ -16147,22 +16196,74 @@ function ftLegumi(rnd, n){
 }
 /* gli alimenti messi accanto a un piatto */
 function ftFrutta(rnd, n){
-  let h = '<ellipse cx="76" cy="90" rx="40" ry="6" fill="' + FT.ombra + '"/>';
-  if(/banana/.test(n)) return h + '<path d="M38 50 C52 86 100 86 112 52 C98 72 54 72 38 50z" fill="#f2d14b" stroke="#c9a52a"/><path d="M110 52 l4 -6" stroke="#6b4a1e" stroke-width="3" stroke-linecap="round"/>';
-  if(/arancia|mandarin|clementin/.test(n)) return h + '<circle cx="60" cy="56" r="22" fill="#f08a24"/><circle cx="96" cy="62" r="16" fill="#fbe0b4" stroke="#f08a24" stroke-width="3"/><path d="M96 48 v28 M82 62 h28 M86 52 l20 20 M106 52 l-20 20" stroke="#f3b257" stroke-width="1.4"/>';
-  if(/kiwi/.test(n)) return h + '<circle cx="60" cy="56" r="20" fill="#9a7a52"/><circle cx="96" cy="60" r="17" fill="' + FT.kiwi + '" stroke="#8a6a44" stroke-width="2.4"/><circle cx="96" cy="60" r="5" fill="#f2f4d8"/>';
-  if(/mirtill|fragol|frutti/.test(n)) return h + ftCiotola('#f3eee6', 73, 56, 34) + ftSparsi(rnd, 14, 73, 56, 20, (x, y, a, i) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="4" fill="' + (i % 2 ? FT.mirtillo : FT.fragola) + '"/>');
-  if(/pera/.test(n)) return h + '<path d="M73 22 C66 22 66 40 60 50 C50 66 58 86 73 86 C88 86 96 66 86 50 C80 40 80 22 73 22z" fill="#c8c25a"/><path d="M73 22 l2 -8" stroke="#6b4a1e" stroke-width="3"/>';
-  return h + '<circle cx="66" cy="58" r="24" fill="#c9342e"/><circle cx="58" cy="50" r="6" fill="#fff" fill-opacity=".25"/><path d="M68 34 q2 -8 6 -10" stroke="#6b4a1e" stroke-width="3" fill="none"/>' +
-    ftFoglia(72, 30, -40, '#5c9a3f', 12) + '<circle cx="102" cy="64" r="14" fill="#f2c94c"/><circle cx="102" cy="64" r="14" fill="none" stroke="#d9a52a" stroke-width="2"/>';
+  /* il frutto giusto per il nome (8 dicembre: la "Mela" mostrava una mela
+     e un frutto giallo qualsiasi) */
+  let h = '<ellipse cx="76" cy="90" rx="42" ry="6.5" fill="' + FT.ombra + '" filter="url(#ftb)"/>';
+  const luce = (x, y, r) => '<ellipse cx="' + f1(x - r * .35) + '" cy="' + f1(y - r * .4) + '" rx="' + f1(r * .28) + '" ry="' + f1(r * .18) + '" fill="#fff" fill-opacity=".35" transform="rotate(-30 ' + x + ' ' + y + ')"/>';
+  const picciolo = (x, y) => '<path d="M' + x + ' ' + y + ' q1 -7 5 -9" stroke="#6b4a1e" stroke-width="2.4" fill="none" stroke-linecap="round"/>';
+  const agrume = (x, y, r, buccia, polpa) => '<circle cx="' + x + '" cy="' + y + '" r="' + r + '" fill="' + buccia + '"/>' +
+    '<circle cx="' + x + '" cy="' + y + '" r="' + (r - 2.5) + '" fill="' + polpa + '"/>' +
+    [0, 1, 2, 3, 4, 5, 6, 7].map(k => { const a = k * Math.PI / 4;
+      return '<path d="M' + x + ' ' + y + ' L' + f1(x + Math.cos(a) * (r - 3)) + ' ' + f1(y + Math.sin(a) * (r - 3)) + '" stroke="#fff" stroke-opacity=".6" stroke-width="1.2"/>'; }).join('') +
+    '<circle cx="' + x + '" cy="' + y + '" r="1.8" fill="#fff" fill-opacity=".7"/>';
+  if(/banana/.test(n)) return h + '<path d="M34 46 C46 88 104 90 116 50 C100 74 50 74 34 46z" fill="#f2d14b" stroke="#c9a52a" stroke-width="1.5"/>' +
+    '<path d="M40 52 C54 78 98 80 110 56" stroke="#d8b33a" stroke-width="1.2" fill="none"/>' +
+    '<path d="M114 52 l5 -7" stroke="#6b4a1e" stroke-width="3.2" stroke-linecap="round"/><circle cx="35" cy="47" r="2" fill="#5b4220"/>';
+  if(/pompelmo/.test(n)){
+    const rosa = /rosa/.test(n);
+    return h + '<circle cx="54" cy="58" r="25" fill="' + (rosa ? '#f2a25a' : '#f4d35e') + '"/>' + luce(54, 58, 25) +
+      agrume(98, 60, 22, rosa ? '#f2a25a' : '#f4d35e', rosa ? '#f08a7a' : '#f9e28c');
+  }
+  if(/arancia|arance|mandarin|mandaranc|clementin/.test(n)){
+    const piccolo = /mandarin|mandaranc|clementin/.test(n);
+    const r = piccolo ? 15 : 22, x0 = piccolo ? 50 : 54;
+    return h + '<circle cx="' + x0 + '" cy="58" r="' + r + '" fill="#f08a24"/>' + luce(x0, 58, r) +
+      (piccolo ? '<circle cx="76" cy="68" r="14" fill="#f08a24"/>' + luce(76, 68, 14) + ftFoglia(50, 43, -60, '#4c8a3a', 9) : ftFoglia(54, 36, -60, '#4c8a3a', 10)) +
+      agrume(102, 58, piccolo ? 13 : 18, '#f08a24', '#f9b55a');
+  }
+  if(/kiwi/.test(n)) return h + '<ellipse cx="52" cy="58" rx="22" ry="18" fill="#8d6a44"/>' +
+    '<circle cx="98" cy="60" r="19" fill="#7e5d3a"/><circle cx="98" cy="60" r="16.5" fill="' + FT.kiwi + '"/>' +
+    '<circle cx="98" cy="60" r="5" fill="#f4f6dc"/>' + [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map(k => { const a = k * Math.PI / 7;
+      const x = f1(98 + Math.cos(a) * 9), y = f1(60 + Math.sin(a) * 9);
+      return '<ellipse cx="' + x + '" cy="' + y + '" rx="1.1" ry=".7" fill="#2a2a1a" transform="rotate(' + f1(a * 57.3) + ' ' + x + ' ' + y + ')"/>'; }).join('');
+  if(/\bper[ae]\b/.test(n)) return h + '<path d="M70 22 C62 22 63 40 56 50 C44 66 54 88 72 88 C90 88 100 66 88 50 C81 40 80 22 70 22z" fill="#c8c25a"/>' +
+    '<path d="M70 22 C62 22 63 40 56 50 C44 66 54 88 72 88" fill="none" stroke="#a9a03c" stroke-width="2"/>' + luce(66, 62, 18) + picciolo(70, 23) +
+    ftFoglia(74, 16, -20, '#5c9a3f', 10);
+  if(/fragol|frutti di bosco|mirtill|lampon/.test(n)) return h + ftCiotola('#f6f1ea', 73, 56, 36) +
+    ftSparsi(rnd, 15, 73, 56, 21, (x, y, a, i) => /fragol/.test(n) || i % 3 === 0
+      ? '<path transform="rotate(' + f1(a) + ' ' + f1(x) + ' ' + f1(y) + ')" d="M' + f1(x - 4.5) + ' ' + f1(y - 3) + ' q4.5 -2 9 0 q-1 8 -4.5 9 q-3.5 -1 -4.5 -9z" fill="' + FT.fragola + '"/>'
+      : '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="3.6" fill="' + FT.mirtillo + '"/><circle cx="' + f1(x - 1) + '" cy="' + f1(y - 1) + '" r="1" fill="#fff" fill-opacity=".35"/>');
+  if(/\buva\b/.test(n)) return h + ftSparsi(rnd, 16, 73, 58, 20, (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="6" fill="#8a5a9a"/><circle cx="' + f1(x - 2) + '" cy="' + f1(y - 2) + '" r="1.6" fill="#fff" fill-opacity=".3"/>');
+  if(/cach|kaki/.test(n)) return h + '<circle cx="70" cy="58" r="25" fill="#f07a1a"/>' + luce(70, 58, 25) + '<path d="M60 34 l10 6 l10 -6 l-4 10 h-12z" fill="#6b8a3a"/>';
+  if(/mango/.test(n)) return h + '<ellipse cx="64" cy="58" rx="28" ry="21" fill="#f2b33a" transform="rotate(-20 64 58)"/>' + luce(64, 58, 22) +
+    '<rect x="88" y="48" width="22" height="22" rx="4" fill="#f7c24a" stroke="#e2a12a"/><path d="M95 48v22M103 48v22M88 56h22M88 63h22" stroke="#e2a12a" stroke-width="1"/>';
+  /* la mela (e tutto il resto): una intera e una fetta */
+  return h + '<path d="M62 34 C46 30 38 46 40 60 C42 76 54 88 64 84 C70 82 74 82 80 84 C90 88 100 74 100 60 C102 44 92 30 78 34 C72 36 68 36 62 34z" fill="#c9342e"/>' +
+    '<path d="M40 60 C42 76 54 88 64 84" fill="none" stroke="#a3271f" stroke-width="2"/>' + luce(62, 54, 22) + picciolo(70, 36) +
+    ftFoglia(73, 28, -35, '#5c9a3f', 12) +
+    '<path d="M98 84 a16 13 0 0 1 22 -20 l-8 9z" fill="#f5e7bf" stroke="#c9342e" stroke-width="2.4"/><circle cx="110" cy="74" r="1.3" fill="#5b3a1e"/>';
 }
+
 function ftFruttaSecca(rnd, n){
-  let h = ftCiotola('#f3eee6', 73, 56, 36);
-  const semi = /semi|zucca|girasole|lino|chia|sesamo/.test(n);
-  h += ftSparsi(rnd, semi ? 40 : 12, 73, 56, 22, (x, y, a) => semi
-    ? '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="3" ry="1.7" transform="rotate(' + f1(a) + ' ' + f1(x) + ' ' + f1(y) + ')" fill="' + (/zucca/.test(n) ? '#6f8f3a' : /lino/.test(n) ? '#7a4a2a' : '#c9b48a') + '"/>'
-    : /noci/.test(n) ? '<path transform="rotate(' + f1(a) + ' ' + f1(x) + ' ' + f1(y) + ')" d="M' + f1(x - 6) + ' ' + f1(y) + ' q2 -7 6 -3 q4 -4 6 3 q-2 7 -6 3 q-4 4 -6 -3z" fill="#b07a45" stroke="#8a5a2c"/>'
-    : '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="5.5" ry="3.4" transform="rotate(' + f1(a) + ' ' + f1(x) + ' ' + f1(y) + ')" fill="#b9814a" stroke="#8a5a2c" stroke-width=".8"/>');
+  /* ogni frutta secca e ogni seme con la sua forma (8 dicembre) */
+  let h = ftCiotola('#f4eee5', 73, 56, 38);
+  const giro = (x, y, a) => 'transform="rotate(' + f1(a) + ' ' + f1(x) + ' ' + f1(y) + ')"';
+  let pezzo;
+  if(/zucca/.test(n)) pezzo = (x, y, a) => '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="4.2" ry="2.3" fill="#6f8f3a" ' + giro(x, y, a) + '/>';
+  else if(/girasole/.test(n)) pezzo = (x, y, a) => '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="3.6" ry="1.9" fill="#d8cfb2" stroke="#8c8572" stroke-width=".6" ' + giro(x, y, a) + '/>';
+  else if(/chia/.test(n)) pezzo = (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="1.1" fill="' + (rnd() > .5 ? '#3a3a3a' : '#8a8478') + '"/>';
+  else if(/lino/.test(n)) pezzo = (x, y, a) => '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="2.2" ry="1.2" fill="#8a5528" ' + giro(x, y, a) + '/>';
+  else if(/sesamo/.test(n)) pezzo = (x, y, a) => '<ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="1.6" ry=".9" fill="#efe3c2" ' + giro(x, y, a) + '/>';
+  else if(/canapa/.test(n)) pezzo = (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="1.5" fill="#c9c39a"/>';
+  else if(/noci/.test(n)) pezzo = (x, y, a) => '<g ' + giro(x, y, a) + '><path d="M' + f1(x - 6) + ' ' + f1(y) + ' c1 -6 5 -7 6 -3 c1 -4 5 -3 6 3 c-1 6 -5 7 -6 3 c-1 4 -5 3 -6 -3z" fill="#b07a45" stroke="#7d5228" stroke-width=".8"/>' +
+    '<path d="M' + f1(x - 4) + ' ' + f1(y) + ' h8" stroke="#7d5228" stroke-width=".8"/></g>';
+  else if(/nocciol/.test(n)) pezzo = (x, y) => '<circle cx="' + f1(x) + '" cy="' + f1(y) + '" r="4" fill="#a8693a"/><path d="M' + f1(x - 4) + ' ' + f1(y - 1) + ' a4 4 0 0 1 8 0" fill="#d6b07c"/>';
+  else if(/anacard/.test(n)) pezzo = (x, y, a) => '<path ' + giro(x, y, a) + ' d="M' + f1(x - 5) + ' ' + f1(y - 2) + ' a6 6 0 0 0 10 4 a3 3 0 0 1 -5 -4 a2.5 2.5 0 0 0 -5 0z" fill="#efd9a8" stroke="#cfae6e" stroke-width=".8"/>';
+  else if(/pistacch/.test(n)) pezzo = (x, y, a) => '<g ' + giro(x, y, a) + '><ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="5" ry="3.3" fill="#e9dcc0"/><ellipse cx="' + f1(x) + '" cy="' + f1(y) + '" rx="3.4" ry="2" fill="#8fae4a"/></g>';
+  else if(/arachid/.test(n)) pezzo = (x, y, a) => '<g ' + giro(x, y, a) + '><ellipse cx="' + f1(x - 2) + '" cy="' + f1(y) + '" rx="3" ry="2.6" fill="#d9a86a"/><ellipse cx="' + f1(x + 2.4) + '" cy="' + f1(y) + '" rx="3" ry="2.6" fill="#c9965a"/></g>';
+  else /* mandorle */ pezzo = (x, y, a) => '<g ' + giro(x, y, a) + '><path d="M' + f1(x - 6) + ' ' + f1(y) + ' q6 -5 12 0 q-6 5 -12 0z" fill="#a8693a"/><path d="M' + f1(x - 4) + ' ' + f1(y) + ' h8" stroke="#7d4a24" stroke-width=".7"/></g>';
+  const minuti = /chia|lino|sesamo|canapa/.test(n), semi = /semi|zucca|girasole/.test(n);
+  h += ftSparsi(rnd, minuti ? 120 : semi ? 45 : 24, 73, 56, 25, pezzo);
   return h;
 }
 
@@ -16239,8 +16340,177 @@ function fotoAlimento(f){
 function fotoSvg(fn, n, seme){
   const rnd = ftCaso(String(seme));
   const fondo = Math.floor(rnd() * FT.tavolo.length);
-  return '<svg viewBox="0 0 ' + FOTO_W + ' ' + FOTO_H + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+  /* inquadratura stretta, come le foto di Planter: il piatto riempie la
+     miniatura (8 dicembre: il cibo sembrava piccolo); ombre sfumate */
+  return '<svg viewBox="12 9 122 92" preserveAspectRatio="xMidYMid slice" aria-hidden="true">' +
+    '<defs><filter id="ftb" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="2.2"/></filter></defs>' +
     ftTavolo(fondo) + fn(rnd, n) + '</svg>';
+}
+
+/* ==========================================================
+   COME IMPIATTARE (8 dicembre 2026, idea di Giuseppe)
+   A fine cottura i grammi crudi della ricetta non aiutano piu: la pentola
+   si divide a occhio. Accanto a ogni pietanza cucinata per piu persone
+   (o per piu pasti) c'e l'icona di un piatto: toccandola compare come
+   dividere, per ogni parte cucinata a parte (la pasta, il sugo, il
+   contorno), in spicchi uguali: "dividi in 5 parti: 3 a Giuseppe, 2 a
+   Elena". Solo come dividere: niente peso cotto e niente composizione del
+   piatto (deciso l'8 dicembre).
+
+   Le parti vengono dalle dosi di ciascuno (fattoriComponenti): la pasta
+   segue la crescita dei cereali, il sugo quella del resto, il contorno
+   porzContorno. Se il piatto serve anche pasti dopo (avanzi, la stessa
+   ricetta nei giorni seguenti), la parte di quei pasti e uno spicchio da
+   mettere da parte.
+   ========================================================== */
+
+/* i colori degli spicchi: i tondi delle persone, poi toni caldi */
+const IMP_COLORI = ['#1f5a3a', '#e3a659', '#5b6b8a', '#9a4a3a', '#7a9a5a', '#8a6d3b'];
+const IMP_DA_PARTE = '#c9c3bb';
+
+/* chi prende una parte del piatto di questo pasto: le persone a tavola e,
+   se qui si cucina anche per dopo, i pasti dopo (uno spicchio ciascuno) */
+function partiDelPiatto(gi, mi){
+  const g = S.piano.giorni[gi], m = g && g.pasti[mi];
+  const r = m && ricettaDelPasto(m);
+  if(!r || m.off) return null;
+  const serie = typeof serieDi === 'function' ? serieDi(gi, mi) : null;
+  const primoSerie = serie && serie.capo.gi === gi && serie.capo.mi === mi;
+  const cat = catenaDi(gi, mi);
+  const eCapo = cat.capo.gi === gi && cat.capo.mi === mi;
+  const parti = [];
+  commensaliPasto(gi, mi).filter(c => c.fc).forEach(c =>
+    parti.push({nome: c.nome, fc: c.fc, K: c.kcal, persona: true}));
+  /* si cucina qui anche per dopo: quei pasti sono spicchi da conservare */
+  if(eCapo || primoSerie){
+    const d = primoSerie ? fattoreDosiSerie(serie.membri) : fattoreDosi(gi, mi);
+    (d ? d.pasti : []).forEach(p => {
+      if(p.gi === gi && p.mi === mi) return;
+      const gp = S.piano.giorni[p.gi], mp = gp.pasti[p.mi];
+      parti.push({nome: 'da parte per ' + quandoPrep(gp.data) + ' a ' + etichettaSlot(mp.slot).toLowerCase(), fc: p.fc,
+        K: p.commensali.reduce((a, c) => a + (c.kcal || 0), 0), persona: false});
+    });
+  }
+  return parti.length > 1 ? {r, m, parti} : null;
+}
+
+const CEREALI_A_PARTE = /^(pasta(?!_sfoglia|_brise)|spaghetti|riso|cous|couscous|quinoa|bulgur|farro|orzo|miglio|grano_saraceno|polenta|farina_mais|gnocchi|noodle)/;
+/* il nome della parte: quello che si vede nel piatto */
+const NOME_CEREALE = [[/^pasta/, 'Pasta'], [/^riso/, 'Riso'], [/^farina_mais|^polenta/, 'Polenta'], [/^gnocchi/, 'Gnocchi'], [/^noodle/, 'Noodles'],
+  [/^farro/, 'Farro'], [/^orzo/, 'Orzo'], [/^cous/, 'Cous cous'], [/^quinoa/, 'Quinoa'], [/^bulgur/, 'Bulgur']];
+/* le parti cucinate a parte: i cereali (pasta, riso, pane...) e il resto;
+   un piatto tutto insieme (zuppa, insalata) e una parte sola */
+function componentiImpiatto(r){
+  const cer = [], resto = [];
+  (r.ingredienti || []).forEach(i => {
+    if(!F_BY_ID[i.foodId] || !(i.grammi > 0)) return;
+    /* a parte si cuociono pasta, riso, cereali in chicco, polenta,
+       gnocchi; pane e piadine si servono a parte. Le patate no: stanno nel
+       piatto (zuppe, curry, purè) */
+    (gruppoDosi(i) === 'cereali' && !accessorio(i) && CEREALI_A_PARTE.test(i.foodId) ? cer : resto).push(i);
+  });
+  const pesoCer = cer.reduce((a, i) => a + i.grammi, 0);
+  const pesoTot = pesoCer + resto.reduce((a, i) => a + i.grammi, 0);
+  const tuttoInsieme = /zupp|minestr|manestra|vellutat|risott|pasta e |riso e |arancin|insalat|crema|hummus|frullat|porridge|oats|budino|yogurt|torta|muffin|biscott|barrett|lasagn|polpett|burger|frittat|farinata|crocchett/i.test(r.nome);
+  if(!cer.length || !resto.length || tuttoInsieme || pesoCer < pesoTot * 0.12)
+    return [{nome: 'Il piatto', ing: cer.concat(resto)}];
+  const principale = cer.slice().sort((a, b) => b.grammi - a.grammi)[0];
+  /* "Spaghetti" e non "Pasta di semola": la forma la dice il nome del piatto */
+  const forma = /^pasta/.test(principale.foodId) &&
+    (r.nome.match(/\b(spaghetti|penne|fusilli|rigatoni|farfalle|orecchiette|mezze maniche|conchiglioni|maccheroni|trofie|tagliatelle|pappardelle|bucatini|linguine|tonnarelli|noodles|lasagne|gnocchi|pasta)\b/i) || [])[1];
+  const noto = NOME_CEREALE.find(([re]) => re.test(principale.foodId));
+  const nomeCer = forma ? forma.charAt(0).toUpperCase() + forma.slice(1).toLowerCase()
+    : noto ? noto[1] : (F_BY_ID[principale.foodId].n || 'La pasta').replace(/\s*\(.*\)$/, '');
+  return [{nome: nomeCer, ing: cer}, {nome: 'Il condimento', ing: resto}];
+}
+
+/* la quota di ciascuno in una parte */
+function quoteComponente(comp, parti){
+  const q = parti.map(p => comp.ing.reduce((a, i) => a + i.grammi * fattoreIngrediente(i, p.fc), 0));
+  const tot = q.reduce((a, x) => a + x, 0) || 1;
+  return q.map(x => x / tot);
+}
+
+/* in quante parti uguali dividere, e quante a ciascuno: il denominatore
+   piccolo (2-8) che sbaglia meno, con almeno una parte a testa */
+function spicchi(quote){
+  let best = null;
+  for(let n = Math.max(2, quote.length); n <= 8; n++){
+    let k = quote.map(q => Math.max(1, Math.round(q * n)));
+    /* sistema la somma togliendo o aggiungendo dove sbaglia di piu */
+    let somma = k.reduce((a, x) => a + x, 0), giri = 0;
+    while(somma !== n && giri++ < 20){
+      let j = -1;
+      if(somma > n){ /* togli a chi ha di piu del dovuto (mai sotto 1) */
+        k.forEach((x, jj) => { if(x > 1 && (j < 0 || x / n - quote[jj] > k[j] / n - quote[j])) j = jj; });
+        if(j < 0) break; k[j]--;
+      } else {      /* aggiungi a chi ha di meno */
+        k.forEach((x, jj) => { if(j < 0 || x / n - quote[jj] < k[j] / n - quote[j]) j = jj; });
+        k[j]++;
+      }
+      somma = k.reduce((a, x) => a + x, 0);
+    }
+    if(somma !== n) continue;
+    const e = Math.max(...k.map((x, j) => Math.abs(x / n - quote[j])));
+    /* a parita di errore (entro 3 punti), meno spicchi e meglio */
+    if(!best || e < best.e - 0.03) best = {n, k, e};
+  }
+  return best || {n: quote.length, k: quote.map(() => 1), e: 1};
+}
+
+/* il disegno: un piatto visto dall'alto diviso in spicchi uguali */
+function svgSpicchi(sp, colori){
+  const R = 46, C = 52;
+  let h = '<svg viewBox="0 0 104 104" width="104" height="104" aria-hidden="true">' +
+    '<circle cx="' + C + '" cy="' + C + '" r="' + (R + 4) + '" fill="#fff" stroke="#e3ded6" stroke-width="1.2"/>';
+  let a0 = -Math.PI / 2, chi = 0, usati = 0;
+  for(let s = 0; s < sp.n; s++){
+    while(usati >= sp.k[chi]){ chi++; usati = 0; }
+    const a1 = a0 + 2 * Math.PI / sp.n;
+    const x0 = C + R * Math.cos(a0), y0 = C + R * Math.sin(a0), x1 = C + R * Math.cos(a1), y1 = C + R * Math.sin(a1);
+    h += '<path d="M' + C + ' ' + C + 'L' + x0.toFixed(1) + ' ' + y0.toFixed(1) + 'A' + R + ' ' + R + ' 0 0 1 ' +
+      x1.toFixed(1) + ' ' + y1.toFixed(1) + 'z" fill="' + colori[chi] + '" stroke="#fff" stroke-width="2"/>';
+    a0 = a1; usati++;
+  }
+  return h + '</svg>';
+}
+
+function frazione(k, n){
+  const g = (a, b) => b ? g(b, a % b) : a;
+  const d = g(k, n);
+  return (k / d) + '/' + (n / d);
+}
+
+function apriImpiatta(gi, mi){
+  const x = partiDelPiatto(gi, mi);
+  if(!x){ toast('Qui c\'è un piatto solo: niente da dividere'); return; }
+  const {r, m, parti} = x;
+  let ip = 0;
+  const colori = parti.map(p => p.persona ? IMP_COLORI[ip++ % IMP_COLORI.length] : IMP_DA_PARTE);
+  const comps = componentiImpiatto(r);
+  /* il contorno si cucina a parte, solo per chi e a tavola */
+  const cont = typeof contornoDi === 'function' ? contornoDi(m) : null;
+  let h = `<div class="modal-h"><div><h2>Come impiattare</h2>
+    <div class="small muted">${esc(r.nome)}</div></div><button class="icon-btn" data-close>✕</button></div>
+    <p class="small muted" style="margin:0 2px 12px">A fine cottura, dividi a occhio in parti uguali: gli spicchi dicono quante a ciascuno.</p>`;
+  const blocco = (titolo, quote, chi, col) => {
+    const sp = spicchi(quote);
+    const righe = chi.map((p, j) => `<div class="imp-chi"><span class="imp-pal" style="background:${col[j]}"></span>
+      <div><b>${esc(p.nome.charAt(0).toUpperCase() + p.nome.slice(1))}</b><span>${sp.k[j]} ${sp.k[j] === 1 ? 'parte' : 'parti'} · circa ${frazione(sp.k[j], sp.n)}</span></div></div>`).join('');
+    return `<div class="card imp-card"><div class="imp-titolo">${esc(titolo)}</div>
+      <div class="imp-corpo">${svgSpicchi(sp, col)}<div class="imp-righe">
+      <div class="imp-come">Dividi in <b>${sp.n} parti uguali</b></div>${righe}</div></div></div>`;
+  };
+  comps.forEach(c => { h += blocco(c.nome, quoteComponente(c, parti), parti, colori); });
+  if(cont){
+    const persone = parti.filter(p => p.persona);
+    if(persone.length > 1){
+      const q = persone.map(p => porzContorno(p.K));
+      const t = q.reduce((a, b) => a + b, 0);
+      h += blocco('Contorno: ' + cont.nome, q.map(v => v / t), persone, colori.filter((c, j) => parti[j].persona));
+    }
+  }
+  modale(h);
 }
 
 /* ==========================================================
@@ -16674,6 +16944,9 @@ function nomeSlotBreve(slotId){
 }
 
 /* ---------- una scheda di pasto ---------- */
+/* l'icona di "come impiattare": un piatto visto dall'alto diviso in due */
+const SVG_PIATTO = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">' +
+  '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5.2"/><path d="M12 3v18"/><path d="M12 12l6.4 6.4"/></svg>';
 function rigaPasto(g, gi, m, mi){
   const r = m.rid ? R_BY_ID[m.rid] : null;
   if(!r && !m.libero) return '';
@@ -16816,6 +17089,10 @@ function rigaPasto(g, gi, m, mi){
     '<div class="m-riga"' + (r ? ' onclick="if(!event.target.closest(\'.scambia,.accanto\'))apriRicettaGiorno(' + gi + ',' + mi + ')"' : '') + '>' +
       miniatura(r || {libero: m.libero}) +
       '<div class="piatto"><div class="nome">' + esc(nome) + '</div>' + sotto + '</div>' +
+      /* come impiattare: solo se il piatto si divide fra piu persone o pasti */
+      (r && !m.off && typeof partiDelPiatto === 'function' && partiDelPiatto(gi, mi)
+        ? '<button class="scambia impiatta" onclick="event.stopPropagation();apriImpiatta(' + gi + ',' + mi + ')" aria-label="Come impiattare">' +
+          SVG_PIATTO + '</button>' : '') +
       '<button class="scambia" onclick="event.stopPropagation();apriSostituisci(' + gi + ',' + mi + ')" aria-label="Cambia il piatto">' +
         SVG_SCAMBIA + '</button></div>' +
     contRiga + accRighe +
@@ -17347,7 +17624,7 @@ function apriAvviso(i){
     corpo = '<p>Questo non si risolve con un integratore, si risolve a tavola: ne portano ' +
       PORTANO[x.k] + '.</p>' +
       '<p>Nel tuo ricettario i piatti che ne hanno di più sono <b>' +
-      esc(piattiRicchiDi(x.k, 3).join('</b>, <b>')) + '</b>. Mettine uno al posto di un ' +
+      piattiRicchiDi(x.k, 3).map(esc).join('</b>, <b>') + '</b>. Mettine uno al posto di un ' +
       'pasto della settimana con <b>cambia</b>, e la mediana si alza.</p>';
   }
   else if(x.tipo === 'gruppo'){
@@ -18538,7 +18815,7 @@ function apriB12(){
   non è un ripiego ma parte della dieta.</p>
   <div class="sep"></div>
   <h3 style="margin-bottom:8px">Dosi di mantenimento per l'adulto</h3>
-  <table class="ing"><tr><td>Cianocobalamina</td><td>50 µg al giorno</td></tr>
+  <table class="ing dosi-b12"><tr><td>Cianocobalamina</td><td>50 µg al giorno</td></tr>
   <tr><td>oppure</td><td>1000 µg 2 volte a settimana</td></tr>
   <tr><td>Metilcobalamina</td><td>1000 µg al giorno</td></tr></table>
   <p class="xsmall muted" style="margin-bottom:0">Preferibile la formulazione orosolubile.</p></div>
