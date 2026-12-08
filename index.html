@@ -2002,7 +2002,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'e6474d91d0';
+const VERSIONE = '690841bfd2';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -16683,7 +16683,23 @@ function rigaPasto(g, gi, m, mi){
 
   /* le righe sotto il nome: una sola cosa per riga, nessun puntino a unire */
   let sotto = '';
-  if(m.libero){
+  /* CHI MANGIA QUANTO, PER LE COSE SENZA RICETTA (8 dicembre). Un piatto
+     ha la sua scheda con la parte di ciascuno; una mela o una manciata di
+     mandorle no, e il numero solo non diceva di chi era (la mela era la
+     tua, le mandorle di tutti e due). Con piu persone a tavola, qui la
+     parte di ciascuno, come nelle ricette di Planter. Le parti seguono
+     l'energia di ognuno, come la spesa. */
+  const gente = !m.off ? commensaliPasto(gi, mi) : [];
+  const perPersona = gente.length > 1 ? gente : null;
+  if(m.libero && perPersona){
+    const una = (m.libero.voci || []).filter(v => F_BY_ID[v.foodId]).length === 1;
+    sotto += una
+      ? '<div class="sotto chi-q">' + perPersona.map(c => esc(c.nome) + ' ' + esc(vociLibere(m.libero, c.porz))).join(' · ') + '</div>'
+      : perPersona.map(c => '<div class="sotto chi-q">' + esc(c.nome) + ': ' + esc(vociLibere(m.libero, c.porz)) + '</div>').join('');
+    sotto += '<div class="sotto">' +
+      (m.svelto ? 'niente da cucinare, si prende e si mangia' : 'come hai chiesto tu') +
+      '</div>';
+  } else if(m.libero){
     sotto += '<div class="sotto">' + esc(vociLibere(m.libero, m.porz)) + '</div>';
     sotto += '<div class="sotto">' +
       (m.svelto ? 'niente da cucinare, si prende e si mangia' : 'come hai chiesto tu') +
@@ -16722,9 +16738,12 @@ function rigaPasto(g, gi, m, mi){
   const accRighe = acc.map(x=>{
     const f = F_BY_ID[x.foodId] || {};
     const tot = x.grammi * personeAlPasto(gi, mi);
+    const quanto = perPersona
+      ? perPersona.map(c => esc(c.nome) + ' ' + esc(pesoLeggibile(x.grammi * c.porz / (m.porz || 1)))).join(' · ')
+      : esc(pesoLeggibile(tot));
     return '<div class="m-riga m-acc"><span class="mini" aria-hidden="true">' + fotoAlimento(Object.assign({id: x.foodId}, f)) + '</span>' +
       '<div class="piatto"><div class="nome">' + esc(f.n || '') + '</div>' +
-      '<div class="sotto">' + esc(pesoLeggibile(tot)) + '</div></div></div>';
+      '<div class="sotto' + (perPersona ? ' chi-q' : '') + '">' + quanto + '</div></div></div>';
   }).join('');
   if(m.avanzo){
     const fonte = fonteAvanzo(gi, mi);
