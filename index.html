@@ -1330,6 +1330,47 @@ table.ing tr.ing-tot td{padding-top:16px}
 table.ing tr.ing-chi td{font-weight:400;font-size:.95rem;padding:6px 0 6px 0;color:var(--inchiostro)}
 table.ing tr.ing-chi td:last-child{color:var(--inchiostro)}
 table.ing tr:last-child td{border-bottom:0}
+
+/* ==========================================================
+   TELEFONO: PULSANTI FLUTTUANTI A DESTRA (come iPhone Duo)
+   Annulla in alto, mese e riepilogo in mezzo, il profilo in fondo.
+   Liberano la testata (Annulla) e la barra in basso (Profilo).
+   ========================================================== */
+#flottanti{display:none}
+@media (max-width:979px){
+  #flottanti{display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+    position:fixed;right:max(8px, env(safe-area-inset-right));z-index:40;pointer-events:none;
+    top:calc(150px + env(safe-area-inset-top,0px));
+    bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+  #flottanti > *{pointer-events:auto}
+  .fl-pillola{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;
+    border-radius:999px;background:rgba(255,255,255,.72);
+    -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    box-shadow:0 4px 18px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08)}
+  .fl-pillola button{width:44px;height:44px;border-radius:999px;border:0;background:transparent;
+    color:var(--inchiostro);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
+  .fl-pillola button svg{width:23px;height:23px}
+  .fl-pillola button.fl-piccolo{height:26px}
+  .fl-pillola button.fl-piccolo svg{width:16px;height:16px}
+  .fl-pillola button:active{background:rgba(0,0,0,.06)}
+  .fl-pillola button.spento{opacity:.3}
+  .fl-tondo{width:46px;height:46px;border-radius:999px;border:2.5px solid rgba(255,255,255,.9);
+    background:var(--pl-p1, var(--accento));color:#fff;font-weight:750;font-size:1.15rem;
+    box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;padding:0}
+  .fl-tondo.vuoto{background:var(--pl-grigio, #999)}
+  .fl-tondo.on{box-shadow:0 0 0 2.5px var(--inchiostro), 0 4px 18px rgba(0,0,0,.18)}
+  /* lo spazio a destra per la colonna: il contenuto non ci finisce sotto */
+  main{padding-right:62px !important}
+  /* la settimana in cima resta larga quanto lo schermo: la colonna parte sotto */
+  .piano-cima{margin-right:-62px;padding-right:18px}
+  .foglio{margin-right:-62px;padding-right:62px}
+  /* Annulla e storico stanno nella colonna; Profilo non sta piu in basso */
+  header.top .annulla-gruppo{display:none}
+  nav.tabs button[data-v="profilo"]{display:none}
+}
+/* nei fogli del mese e del giorno le schede non hanno l'ombra della colonna */
+.ag-foglio .ag-card{box-shadow:none;padding:0 0 12px;background:transparent}
+.ag-foglio .ag-prep,.ag-foglio .ag-guida{width:100%}
 </style>
 </head>
 <body class="vista-piano">
@@ -1407,6 +1448,30 @@ table.ing tr:last-child td{border-bottom:0}
 
 <!-- la colonna di destra: il mese stile agenda e la guida (solo su schermi larghi) -->
 <aside id="agenda" aria-label="Il mese del piano"></aside>
+
+<!-- telefono: la colonna di pulsanti fluttuanti a destra, come iPhone Duo (agenda.js) -->
+<div id="flottanti" aria-label="Scorciatoie">
+  <div class="fl-pillola">
+    <button id="fl-annulla" class="spento" disabled aria-label="Annulla l'ultima modifica" onclick="storicoAnnulla(1)">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M15 5l-7 7 7 7"/></svg></button>
+    <button id="fl-storico" class="spento fl-piccolo" disabled aria-label="Le ultime modifiche" onclick="apriStorico()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M7 10l5 5 5-5"/></svg></button>
+  </div>
+  <div class="fl-pillola">
+    <button id="fl-mese" aria-label="Il mese" onclick="apriFoglioAgenda('mese')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>
+        <line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>
+        <path d="M8 14h.01M12 14h.01M16 14h.01M8 18h.01M12 18h.01"/></svg></button>
+    <button id="fl-giorno" aria-label="Il riepilogo del giorno" onclick="apriFoglioAgenda('giorno')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="5" cy="6" r="1.2"/><circle cx="5" cy="12" r="1.2"/><circle cx="5" cy="18" r="1.2"/>
+        <path d="M10 6h10M10 12h10M10 18h10"/></svg></button>
+  </div>
+  <button id="fl-profilo" class="fl-tondo" aria-label="Profilo" onclick="vai('profilo')"></button>
+</div>
 
 <nav class="tabs">
   <button data-v="piano" class="on">
@@ -2019,7 +2084,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '58c74ea3eb';
+const VERSIONE = '9655f7fd8f';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -2808,6 +2873,7 @@ function storicoSegno(){
   const vuoto = !storicoLeggi().length;
   b.disabled = vuoto; if(f) f.disabled = vuoto;
   b.classList.toggle('spento', vuoto); if(f) f.classList.toggle('spento', vuoto);
+  if(typeof renderFlottanti === 'function') renderFlottanti();
 }
 
 function quandoFa(t){
@@ -9569,6 +9635,8 @@ function agendaSposta(d){
 
 function agendaApri(gi){
   AGENDA_MESE = null;
+  /* dal foglio del mese (telefono): si chiude e si va sul giorno */
+  if(document.querySelector('#modal.on .ag-foglio[data-parte="mese"]')) chiudi();
   if(VISTA !== 'piano') vai('piano');
   GIORNO_APERTO = gi;
   render();
@@ -9604,7 +9672,11 @@ function agendaConChi(g, m){
   return pezzi.length ? 'con ' + unisci(pezzi) : '';
 }
 
-function htmlAgenda(){
+/* parte: 'mese' (solo il calendario), 'giorno' (solo il riepilogo del
+   giorno aperto, con Meal prep e la guida) o niente (tutto, la colonna
+   di destra del computer). Su telefono mese e riepilogo si aprono dai
+   pulsanti fluttuanti a destra (vedi apriFoglioAgenda). */
+function htmlAgenda(parte){
   const gg = (S.piano && S.piano.giorni) || [];
   const perData = {};
   gg.forEach((g, gi) => { if(g.data) perData[g.data] = {g, gi}; });
@@ -9651,6 +9723,8 @@ function htmlAgenda(){
     '<span><i class="cucino insieme"></i>anche altri</span>' +
     '<span><i class="avanzo"></i>avanzo</span><span><i class="fuori"></i>fuori</span></div>' +
     '</div>';
+  if(parte === 'mese') return h;
+  if(parte === 'giorno') h = '';
 
   /* l'agenda del giorno aperto: pasto per pasto */
   const gA = (GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) ? gg[GIORNO_APERTO] : null;
@@ -9658,7 +9732,10 @@ function htmlAgenda(){
     h += '<div class="ag-card"><div class="ag-giorno">' + esc(etichettaData(gA.data)) + '</div>';
     gA.pasti.forEach(p => {
       const r = p.rid ? R_BY_ID[p.rid] : null;
-      const nome = p.off ? 'fuori casa' : r ? r.nome : (p.libero ? 'pasto libero' : '—');
+      /* un pasto senza ricetta (frutta, frutta secca, uno yogurt) si
+         chiama con quello che c'e dentro, come nella scheda del Piano */
+      const nome = p.off ? 'fuori casa' : r ? r.nome :
+        (p.libero ? (p.libero.nome || 'pasto libero') : '—');
       h += '<div class="ag-pasto ' + agendaStato(p) + (agendaInsieme(gA, p) ? ' insieme' : '') + '">' +
         '<span class="ag-ora">' + (segnoOra(p.slot) || '') + '</span>' +
         '<span class="ag-cosa"><small>' + esc(AG_SLOT_NOME[p.slot] || p.slot) +
@@ -9683,8 +9760,39 @@ function htmlAgenda(){
 
 function renderAgenda(){
   const el = document.getElementById('agenda');
-  if(!el) return;
-  el.innerHTML = htmlAgenda();
+  if(el) el.innerHTML = htmlAgenda();
+  /* se su telefono il foglio del mese o del giorno e aperto, si aggiorna */
+  const f = document.querySelector('#modal.on .ag-foglio');
+  if(f) f.innerHTML = htmlAgenda(f.dataset.parte);
+}
+
+/* ==========================================================
+   I PULSANTI FLUTTUANTI DEL TELEFONO (come le barre di iPhone Duo)
+   A destra, fissi: Annulla (con lo storico), il mese, il riepilogo del
+   giorno e il profilo come cerchio con l'iniziale. Sul computer ci sono
+   gia la colonna di destra e la barra laterale, e la colonna non compare.
+   ========================================================== */
+function apriFoglioAgenda(parte){
+  const gg = (S.piano && S.piano.giorni) || [];
+  if(parte === 'giorno' && !(GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) && gg.length) GIORNO_APERTO = 0;
+  modale('<div class="modal-h"><div><h2>' + (parte === 'mese' ? 'Il mese' : 'Il giorno') + '</h2></div>' +
+    '<button class="icon-btn" data-close>✕</button></div>' +
+    '<div class="ag-foglio" data-parte="' + parte + '">' + htmlAgenda(parte) + '</div>');
+}
+function renderFlottanti(){
+  const b = document.getElementById('fl-profilo');
+  if(!b) return;
+  const io = (typeof profiloAttivo === 'function') ? profiloAttivo() : null;
+  const n = io ? (io.nome || '?').trim() : '';
+  b.textContent = n ? n.charAt(0).toUpperCase() : '';
+  b.classList.toggle('vuoto', !n);
+  b.setAttribute('aria-label', n ? 'Profilo di ' + n : 'Profilo');
+  b.classList.toggle('on', VISTA === 'profilo');
+  /* annulla: lo stato lo tengono i pulsanti della testata (storico.js) */
+  const a = document.getElementById('btn-annulla'), s = document.getElementById('btn-storico');
+  const fa = document.getElementById('fl-annulla'), fs = document.getElementById('fl-storico');
+  if(a && fa){ fa.disabled = a.disabled; fa.classList.toggle('spento', a.disabled); }
+  if(s && fs){ fs.disabled = s.disabled; fs.classList.toggle('spento', s.disabled); }
 }
 
 /* ==========================================================
@@ -18605,6 +18713,7 @@ function render(){
   if(VISTA==='profilo') renderProfilo();
   /* la colonna di destra segue sempre il piano, qualunque vista sia aperta */
   renderAgenda();
+  renderFlottanti();
 }
 
 /* ---------- barra di un nutriente ---------- */
