@@ -1338,10 +1338,18 @@ table.ing tr:last-child td{border-bottom:0}
    ========================================================== */
 #flottanti{display:none}
 @media (max-width:979px){
-  #flottanti{display:flex;flex-direction:column;justify-content:space-between;align-items:center;
+  /* tutti insieme, in basso a destra, vicini fra loro */
+  #flottanti{display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:10px;
     position:fixed;right:max(8px, env(safe-area-inset-right));z-index:40;pointer-events:none;
-    top:calc(150px + env(safe-area-inset-top,0px));
-    bottom:calc(84px + env(safe-area-inset-bottom,0px))}
+    bottom:calc(82px + env(safe-area-inset-bottom,0px))}
+  /* il contorno della pillola di Annulla dice la sincronizzazione */
+  #fl-sync.sync-si{box-shadow:0 4px 18px rgba(0,0,0,.12), 0 0 0 2.5px #3f8a5a}
+  #fl-sync.sync-no{box-shadow:0 4px 18px rgba(0,0,0,.12), 0 0 0 2.5px var(--rosso, #c0392b)}
+  header.top .nv-segno{display:none !important}
+  /* senza Profilo le cinque voci in basso prendono tutta la larghezza */
+  nav.tabs{grid-template-columns:repeat(5,1fr)}
+  /* "il resto della settimana" e "Da guardare" stanno nel foglio del mese */
+  .solo-largo{display:none}
   #flottanti > *{pointer-events:auto}
   .fl-pillola{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;
     border-radius:999px;background:rgba(255,255,255,.72);
@@ -1371,6 +1379,15 @@ table.ing tr:last-child td{border-bottom:0}
 /* nei fogli del mese e del giorno le schede non hanno l'ombra della colonna */
 .ag-foglio .ag-card{box-shadow:none;padding:0 0 12px;background:transparent}
 .ag-foglio .ag-prep,.ag-foglio .ag-guida{width:100%}
+.ag-sotto{margin-top:4px;border-top:1px solid var(--pl-riga, #e6e6eb)}
+.ag-sotto summary{list-style:none;display:flex;align-items:center;gap:8px;padding:14px 2px;
+  cursor:pointer;font-weight:650;font-size:1rem}
+.ag-sotto summary::-webkit-details-marker{display:none}
+.ag-sotto summary span{flex:1}
+.ag-sotto summary em{font-style:normal;font-weight:500;font-size:.85rem;color:var(--pl-grigio, #888)}
+.ag-sotto summary svg{width:18px;height:18px;color:var(--pl-grigio, #888);transition:transform .2s}
+.ag-sotto[open] summary svg{transform:rotate(90deg)}
+.ag-sotto-c .card,.ag-sotto-c .sett{margin-left:0;margin-right:0}
 </style>
 </head>
 <body class="vista-piano">
@@ -1451,7 +1468,7 @@ table.ing tr:last-child td{border-bottom:0}
 
 <!-- telefono: la colonna di pulsanti fluttuanti a destra, come iPhone Duo (agenda.js) -->
 <div id="flottanti" aria-label="Scorciatoie">
-  <div class="fl-pillola">
+  <div class="fl-pillola" id="fl-sync">
     <button id="fl-annulla" class="spento" disabled aria-label="Annulla l'ultima modifica" onclick="storicoAnnulla(1)">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M15 5l-7 7 7 7"/></svg></button>
@@ -2084,7 +2101,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '9655f7fd8f';
+const VERSIONE = 'a4e163e15d';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -9763,7 +9780,29 @@ function renderAgenda(){
   if(el) el.innerHTML = htmlAgenda();
   /* se su telefono il foglio del mese o del giorno e aperto, si aggiorna */
   const f = document.querySelector('#modal.on .ag-foglio');
-  if(f) f.innerHTML = htmlAgenda(f.dataset.parte);
+  if(f) f.innerHTML = htmlFoglio(f.dataset.parte);
+}
+
+/* Il foglio del mese, su telefono, ha sotto il calendario un sottomenu
+   con "il resto della settimana" e "Da guardare": nel Piano del telefono
+   non ci sono piu, chi li vuole li apre da qui. */
+let AG_SOTTO_APERTO = false;
+function htmlFoglio(parte){
+  let h = htmlAgenda(parte);
+  if(parte !== 'mese' || !S.piano || !S.piano.giorni || !S.piano.giorni.length) return h;
+  const aperto = Math.min(Math.max(GIORNO_APERTO, -1), S.piano.giorni.length - 1);
+  const sett = (typeof htmlRestoSettimana === 'function') ? htmlRestoSettimana(aperto) : '';
+  const avv = (typeof schedaAvvisi === 'function') ? schedaAvvisi(true) : '';
+  const n = (typeof avvisiPiano === 'function') ? avvisiPiano().length : 0;
+  if(!sett && !avv) return h;
+  h += '<details class="ag-sotto"' + (AG_SOTTO_APERTO ? ' open' : '') +
+    ' ontoggle="AG_SOTTO_APERTO=this.open">' +
+    '<summary><span>Settimana e cose da guardare</span>' +
+    (n ? '<em>' + n + (n === 1 ? ' cosa' : ' cose') + '</em>' : '') +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" ' +
+    'stroke-linejoin="round"><path d="M9 6l6 6-6 6"/></svg></summary>' +
+    '<div class="ag-sotto-c">' + sett + avv + '</div></details>';
+  return h;
 }
 
 /* ==========================================================
@@ -9777,7 +9816,7 @@ function apriFoglioAgenda(parte){
   if(parte === 'giorno' && !(GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) && gg.length) GIORNO_APERTO = 0;
   modale('<div class="modal-h"><div><h2>' + (parte === 'mese' ? 'Il mese' : 'Il giorno') + '</h2></div>' +
     '<button class="icon-btn" data-close>✕</button></div>' +
-    '<div class="ag-foglio" data-parte="' + parte + '">' + htmlAgenda(parte) + '</div>');
+    '<div class="ag-foglio" data-parte="' + parte + '">' + htmlFoglio(parte) + '</div>');
 }
 function renderFlottanti(){
   const b = document.getElementById('fl-profilo');
@@ -16738,6 +16777,8 @@ function avvisoNutrienti(){
 }
 
 function apriGiorno(gi){
+  /* dal foglio del mese (telefono) si chiude il foglio e si va al giorno */
+  if(document.querySelector('#modal.on .ag-foglio')){ chiudi(); GIORNO_APERTO = gi; render(); window.scrollTo(0, 0); return; }
   GIORNO_APERTO = (GIORNO_APERTO === gi) ? -1 : gi;
   render();
 }
@@ -17540,17 +17581,7 @@ function renderPiano(){
        La riga di una giornata chiusa risponde a una domanda sola:
        quanto e coperta. Cosa manca lo dice la scheda sotto per tutta la
        settimana, e la giornata aperta per quel giorno. */
-    h += '<div class="sett"><p class="sett-t">' +
-      (aperto >= 0 ? 'il resto della settimana' : 'la settimana') + '</p>';
-    altri.forEach(({g, gi})=>{
-      h += '<button class="giorno-riga" onclick="apriGiorno(' + gi + ')">' +
-        '<span class="gn">' + esc(dataLeggibile(g.data).toLowerCase()) + '</span>' +
-        '<span class="kc perc">' + (S.mostraKcal
-          ? mask(Math.round(totaliGiorno(g).n.kcal)) + ' kcal'
-          : Math.round(coperturaGiorno(g) * 100) + '%') + '</span>' +
-        barraGiorno(g) + '</button>';
-    });
-    h += '</div>';
+    h += '<div class="solo-largo">' + htmlRestoSettimana(aperto, altri) + '</div>';
   }
 
   /* ---------- COSA GUARDARE, IN UNA SCHEDA SOLA ----------
@@ -17571,7 +17602,10 @@ function renderPiano(){
      dentro, dove la si legge quando serve, invece che stampata sulla
      schermata che si guarda tutti i giorni. La B12 e una riga quieta in
      fondo, fuori dalla scheda: sempre presente, mai urlata. */
-  h += schedaAvvisi();
+  /* Su telefono "il resto della settimana" e "Da guardare" stanno nel
+     foglio del mese (pulsante del calendario a destra), non qui sotto:
+     .solo-largo li nasconde sotto i 980 punti. */
+  h += '<div class="solo-largo">' + schedaAvvisi(true) + '</div>' + rigaB12();
   h += '</div>';                         /* chiude il foglio */
 
   el.innerHTML = h;
@@ -17672,7 +17706,32 @@ function statoRimedio(x){
   return {puo:false, perche:''};
 }
 
-function schedaAvvisi(){
+/* le righe degli altri giorni: quanto e coperta ciascuna giornata */
+function htmlRestoSettimana(aperto, altri){
+  if(!S.piano || !S.piano.giorni) return '';
+  if(!altri) altri = S.piano.giorni.map((g, gi)=>({g, gi})).filter(x => x.gi !== aperto);
+  if(!altri.length) return '';
+  let h = '';
+  h += '<div class="sett"><p class="sett-t">' +
+      (aperto >= 0 ? 'il resto della settimana' : 'la settimana') + '</p>';
+    altri.forEach(({g, gi})=>{
+      h += '<button class="giorno-riga" onclick="apriGiorno(' + gi + ')">' +
+        '<span class="gn">' + esc(dataLeggibile(g.data).toLowerCase()) + '</span>' +
+        '<span class="kc perc">' + (S.mostraKcal
+          ? mask(Math.round(totaliGiorno(g).n.kcal)) + ' kcal'
+          : Math.round(coperturaGiorno(g) * 100) + '%') + '</span>' +
+        barraGiorno(g) + '</button>';
+    });
+    h += '</div>';
+  return h;
+}
+
+function rigaB12(){
+  return '<p class="b12-riga">La vitamina B12 va integrata sempre: nessun alimento ' +
+    'vegetale la fornisce. <button class="az" onclick="apriB12()">come</button></p>';
+}
+
+function schedaAvvisi(senzaB12){
   const v = avvisiPiano();
   let h = '';
   const fatto = S.piano && S.piano.ultimoRimedio;
@@ -17711,8 +17770,7 @@ function schedaAvvisi(){
   }
   /* La B12 non sta nella scheda: non e una cosa da sistemare, e una
      regola che vale sempre. Una riga, in fondo, senza colore. */
-  h += '<p class="b12-riga">La vitamina B12 va integrata sempre: nessun alimento ' +
-    'vegetale la fornisce. <button class="az" onclick="apriB12()">come</button></p>';
+  if(!senzaB12) h += rigaB12();
   return h;
 }
 
@@ -18531,6 +18589,18 @@ function nvRinfrescaSegno(){
         'stroke-linecap="round" stroke-linejoin="round"><path d="M7 18.5h10.2a4 4 0 0 0 .6-7.95 ' +
         '6 6 0 0 0-11.6 1.4A3.3 3.3 0 0 0 7 18.5z"/>' + sg.d + '</svg>';
     }
+  }
+  /* telefono: la sincronizzazione e il contorno della pillola di Annulla,
+     verde se c'e, rosso se no; senza nuvola attiva, nessun contorno */
+  const pill = document.getElementById('fl-sync');
+  if(pill){
+    const attiva = nvAttiva() && location.protocol !== 'file:';
+    let st = NV_STATO === 'spenta' ? 'fuori' : NV_STATO;
+    if(st === 'ok' && nvLeggi(NV_SPORCO)) st = 'attesa';
+    const su = ['ok', 'sincronizzo', 'attesa'].indexOf(st) >= 0;
+    pill.classList.toggle('sync-si', attiva && su);
+    pill.classList.toggle('sync-no', attiva && !su);
+    pill.title = attiva ? (NV_SEGNI[st] || NV_SEGNI.fuori).t : '';
   }
   if(VISTA === 'profilo') render();
 }
