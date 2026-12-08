@@ -1195,6 +1195,9 @@ nav.tabs button.on{color:var(--inchiostro);font-weight:650}
 
 /* la settimana e i giorni, sul bianco della testata */
 .piano-cima{background:var(--carta);margin:-18px -18px 0;padding:4px 18px 16px}
+/* sul computer main ha 4px sopra, non 18: col -18 la striscia finiva sotto
+   la testata e le lettere dei giorni restavano tagliate (8 dicembre) */
+@media (min-width:980px){ .piano-cima{margin-top:-4px} }
 /* come Planter: il grigio del piano parte con gli angoli tondi sul
    bianco della testata */
 body.vista-piano{background:var(--carta)}
@@ -1999,7 +2002,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'b8424c13d5';
+const VERSIONE = 'e6474d91d0';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -7507,7 +7510,7 @@ function apriRicettaGiorno(gi, mi){
       per questo pasto prendi la tua parte. Le dosi qui sotto sono quelle di questo pasto.</p>`;
   }
   if(primoSerie)
-    hi += `<p class="nota-ric">Stessa ricetta per ${serie.membri.length} giorni di fila: preparala oggi una volta sola.
+    hi += `<p class="nota-ric">Stessa ricetta per ${serie.membri.length} giorni di fila: preparala ${esc(quandoPrep(S.piano.giorni[gi].data))} una volta sola.
       Le dosi qui sotto sono <b>per tutti i giorni</b> (${esc(serviti.map(descriviPasto).join(', '))});
       sotto ogni ingrediente, la parte di ciascun giorno. Il resto in frigo, al massimo 3 giorni.</p>`;
   else if(serviti.length > 1)
@@ -9855,6 +9858,12 @@ function vociPrep(r){
    Un avanzo non si prepara (si e cucinato con il pasto da cui viene) e
    un pasto fuori casa nemmeno. Il contorno ha le sue voci, come il
    piatto. */
+/* "oggi", "domani", o il giorno della settimana */
+function quandoPrep(iso){
+  const d = dataLeggibile(iso);
+  if(/^(oggi|domani)$/i.test(d)) return d.toLowerCase();
+  return GIORNI[dataDaISO(iso).getDay()].toLowerCase();
+}
 function mealPrepPiano(){
   const gg = (S.piano && S.piano.giorni) || [];
   const oggi = oggiISO();
@@ -9872,11 +9881,21 @@ function mealPrepPiano(){
       const serie = typeof serieDi === 'function' ? serieDi(gi, mi) : null;
       if(serie && (serie.capo.gi !== gi || serie.capo.mi !== mi)) return;
       if(serie){
-        const giorni = serie.membri.map(x => GIORNI[dataDaISO(gg[x.gi].data).getDay()].toLowerCase());
-        voci.push({gi, mi, quando, ricetta: R_BY_ID[m.rid].nome, icona: 'frigo', serie: true,
-          testo: 'Preparala oggi per ' + serie.membri.length + ' giorni (' + giorni.join(', ') +
-            '): nella ricetta le dosi sono già per tutti i giorni, con la parte di ciascuno. ' +
-            'Conserva il resto in frigorifero, al massimo 3 giorni.'});
+        /* una voce sola, col giorno giusto: "oggi", "domani" o il nome del
+           giorno (8 dicembre: diceva "oggi" sotto giovedi, ed era martedi) */
+        const nomi = serie.membri.map(x => GIORNI[dataDaISO(gg[x.gi].data).getDay()].toLowerCase());
+        const quando = quandoPrep(g.data);
+        const r = R_BY_ID[m.rid];
+        const vp = vociPrep(r);
+        const cosa = vp.length ? vp.map(v => v.testo.replace(/ e conserva.*$/, '').replace(/\.$/, '')).join('; ')
+                               : 'Prepara ' + r.nome.charAt(0).toLowerCase() + r.nome.slice(1);
+        voci.push({gi, mi, quando: slot ? slot.l : '', ricetta: r.nome, icona: vp.length ? vp[0].icona : 'frigo', serie: true,
+          testo: cosa + ' ' + quando + ' una volta sola, per ' + serie.membri.length + ' giorni (' +
+            nomi.slice(0, -1).join(', ') + ' e ' + nomi[nomi.length - 1] + '). Nella ricetta di ' + quando +
+            ' le dosi sono già per tutti i giorni, con la parte di ciascuno. Il resto in frigorifero, al massimo 3 giorni.'});
+        const c = contornoDi(m);
+        vociPrep(c).forEach(v => voci.push(Object.assign({gi, mi, quando: slot ? slot.l : '', ricetta: c.nome}, v)));
+        return;
       }
       [m.rid ? R_BY_ID[m.rid] : null, contornoDi(m)].forEach(r=>{
         vociPrep(r).forEach(v => voci.push(Object.assign({gi, mi, quando, ricetta: r.nome}, v)));
@@ -16752,6 +16771,16 @@ function rigaPasto(g, gi, m, mi){
   if(!m.off)
     az += '<button class="az min" onclick="apriOspitiPasto(' + gi + ',' + mi + ')">' +
           (m.ospiti ? '+' + m.ospiti + ' a tavola' : 'aggiungi ospiti') + '</button>';
+  /* ANCHE DOMANI (8 dicembre): lo stesso piatto a un pasto di domani, da
+     cucinare una volta oggi. Pranzo e cena possono andare a domani a
+     pranzo o a cena; colazione e spuntini allo stesso pasto di domani. */
+  if(r && !m.off && !m.avanzo && S.piano.giorni[gi + 1])
+    destinazioniDomani(m.slot).forEach(sl => {
+      const d = S.piano.giorni[gi + 1].pasti.find(x => x.slot === sl);
+      if(!d || (d.avanzo && d.rid === m.rid)) return;
+      az += '<button class="az min" onclick="ripetiPasto(' + gi + ',' + mi + ',\'' + sl + '\')">anche domani a ' +
+        esc(etichettaSlot(sl).toLowerCase()) + '</button>';
+    });
   az += '<button class="az spenta" onclick="spegniPasto(' + gi + ',' + mi + ')">' +
         (m.off ? 'rimettilo' : 'fuori') + '</button>';
 
@@ -17384,6 +17413,35 @@ function ospitiPasto(gi, mi, n){
   salva(); chiudi(); render();
   toast(n > 0 ? 'A tavola in ' + (n + 1) + ' o più: dosi e spesa aggiornate'
               : 'Ospiti tolti da questo pasto');
+}
+
+/* ANCHE DOMANI: questo piatto anche a un pasto di domani, cucinato una
+   volta oggi. Il pasto di domani diventa un avanzo di questo (avanzoDi):
+   la scheda di oggi ha le dosi per tutti e due i pasti, quella di domani
+   dice da dove viene, la spesa non cambia, il Meal prep non lo conta due
+   volte. Il pasto di domani prende le porzioni della sua quota, come gli
+   altri avanzi (parser.js, riusi). Si torna indietro con Annulla. */
+function destinazioniDomani(slot){
+  return (slot === 'pranzo' || slot === 'cena') ? ['pranzo', 'cena'] : [slot];
+}
+function ripetiPasto(gi, mi, slotDomani){
+  const g = S.piano.giorni[gi], g2 = S.piano.giorni[gi + 1];
+  const m = g && g.pasti[mi];
+  const mB = g2 && g2.pasti.find(x => x.slot === slotDomani);
+  if(!m || !m.rid || !mB){ toast('Domani questo pasto non c\'è nel piano'); return; }
+  const r = R_BY_ID[m.rid];
+  mB.rid = m.rid;
+  delete mB.libero; delete mB.off; delete mB.contorno; delete mB.verd;
+  mB.avanzo = true;
+  mB.avanzoDi = {dow: dowPiano(gi), slot: m.slot};
+  const p = profiloAttivo();
+  if(p && r){
+    const K = piano(p).e.kcal;
+    const q = K * quotaDi(mB.slot, K, g2);
+    mB.porz = porzioniPerQuota(r, Math.max(q * 0.25, q), mB.slot);
+  }
+  salva(); render();
+  toast(r.nome + ' anche domani a ' + etichettaSlot(slotDomani).toLowerCase() + ': lo cucini oggi, con le dosi per tutti e due i pasti');
 }
 
 /* ==========================================================
