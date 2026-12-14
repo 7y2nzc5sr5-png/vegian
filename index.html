@@ -2065,12 +2065,18 @@ const ESCLUSIONI = {
    LARN danno alla colazione il 15-20%). Prima era 22/8/33/8/29, numeri
    senza fonte: spuntini grossi e piatti piccoli. Con questa i pranzi e le
    cene si avvicinano a quelli di Planter (6 dicembre 2026). */
+/* 9 dicembre, rifatti i conti sulle giornate di Planter (Elena, 8 e 9
+   dicembre: colazione 21-24%, spuntino 5-8%, pranzo 34-41%, merenda
+   9-10%, cena 20-26%): la merenda di Planter e yogurt e frutta veri (120 g
+   di yogurt e 200 g di pere a Elena), non un assaggio da 85 kcal. Con il
+   5% la frutta della merenda scendeva a 80-100 g e il resto dell'energia
+   finiva nei piatti grandi. */
 const SLOTS = [
   {id:'colazione', l:'Colazione', q:0.20},
   {id:'spuntino1', l:'Spuntino mattina', q:0.05},
-  {id:'pranzo',    l:'Pranzo', q:0.40},
-  {id:'spuntino2', l:'Spuntino pomeriggio', q:0.05},
-  {id:'cena',      l:'Cena', q:0.30}
+  {id:'pranzo',    l:'Pranzo', q:0.37},
+  {id:'spuntino2', l:'Spuntino pomeriggio', q:0.10},
+  {id:'cena',      l:'Cena', q:0.28}
 ];
 /* QUANTO DI UNA GIORNATA SPETTA A OGNI PASTO.
    Le quote fisse vanno bene finche i pasti restano pasti: a 4000 kcal il
@@ -2135,11 +2141,11 @@ function quoteDelGiorno(kcal, senza){
   return (QUOTE_CACHE[chiave] = q);
 }
 function quotaDi(slotId, kcal, g){
-  if(kcal === undefined){ const p = typeof profiloAttivo === 'function' ? profiloAttivo() : null; kcal = p ? piano(p).e.kcal : 0; }
+  if(kcal === undefined){ const p = typeof pianoPer === 'function' ? pianoPer() : null; kcal = p ? piano(p).e.kcal : 0; }
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '1d4d40f30c';
+const VERSIONE = 'd85989e62d';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -2460,7 +2466,7 @@ function ricettaOk(r, prof){
 }
 /* a tavola valgono i vincoli di tutti: il più restrittivo vince */
 function tavola(){
-  const base = [profiloAttivo()].concat(S.ospiti || []).filter(Boolean);
+  const base = [pianoPer()].concat(S.ospiti || []).filter(Boolean);
   return base;
 }
 function vincoliTavola(){
@@ -2585,7 +2591,7 @@ function totaliGiorno(g){
       /* il contorno è parte del pasto: conta nei totali e nei gruppi */
       const c = contornoCondito(m);
       if(c){
-        const nc = nutrPorzione(c), pc = porzContorno();
+        const nc = nutrPorzione(c), pc = porzContorno(0, c, m);
         ['kcal','pro','cho','fat','sat','fib'].forEach(k=>t[k] += (nc[k]||0) * pc);
         MICRO_KEYS.forEach(k=>t[k] += (nc[k]||0) * pc);
       }
@@ -2611,15 +2617,15 @@ function calcolaSpesa(opz){
   opz = opz || {};
   const need = {};
   if(!S.piano) return {serve: need, origini: {}};
-  const pBase = profiloAttivo();
+  const pBase = pianoPer();
   const kBase = pBase ? piano(pBase).e.kcal : 2000;
   /* Quanto comprare dipende da chi mangia, e chi mangia cambia di giorno
      in giorno: chi vive insieme solo da giovedì a domenica non va contato
      il lunedì. Il moltiplicatore si calcola quindi dentro il ciclo, sul
      giorno. */
-  const moltDi = (g, slot) => {
+  const moltDi = (g, slot, m) => {
     let n = 0;
-    tavolaDelPasto(g, slot).forEach(p=>{ n += piano(p).e.kcal / kBase; });
+    tavolaDelPasto(g, slot).forEach(p=>{ n += m ? porzioneDi(p, g, m) / (m.porz || 1) : piano(p).e.kcal / kBase; });
     return n || 1;
   };
 
@@ -2651,7 +2657,7 @@ function calcolaSpesa(opz){
       if(opz.filtro && !opz.filtro(g, m)) return;
       /* chi c'è a QUEL pasto: chi arriva mercoledì a cena non va contato nel
          pranzo di mercoledì */
-      const moltBase = moltDi(g, m.slot);
+      const moltBase = moltDi(g, m.slot, m);
       if(m.libero){
         let moltL = moltBase;
         if(extra && (!g.ospitiSlot || g.ospitiSlot === m.slot)) moltL += extra;
@@ -2668,7 +2674,7 @@ function calcolaSpesa(opz){
          fattori: come nella scheda (dosi.js, fattoreDosi) */
       const gente = tavolaDelPasto(g, m.slot);
       const piatti = (gente.length ? gente : [pBase]).filter(Boolean).map(p => {
-        const K = piano(p).e.kcal || kBase, P = m.porz * K / kBase;
+        const K = piano(p).e.kcal || kBase, P = porzioneDi(p, g, m);
         return fattoriComponenti(r, P, dosiAccessori(P, 1), m.verd, K, m.slot);
       });
       const nOsp = (extra && (!g.ospitiSlot || g.ospitiSlot === m.slot)) ? extra : 0;
@@ -2685,19 +2691,24 @@ function calcolaSpesa(opz){
       /* e quello che si beve accanto va comprato come il resto */
       extraDiPasto(m).forEach(x=>{
         const id = ciboUsato(x.foodId);
-        need[id] = (need[id]||0) + x.grammi * molt;
-        segna(id, 'accanto al piatto', g, m, x.grammi * molt);
+        const mE = personeEnergia(g, m);
+        need[id] = (need[id]||0) + x.grammi * mE;
+        segna(id, 'accanto al piatto', g, m, x.grammi * mE);
       });
       /* anche il contorno va comprato */
       const c = contornoDi(m);
       if(c){
         /* il contorno segue l'energia di chi mangia (porzContorno) */
-        const scalaC = molt * porzContorno(kBase) / Math.max(1, porzioniDi(c));
+        const pc = (gente.length ? gente : [pBase]).filter(Boolean)
+          .reduce((a, p) => a + porzContorno(piano(p).e.kcal || kBase, c, m), 0) + nOsp * porzContorno(kBase, c, m);
+        const scalaC = pc / Math.max(1, porzioniDi(c));
+        const teste = (gente.length ? gente.length : 1) + nOsp;
         c.ingredienti.forEach(i=>{
           if(!i.foodId || !i.grammi) return;
           const id = ciboUsato(i.foodId);
-          need[id] = (need[id]||0) + i.grammi*scalaC;
-          segna(id, c.nome, g, m, i.grammi*scalaC);
+          const qt = AROMA_CONTORNO_RE.test(i.foodId) ? grammiContorno(i, porzioniDi(c), 1) * teste : i.grammi*scalaC;
+          need[id] = (need[id]||0) + qt;
+          segna(id, c.nome, g, m, qt);
         });
       }
     });
@@ -2754,6 +2765,23 @@ function profiloAttivo(){
   const a = S.profili.find(p=>p.id===S.attivo);
   if(a && !a.nascosto) return a;
   return profiliVisibili()[0] || null;
+}
+/* PER CHI E IL PIANO (9 dicembre). Le porzioni scritte nei pasti (m.porz)
+   sono di una persona sola: quella per cui il piano e stato fatto. Prima
+   valevano per "chi tiene in mano il telefono": sul telefono di Elena la
+   stessa porzione diventava la sua, e lei si trovava le dosi di Giuseppe.
+   Ora le porzioni sono sempre del padrone del piano; gli altri a tavola
+   hanno le loro, calcolate da sole (porzioneDi, in dosi.js). */
+function pianoPer(){
+  const id = (typeof PIANO_IN_COSTRUZIONE !== 'undefined' && PIANO_IN_COSTRUZIONE) ||
+             (S.piano && S.piano.per) || null;
+  let p = id ? S.profili.find(x => x.id === id) : null;
+  if(!p && S.piano){
+    /* piani fatti prima: e di chi non sta fra gli ospiti */
+    const osp = new Set((S.ospiti || []).map(o => o.id));
+    p = S.profili.find(x => !x.nascosto && !osp.has(x.id)) || null;
+  }
+  return p || profiloAttivo();
 }
 function nuovoProfilo(nome){
   return {id:'p'+Date.now()+Math.floor(Math.random()*999), nome:nome||'Nuovo profilo',
@@ -3121,22 +3149,27 @@ function pesoLeggibile(g){
 function assemblato(slotId){
   return slotId === 'colazione' || String(slotId || '').indexOf('spuntino') === 0;
 }
-function porzioniPerQuota(r, quota, slotId){
+function porzioniPerQuota(r, quota, slotId, K){
   const k = quota / (nutrPorzione(r).kcal || 1);
   /* un secondo raddoppiato è già tanto; una colazione si assembla, e le
      colazioni del ricettario sono piccole: lì si arriva al triplo */
   let tetto = assemblato(slotId) ? 3 : 2;
   /* e mai oltre il peso massimo del piatto, da qualunque strada arrivi */
-  const pmax = pesoMassimo(r, slotId);
+  const pmax = pesoMassimo(r, slotId, K);
   while(tetto > 0.25 && pesoPiatto(r, tetto) > pmax) tetto -= 0.25;
   /* e mai piu di 150 g di pasta o riso crudi a testa (la porzione
      standard e 80 g, LARN / Linee guida CREA 2018). Era 120: Giuseppe
      preferisce un po' piu di pasta e meno pane accanto (6 dicembre). Oltre
      il tetto l'energia che manca la mette il pane accanto al piatto. Non e
      una regola delle fonti: e il limite di un piatto che si mangia. */
-  const smax = secchiMassimi();
-  while(tetto > 0.25 && secchiPiatto(r, tetto) > smax) tetto -= 0.25;
+  const smax = secchiMassimi(K);
+  while(tetto > 0.25 && secchiPiatto(r, tetto, K) > smax) tetto -= 0.25;
   tetto = Math.max(0.25, Math.floor(tetto * 4) / 4);
+  /* (14 dicembre) il tetto si affina a passi di 0,05: fra 3/4 e 1 c'e un
+     pranzo intero (lasagne a 504 kcal su 932, trofie a meta quota per chi
+     mangia meno, solo perche 1 sforava di poco) */
+  const entro = t => pesoPiatto(r, t) <= pmax && secchiPiatto(r, t, K) <= smax;
+  while(tetto < 2 && entro(tetto + 0.05) && tetto + 0.05 <= Math.round(k * 20) / 20) tetto = Math.round((tetto + 0.05) * 100) / 100;
   /* Quarti, non mezzi. L'app non chiede di contare porzioni: scrive i
      grammi, quindi il mezzo passo non serviva a nessuno e costava energia.
      Su un piatto da 548 kcal mezza porzione sono 274 kcal, e una cena che
@@ -3144,7 +3177,23 @@ function porzioniPerQuota(r, quota, slotId){
      Misurato su 226 combinazioni ricetta/pasto che il generatore accetta
      davvero: errore medio dal 10,6% al 5,3%, casi oltre il 25% da 12 a
      zero. Il minimo scende a un quarto per lo stesso motivo. */
-  return Math.max(0.25, Math.min(tetto, Math.round(k * 4) / 4));
+  /* (14 dicembre) a passi di 0,05: con le quote di Planter, a chi mangia
+     poco il quarto faceva colazioni da 380 kcal su 272 e giornate al 115%.
+     L'app scrive grammi, non porzioni: il passo fine non costa niente. */
+  return Math.max(0.25, Math.min(tetto, Math.round(k * 20) / 20));
+}
+
+/* La porzione piu grande che un piatto puo avere, per chiunque: il peso
+   massimo del piatto e il tetto di pasta o riso crudi. Vale anche per le
+   porzioni toccate a mano o arrivate dall'altro telefono (9 dicembre:
+   pappardelle a 2 porzioni, 196 g crude e quasi 1400 kcal in una cena). */
+function porzMassima(r, slotId){
+  if(!r) return 4;
+  let t = 4;
+  const pmax = pesoMassimo(r, slotId), smax = secchiMassimi();
+  while(t > 0.25 && (pesoPiatto(r, t) > pmax || secchiPiatto(r, t) > smax)) t -= 0.25;
+  while(t < 4 && pesoPiatto(r, t + 0.05) <= pmax && secchiPiatto(r, t + 0.05) <= smax) t = Math.round((t + 0.05) * 100) / 100;
+  return Math.max(0.25, t);
 }
 
 /* IL PIATTO HA UN PESO MASSIMO, non solo un numero di porzioni: "lo
@@ -3152,11 +3201,16 @@ function porzioniPerQuota(r, quota, slotId){
    escluso (il contorno di verdura sta accanto, 200-350 g). Uno spuntino
    da bere — un frullato — si concede un po' di piu, perche e liquido. */
 const PESO_MAX = {colazione:600, spuntino:350, spuntinoBevuto:420, piatto:600};
-function pesoMassimo(r, slotId){
+function pesoMassimo(r, slotId, Kp){
   if(slotId === 'colazione') return PESO_MAX.colazione;
   if(String(slotId || '').indexOf('spuntino') === 0)
     return /frullat|smoothie|bevanda|latte di|milkshake/i.test(r.nome || '') ? PESO_MAX.spuntinoBevuto : PESO_MAX.spuntino;
-  return PESO_MAX.piatto;
+  /* Il piatto di chi mangia di piu pesa di piu: in Planter la minestra
+     maritata e ~550 g a Elena e ~800 a Giuseppe. Con 600 g per tutti le
+     lasagne di Giuseppe si fermavano a mezza porzione, 440 kcal su un
+     pranzo da 930 (controllo del 9 dicembre). */
+  const K = Kp > 0 ? Kp : (typeof kcalDiRiferimento === 'function' ? kcalDiRiferimento() : 2000);
+  return Math.max(500, Math.min(900, 650 * Math.pow(K / 2000, 0.7)));
 }
 function fattoreOk(r, quota, slotId){
   const f = quota / (nutrPorzione(r).kcal || 1);
@@ -3189,17 +3243,27 @@ const SECCHI_MAX = 150;
    il resto del pasto e il pane accanto. */
 function secchiMassimi(K){
   K = K > 0 ? K : (typeof kcalDiRiferimento === 'function' ? kcalDiRiferimento() : 2000);
-  return Math.max(60, Math.min(SECCHI_MAX, 80 * Math.pow(K / 1700, 1.32)));
+  /* il pavimento e 70 g: sotto, a chi mangia poco toccava mezza porzione
+     di pasta (43 g) e un pranzo da meta quota (controllo del 9 dicembre) */
+  /* 14 dicembre: 90 g a ~1900 kcal (Elena in Planter), 150 a ~2900 */
+  return Math.max(70, Math.min(SECCHI_MAX, 90 * Math.pow(K / 1900, 1.32)));
 }
 const SECCHI_RE = /^(riso_|pasta_|quinoa|farro|grano_saraceno|orzo_perlato|cous_cous|miglio|mais_polenta|noodles)/;
-function secchiPiatto(r, porz){
+function secchiPiatto(r, porz, K){
   const fc = typeof fattoriComponenti === 'function'
-    ? fattoriComponenti(r, porz, dosiAccessori(porz, 1)) : null;
+    ? fattoriComponenti(r, porz, dosiAccessori(porz, 1), 1, K) : null;
   let g = 0;
   (r.ingredienti || []).forEach(i=>{
     /* gnocchi e patate contano come pasta: 200 g valgono gli 80 g di una
        porzione di pasta (porzioni standard LARN / CREA), cioe 0,4 */
-    const peso = SECCHI_RE.test(i.foodId || '') ? 1 : /^(gnocchi_patate|patate$)/.test(i.foodId || '') ? 0.4 : 0;
+    /* e il pane di un panino conta quasi come la pasta (0,9): 150 g di pane
+       a Giuseppe, 90 a Elena, come nelle giornate di Planter; prima un
+       panino arrivava a 250 g di pane. 14 dicembre: 0,8, un panino da 100 g di
+       pane a 1750 kcal si fermava a 3/4 (357 kcal su un pranzo da 650) */
+    /* (14 dicembre) le patate 0,3: la frittata di patate di chi mangia
+       molto si fermava a 1,15 porzioni, 570 kcal su un pranzo da 1050 */
+    const peso = SECCHI_RE.test(i.foodId || '') ? 1 : /^gnocchi_patate/.test(i.foodId || '') ? 0.4 : /^patate$/.test(i.foodId || '') ? 0.3
+               : /^pane_/.test(i.foodId || '') ? 0.8 : 0;
     if(!peso) return;
     g += peso * (i.grammi || 0) * (fc ? fattoreIngrediente(i, fc) : porz / Math.max(1, porzioniDi(r)));
   });
@@ -5643,7 +5707,16 @@ function prossimoGiorno(dow){
   return d;
 }
 
+/* Il piano si costruisce per chi usa il dispositivo: mentre si costruisce,
+   le porzioni sono sue anche se il piano di prima era di un altro. */
+let PIANO_IN_COSTRUZIONE = null;
 function generaConIstruzioni(cfg){
+  const io = profiloAttivo();
+  PIANO_IN_COSTRUZIONE = io ? io.id : null;
+  try { return generaConIstruzioniPer(cfg); }
+  finally { PIANO_IN_COSTRUZIONE = null; }
+}
+function generaConIstruzioniPer(cfg){
   const p = profiloAttivo();
   if(!p) return false;
   /* i pasti che mangio a casa di un altro (spazi.js): fissi, gia scelti */
@@ -6292,7 +6365,7 @@ function generaConIstruzioni(cfg){
     const slot = SLOTS.find(s=>s.id === mB.slot);
     const qB = pl.e.kcal * (slot ? quotaDi(slot.id, pl.e.kcal) : 0.3);
     const kcContB = mB.contorno
-      ? (nutrPorzione(R_BY_ID[mB.contorno]).kcal || 0) * porzContorno(pl.e.kcal) : 0;
+      ? (nutrPorzione(R_BY_ID[mB.contorno]).kcal || 0) * porzContorno(pl.e.kcal, R_BY_ID[mB.contorno]) : 0;
     mB.porz = porzioniPerQuota(R_BY_ID[mA.rid],
       Math.max(qB * 0.25, qB - kcContB), mB.slot);
   });
@@ -6480,7 +6553,7 @@ function generaConIstruzioni(cfg){
       const sl = SLOTS.find(x => x.id === mB.slot);
       const qC = pl.e.kcal * (sl ? quotaDi(sl.id, pl.e.kcal) : 0.3);
       const kcContC = mB.contorno
-        ? (nutrPorzione(R_BY_ID[mB.contorno]).kcal || 0) * porzContorno(pl.e.kcal) : 0;
+        ? (nutrPorzione(R_BY_ID[mB.contorno]).kcal || 0) * porzContorno(pl.e.kcal, R_BY_ID[mB.contorno]) : 0;
       mB.porz = porzioniPerQuota(R_BY_ID[f.rid],
         Math.max(qC * 0.25, qC - kcContC), mB.slot);
     });
@@ -6648,6 +6721,65 @@ function generaConIstruzioni(cfg){
      centinaio di kcal del piatto. Ora si guarda la giornata fatta: se la
      verdura c'e gia, niente contorno; se manca, un contorno accanto al
      piatto — oppure, con "un piatto solo", piu verdura dentro il piatto. */
+  /* UNO SPUNTINO CHE NON STA NELLA SUA QUOTA DIVENTA UN FRUTTO (controllo
+     del 9 dicembre): il banana bread al cacao, anche a un quarto di
+     porzione, sono 150 kcal, e lo spuntino di una persona piccola ne
+     vale 70. Qualche strada del generatore lo sceglieva lo stesso. */
+  giorni.forEach(g => g.pasti.forEach(m=>{
+    if(m.off || !m.rid || m.avanzo || m.chiesta || String(m.slot).indexOf('spuntino') !== 0) return;
+    const K = pl.e.kcal, q = K * quotaDi(m.slot, K);
+    const r = R_BY_ID[m.rid];
+    if(!r || (nutrPorzione(r).kcal || 0) * (m.porz || 1) <= q * 1.6 + 30) return;
+    const frutto = ['mela', 'pera', 'arancia', 'mandarini', 'kiwi', 'banana'].find(id => ciboAmmesso(id, vv));
+    if(!frutto) return;
+    delete m.rid; delete m.contorno; delete m.extra;
+    m.libero = componiSpuntino([frutto], q); m.svelto = true;
+    const k1 = m.libero.nutrienti.kcal || 1;
+    m.porz = Math.max(0.5, Math.min(2, Math.round(q / k1 * 4) / 4));
+  }));
+  /* LO SPUNTINO DEL MATTINO E UN FRUTTO (14 dicembre, prova su un
+     profilo nuovo). Il generatore ci metteva anche ricette dolci a un
+     quarto di porzione: "banana bread" con 13 g di farina, "girelle" con
+     14 g di sfoglia. Giuste per le kcal, assurde in cucina, e cinque volte
+     a settimana. In Planter lo spuntino e un frutto in tutte le giornate
+     lette. Restano le scelte fatte a mano (chiesta) e gli avanzi. */
+  const mese = (date[0] || new Date()).getMonth();
+  const estate = mese >= 4 && mese <= 8;
+  const FRUTTI_SP = (cfg.frutta && cfg.frutta.length ? cfg.frutta
+    : (estate ? ['pesca', 'albicocca', 'melone', 'fragole', 'uva', 'mela', 'pera']
+              : ['mela', 'mandarini', 'pera', 'arancia', 'kiwi', 'banana']))
+    .filter(id => F_BY_ID[id] && ciboAmmesso(id, vv));
+  giorni.forEach((g, gi) => g.pasti.forEach(m=>{
+    if(m.slot !== 'spuntino1' || m.off || m.chiesta || m.avanzo || !FRUTTI_SP.length) return;
+    if(m.libero && fruttaSola(m.libero)){ m.porz = porzFrutta(m.libero, pl.e.kcal); return; }
+    const frutto = FRUTTI_SP[gi % FRUTTI_SP.length];
+    delete m.rid; delete m.contorno; delete m.extra; delete m.verd; delete m.cond;
+    m.libero = componiSpuntino([frutto], pl.e.kcal * quotaDi('spuntino1', pl.e.kcal));
+    m.svelto = true;
+    m.porz = porzFrutta(m.libero, pl.e.kcal);
+  }));
+  /* una ricetta a merenda al massimo due volte a settimana: oltre, yogurt
+     e frutta (il banana bread usciva cinque volte) */
+  /* la stessa famiglia conta una volta sola ("Banana bread" e "Banana
+     bread al cacao" sono lo stesso dolce), e una ricetta a meno di mezza
+     porzione e una fettina (13 g di biscotti per un tiramisu): no */
+  const contaSp = {};
+  const famiglia = r => String(r.nome || '').toLowerCase().split(/\s+/).slice(0, 2).join(' ');
+  giorni.forEach((g, gi) => g.pasti.forEach(m=>{
+    if(m.slot !== 'spuntino2' || m.off || !m.rid || m.chiesta || m.avanzo) return;
+    const fam = famiglia(R_BY_ID[m.rid] || {});
+    contaSp[fam] = (contaSp[fam] || 0) + 1;
+    if(contaSp[fam] <= 2 && (m.porz || 1) >= 0.5) return;
+    if((m.porz || 1) < 0.5) contaSp[fam]--;
+    const frutto = FRUTTI_SP.length ? FRUTTI_SP[(gi + 3) % FRUTTI_SP.length] : 'mela';
+    const yog = ['yogurt_soia_nat', 'yog_avena', 'yog_mandorla'].find(id => F_BY_ID[id] && ciboAmmesso(id, vv));
+    const q = pl.e.kcal * quotaDi('spuntino2', pl.e.kcal);
+    delete m.rid; delete m.contorno; delete m.extra;
+    m.libero = componiSpuntino(yog ? [yog, frutto] : [frutto], q);
+    m.svelto = true;
+    const k1 = m.libero.nutrienti.kcal || 1;
+    m.porz = fruttaSola(m.libero) ? porzFrutta(m.libero, pl.e.kcal) : Math.max(0.5, Math.min(1, Math.round(q / k1 * 4) / 4));
+  }));
   giorni.forEach(g => sistemaVerdura(g, cfg, vv, giorni));
 
   /* La fonte di omega-3, prescritta, giorno per giorno. Va qui, dopo
@@ -6672,6 +6804,8 @@ function generaConIstruzioni(cfg){
      servono dopo, quando si sostituisce un pasto a mano, per non proporre
      una ricetta da due ore a chi aveva detto che non ha tempo. */
   S.piano = {dal: iso(date[0] || new Date()), giorni, daIstruzioni: true,
+    /* per chi sono le porzioni scritte nei pasti (m.porz): pianoPer() */
+    per: PIANO_IN_COSTRUZIONE || (profiloAttivo() || {}).id || null,
     /* il timbro della build che ha costruito questo piano: serve a
        riconoscerlo come vecchio quando l'app viene aggiornata */
     versione: VERSIONE,
@@ -6957,7 +7091,7 @@ function catenaDi(gi, mi){
 function personeAlPasto(gi, mi){
   const g = S.piano && S.piano.giorni && S.piano.giorni[gi];
   const m = g && g.pasti && g.pasti[mi];
-  const base = profiloAttivo();
+  const base = pianoPer();
   /* Un indice che non esiste capita: gli spuntini spenti accorciano la
      giornata, e chi chiama con un numero fisso trova il vuoto. Prima qui
      si leggeva m.slot di undefined e saltava tutto. */
@@ -6967,7 +7101,7 @@ function personeAlPasto(gi, mi){
   /* chi c'è QUEL giorno: prima contava sempre tutti, e chi vive insieme
      solo qualche giorno a settimana si trovava dosi per due anche nei
      giorni in cui mangia da solo */
-  tavolaDelPasto(g, m.slot).forEach(p=>{ n += piano(p).e.kcal / kBase; });
+  tavolaDelPasto(g, m.slot).forEach(p=>{ n += porzioneDi(p, g, m) / (m.porz || 1); });
   if(!n) n = 1;
   /* Un ospite di cui non si sa niente mangia la porzione dell'ADULTO DI
      RIFERIMENTO (2000 kcal, Reg. UE 1169/2011, all. XIII), non la tua.
@@ -6982,6 +7116,97 @@ function personeAlPasto(gi, mi){
 }
 
 const KCAL_OSPITE = 2000;
+
+/* LA PORZIONE DI CIASCUNO, DA SOLO (9 dicembre, Giuseppe: "Elena deve
+   mangiare quello con o senza di me con le sue quantita, non capisco
+   queste dipendenze"). Prima la porzione di chi mangia con te era la tua
+   moltiplicata per il rapporto fra le energie: se la tua era gonfiata, o
+   arrivata al tetto della pasta, o toccata col piu, cambiava anche la
+   sua. Ora ognuno ha la porzione che avrebbe mangiando da solo: la sua
+   quota del pasto, il suo contorno, i suoi tetti, con la stessa funzione
+   del generatore. Solo il padrone del piano (pianoPer) tiene la porzione
+   scritta nel pasto, perche e quella che il piano e le sue mani hanno
+   deciso. */
+/* Le aggiunte accanto al piatto (pane, semi, frutta secca) le mette il
+   generatore per far tornare la giornata del padrone del piano: agli altri
+   a tavola vanno in proporzione all'energia, non alla porzione del piatto. */
+function quotaEnergia(p){
+  const own = typeof pianoPer === 'function' ? pianoPer() : null;
+  const Ko = own ? (piano(own).e.kcal || KCAL_RIF) : KCAL_RIF;
+  return (piano(p).e.kcal || Ko) / Ko;
+}
+/* Le aggiunte servono a far tornare la giornata del padrone del piano.
+   Chi mangia con lui ha gia piatti dosati sulla sua quota (porzioneDi):
+   le aggiunte gli vanno solo per la parte che gli manca davvero, se
+   manca. Senza questo, a Giuseppe ospite di Elena arrivavano piatti
+   pieni PIU le aggiunte di lei, e la giornata faceva il 123%. */
+const _AGG = {};
+function fattoreAggiunte(p, g){
+  const own = typeof pianoPer === 'function' ? pianoPer() : null;
+  if(!p || !g || (own && p.id === own.id)) return 1;
+  const chiave = p.id + '|' + g.data + '|' + JSON.stringify(g.pasti.map(m => [m.rid, m.porz, m.off, m.contorno, m.libero && m.libero.chiave, (m.extra || []).length]));
+  if(_AGG[chiave] !== undefined) return _AGG[chiave];
+  let dentro = 0, tutto = 0, pasti = 0, agg = 0;
+  g.pasti.forEach((m, mi)=>{
+    const q = quotaDi(m.slot); tutto += q;
+    if(m.off || (!m.rid && !m.libero)) return;
+    if(!tavolaDelPasto(g, m.slot).some(x => x.id === p.id)) return;
+    dentro += q;
+    const K = piano(p).e.kcal || KCAL_RIF, P = porzioneDi(p, g, m);
+    const r = ricettaDelPasto(m);
+    if(r) pasti += (nutrPorzione(r).kcal || 0) * P + (typeof kcalContornoDi === 'function' ? kcalContornoDi(m, K) : 0);
+    else if(m.libero) pasti += ((m.libero.nutrienti && m.libero.nutrienti.kcal) || 0) * P;
+    extraDiPasto(m).forEach(x => { const f = F_BY_ID[x.foodId]; if(f) agg += (f.kcal || 0) * x.grammi / 100 * quotaEnergia(p); });
+  });
+  const serve = (piano(p).e.kcal || KCAL_RIF) * (tutto ? dentro / tutto : 1) * 0.98 - pasti;
+  return (_AGG[chiave] = agg > 0 ? Math.max(0, Math.min(1, serve / agg)) : 1);
+}
+function aggiunteDi(p, g){ return quotaEnergia(p) * fattoreAggiunte(p, g); }
+function personeEnergia(g, m){
+  const n = tavolaDelPasto(g, m.slot).reduce((a, p) => a + aggiunteDi(p, g), 0);
+  return (n || 1) + numeroOspiti(g, m) * quotaOspite(piano(pianoPer()).e.kcal);
+}
+/* LA FRUTTA DA SOLA SI DOSA A PESO, COME IN PLANTER (14 dicembre).
+   Lo spuntino di Planter e un frutto: 150 g a Elena, 240 a Giuseppe, in
+   tutte le giornate lette (×1,6 per un'energia ×1,5: esponente 1,2).
+   Non e una quota di energia da riempire: 240 g di mandarini e 240 g di
+   banana sono lo stesso spuntino. Quindi la porzione di un pasto fatto
+   solo di frutta e 150 g × (energia/1700)^1,2, per chiunque. */
+/* 14 dicembre: 150 g a ~1900 kcal (Elena in Planter), 240 a ~2900
+   (Giuseppe): esponente ln 1,6 / ln 1,53 = 1,1 */
+const FRUTTA_BASE_G = 150, FRUTTA_BASE_K = 1900, FRUTTA_ESP = 1.1;
+function fruttaSola(lib){
+  return !!(lib && (lib.voci || []).length &&
+    lib.voci.every(v => (F_BY_ID[v.foodId] || {}).c === 'Frutta' && !/^(avocado|limone|lime)/.test(v.foodId)));
+}
+function porzFrutta(lib, K){
+  const tot = (lib.voci || []).reduce((a, v) => a + (v.grammi || 0), 0) || FRUTTA_BASE_G;
+  /* la banana pesa come due mele in energia: 263 g erano due banane e
+     mezza. Oltre 65 kcal/100 g il peso cala in proporzione */
+  const kc = (lib.voci || []).reduce((a, v) => a + (F_BY_ID[v.foodId].kcal || 0) * (v.grammi || 0) / 100, 0);
+  const dens = tot > 0 ? kc / tot * 100 : 50;
+  const voluti = FRUTTA_BASE_G * Math.pow((K || KCAL_RIF) / FRUTTA_BASE_K, FRUTTA_ESP) * Math.min(1, 65 / Math.max(1, dens));
+  return Math.max(0.5, Math.min(2.5, Math.round(voluti / tot * 20) / 20));
+}
+function porzioneDi(p, g, m){
+  if(!m) return 1;
+  const own = typeof pianoPer === 'function' ? pianoPer() : null;
+  if(!p || (own && p.id === own.id)) return m.porz || 1;
+  const K = piano(p).e.kcal || KCAL_RIF;
+  const q = K * quotaDi(m.slot, K, g);
+  const r = typeof ricettaDelPasto === 'function' ? ricettaDelPasto(m) : (m.rid && R_BY_ID[m.rid]);
+  if(r){
+    const kc = typeof kcalContornoDi === 'function' ? kcalContornoDi(m, K) : 0;
+    return porzioniPerQuota(r, Math.max(q * 0.25, q - kc), m.slot, K);
+  }
+  if(m.libero && fruttaSola(m.libero)) return porzFrutta(m.libero, K);
+  if(m.libero){
+    const k1 = (m.libero.nutrienti && m.libero.nutrienti.kcal) || 0;
+    if(!(k1 > 0)) return m.porz || 1;
+    return Math.max(0.25, Math.min(3, Math.round(q / k1 * 4) / 4));
+  }
+  return m.porz || 1;
+}
 function quotaOspite(kBase){ return KCAL_OSPITE / (kBase || KCAL_OSPITE); }
 
 /* Quanti ospiti senza profilo a quel pasto: quelli della giornata (se
@@ -7155,6 +7380,7 @@ function gruppoDosi(i){
   const id = i.foodId || '';
   if(f.c === 'Bevande vegetali' && !/^yog/.test(id)) return 'bevanda';
   if(f.vp === 'cereali' || /^(patat|gnocchi)/.test(id)) return 'cereali';
+  if(LEGUME_RE.test(id)) return 'legumi';
   if(f.vp === 'frutta') return 'frutta';
   if(f.vp === 'fruttasecca' || /^(cioccolato|crema_nocciole|crema_cacao)/.test(id)) return 'secca';
   return 'altro';
@@ -7163,7 +7389,16 @@ function gruppoDosi(i){
    ln 2 = 1,77 (frutta secca del mattino); ln 1,27 = 0,6 (bevanda in merenda).
    KCAL_RIF: la porzione del ricettario e pensata per un adulto medio
    (2000 kcal, Reg. UE 1169/2011). */
-const GRUPPI_DOSI = ['cereali', 'frutta', 'secca', 'bevanda', 'altro'];
+const GRUPPI_DOSI = ['cereali', 'frutta', 'secca', 'bevanda', 'legumi', 'altro'];
+/* I LEGUMI COME IN PLANTER (14 dicembre). In tutte le giornate lette il
+   piatto di legumi a pranzo e cena e 100-125 g cotti a Elena (~1900 kcal)
+   e 150-190 a Giuseppe (~2900). Le ricette del libro ne hanno spesso meno
+   (la pasta e ceci, il farro coi ceci): quando un piatto e fatto coi
+   legumi, a testa non si scende sotto 110 g × energia/1900 (secchi ×2,5),
+   fino a una volta e mezza la dose del libro, e non si sale oltre 132. */
+const LEGUME_RE = /^(ceci|lenticchie|fagioli(?!ni)|cannellini|borlotti|fave|piselli_secchi|azuki|lupini|cicerchie)/;
+const LEGUMI_BASE_G = 110, LEGUMI_BASE_K = 1900;
+function legumiCottiDi(i){ return (i.grammi || 0) * (/secc/.test(i.foodId || '') ? 2.5 : 1); }
 const ESPONENTE_GRUPPO = {cereali: 1.32, frutta: 1.2, secca: 1, bevanda: 1, altro: 1};
 function esponenteGruppo(g, slot){
   if(g === 'secca' && (slot === 'colazione' || slot === 'spuntino1')) return 1.77;
@@ -7191,7 +7426,7 @@ function dosiAccessori(porzioni, teste){
   return Math.max(0, Math.min(teste || 0, (porzioni || 0) / SOGLIA_ACC));
 }
 function kcalDiRiferimento(){
-  const p = typeof profiloAttivo === 'function' ? profiloAttivo() : null;
+  const p = typeof pianoPer === 'function' ? pianoPer() : null;
   return p ? piano(p).e.kcal : KCAL_RIF;
 }
 /* I fattori di UNA persona (o di "teste" persone uguali): quante volte la
@@ -7223,6 +7458,15 @@ function fattoriComponenti(r, porzioni, dosiAcc, verd, kcalP, slot){
   const c = resto / pesato;
   const gruppi = {};
   GRUPPI_DOSI.forEach(g => gruppi[g] = c * w[g]);
+  if((slot === 'pranzo' || slot === 'cena') && pr.legumi > 0){
+    const leg = (r.ingredienti || []).filter(i => !accessorio(i) && gruppoDosi(i) === 'legumi')
+      .reduce((a, i) => a + legumiCottiDi(i), 0) * gruppi.legumi;
+    const voluti = LEGUMI_BASE_G * K / LEGUMI_BASE_K;
+    if(leg >= 40 && leg < voluti) gruppi.legumi *= Math.min(1.5, voluti / leg);
+    /* e non oltre il massimo di Planter (125 g a Elena, 190 a Giuseppe):
+       la pasta e ceci arrivava a 243 g di ceci */
+    else if(leg > voluti * 1.2) gruppi.legumi *= Math.max(0.4, voluti * 1.2 / leg);
+  }
   return {gruppi, acc, corpo: c, uniforme: false, verd, porzioni, slot};
 }
 /* la somma dei piatti di piu persone: la pentola */
@@ -7294,7 +7538,7 @@ function grammiPentola(r, fc){
 function commensaliPasto(gi, mi){
   const g = S.piano && S.piano.giorni && S.piano.giorni[gi];
   const m = g && g.pasti && g.pasti[mi];
-  const base = profiloAttivo();
+  const base = pianoPer();
   if(!m || !base) return [];
   const r = ricettaDelPasto(m);
   const kBase = piano(base).e.kcal || KCAL_RIF;
@@ -7302,7 +7546,7 @@ function commensaliPasto(gi, mi){
   const gente = tavolaDelPasto(g, m.slot);
   (gente.length ? gente : [base]).forEach(p=>{
     const K = piano(p).e.kcal || kBase;
-    const P = (m.porz || 1) * K / kBase;
+    const P = porzioneDi(p, g, m);
     out.push({nome: p.nome, id: p.id, kcal: K, porz: P,
               fc: r ? fattoriComponenti(r, P, dosiAccessori(P, 1), m.verd, K, m.slot) : null});
   });
@@ -7575,9 +7819,9 @@ function chiMangia(gi, mi, serviti){
   if(serviti && serviti.length > 1) return null;
   const g = S.piano.giorni[gi], m = g && g.pasti[mi];
   if(!m || m.off) return null;
-  const base = profiloAttivo(); if(!base) return null;
+  const base = pianoPer(); if(!base) return null;
   const kBase = piano(base).e.kcal || 1;
-  const gente = tavolaDelPasto(g, m.slot).map(p => ({nome: p.nome, peso: (piano(p).e.kcal || kBase) / kBase}));
+  const gente = tavolaDelPasto(g, m.slot).map(p => ({nome: p.nome, peso: porzioneDi(p, g, m) / (m.porz || 1)}));
   const nOsp = numeroOspiti(g, m);
   for(let i = 0; i < nOsp; i++) gente.push({nome: 'Ospite', peso: quotaOspite(kBase)});
   if(gente.length < 2) return null;
@@ -7660,7 +7904,7 @@ function apriRicettaGiorno(gi, mi){
   if(acc.length)
     hi += `<p class="nota-ric">Accanto al piatto: ` + acc.map(x=>{
         const f = F_BY_ID[x.foodId] || {};
-        return '<b>' + esc(pesoLeggibile(x.grammi * personeAlPasto(gi, mi))) + '</b> di ' + esc((f.n || '').toLowerCase());
+        return '<b>' + esc(pesoLeggibile(x.grammi * personeEnergia(S.piano.giorni[gi], S.piano.giorni[gi].pasti[mi]))) + '</b> di ' + esc((f.n || '').toLowerCase());
       }).join(', ') + `.</p>`;
   if(d.fc && d.fc.verd > 1)
     hi += `<p class="nota-ric">C'è più verdura del ricettario: hai scelto un piatto solo per pasto
@@ -7757,7 +8001,11 @@ function pesoCucinata(gi, mi){
       const persone = personeAlPasto(s.gi, s.mi);
       g += pesoPorzione(ricettaDelPasto(m)) * m.porz * persone;
       const cont = contornoCondito(m);
-      if(cont) g += pesoPorzione(cont) * persone;
+      if(cont){
+        const comm = commensaliPasto(s.gi, s.mi);
+        g += comm.length ? comm.reduce((a, p) => a + pesoPorzione(cont) * porzContorno(p.kcal, cont, m), 0)
+                         : pesoPorzione(cont) * persone;
+      }
     });
     return Math.round(g);
   }catch(e){ return 0; }
@@ -9040,6 +9288,10 @@ function scegliContorno(opt){
      ha tempo non vuole 45 minuti di patate al forno accanto alla cena */
   if(cfg.tempoMax) cand = cand.filter(r => !r.tempo || r.tempo <= cfg.tempoMax);
   if(cfg.senzaFrittura) cand = cand.filter(r => !fritta(r));
+  /* se la settimana li ha gia usati tutti, si ricomincia dal giro */
+  if(!cand.length && usate && usate.size){
+    return scegliContorno(Object.assign({}, opt, {usate: new Set()}));
+  }
   if(!cand.length) return null;
 
   /* fra quelli validi si preferisce chi usa la dispensa, poi a caso */
@@ -9062,17 +9314,61 @@ function nutrContorno(m){
    sono 100 g a Elena e 150 a Giuseppe: ×1,5, come l'energia. Prima era
    una porzione a testa per tutti. La porzione del ricettario e per
    l'adulto di riferimento (2000 kcal); entro 0,6-1,6. */
-function porzContorno(K){
+/* QUANTA VERDURA NEL CONTORNO (9 dicembre, Giuseppe: "anche la bieta mi
+   sembrava tanta"). La porzione del ricettario non e una misura: la bieta
+   ripassata del libro e 250 g di foglie a testa, gli spinaci 200, e
+   scalate sull'energia diventavano 315 g a Giuseppe e 213 a Elena. Nelle
+   cinque giornate di Planter il contorno di verdura e 100-125 g a Elena e
+   150-190 a Giuseppe (spinaci, radicchio, cavoletti, puntarelle, carote):
+   circa 125 g per 1700 kcal, e cresce con l'energia. Quindi: la verdura
+   del contorno si porta a 125 g × energia/1700, e la ricetta segue (olio,
+   aglio, limone in proporzione). Se il libro ne mette meno, resta il
+   libro. */
+/* 14 dicembre: il riferimento e Elena in Planter, ~1900 kcal: 125 g a
+   lei, 190 a Giuseppe (~2900), come nelle giornate lette */
+const VERDURA_CONTORNO = 125, KCAL_CONTORNO = 1900;
+const _VERD_CONT = {};
+function verduraPerPorzione(c){
+  if(!c || !c.id) return 0;
+  if(_VERD_CONT[c.id] !== undefined) return _VERD_CONT[c.id];
+  const n = Math.max(1, porzioniDi(c));
+  let g = 0;
+  (c.ingredienti || []).forEach(i => { if(typeof verduraVera === 'function' && verduraVera(i)) g += (i.grammi || 0); });
+  return (_VERD_CONT[c.id] = g / n);
+}
+/* La cipolla e l'aglio di un contorno sono aromi: in Planter la cipolla
+   e 1/4 (~25 g) per tutti e due, non cresce con la verdura. Scalata col
+   contorno arrivava a 59 g a testa nella peperonata (14 dicembre). */
+const AROMA_CONTORNO_RE = /^(cipoll|aglio|scalogn)/;
+function grammiContorno(i, n, k){
+  const g = (i.grammi || 0) / Math.max(1, n);
+  return AROMA_CONTORNO_RE.test(i.foodId || '') ? Math.min(g, 25) : g * k;
+}
+/* m.cv: quando con la misura di Planter la giornata resta sotto il
+   traguardo di verdura del VegPlate (che ha la precedenza), il contorno
+   di quel pasto cresce fino a una volta e mezza (14 dicembre) */
+function verduraNelContorno(m){
+  const c = m && m.contorno && R_BY_ID[m.contorno];
+  if(!c) return 0;
+  const n = Math.max(1, porzioniDi(c)), k = porzContorno(0, c, m);
+  return (c.ingredienti || []).reduce((a, i) => { const f = F_BY_ID[i.foodId];
+    return (!f || !verduraVera(i) || f.vp !== 'verdura' || !(f.vps > 0)) ? a : a + (i.grammi || 0) / n * k / f.vps; }, 0);
+}
+function cvDi(m){ return m && m.cv > 1 ? Math.min(1.5, m.cv) : 1; }
+function porzContorno(K, c, m){
   K = K > 0 ? K : kcalDiRiferimento();
-  return Math.max(0.6, Math.min(1.6, K / KCAL_RIF));
+  const base = Math.max(0.6, Math.min(1.6, K / KCAL_RIF));
+  const v = verduraPerPorzione(c);
+  if(!(v > 0)) return base;
+  return Math.min(base * cvDi(m), VERDURA_CONTORNO * (K / KCAL_CONTORNO) / v * cvDi(m));
 }
 function kcalContornoDi(m, K){
   const c = m && m.contorno ? contornoCondito(m) : null;
-  return c ? (nutrPorzione(c).kcal || 0) * porzContorno(K) : 0;
+  return c ? (nutrPorzione(c).kcal || 0) * porzContorno(K, c, m) : 0;
 }
 function kcalContorno(m){
   const n = nutrContorno(m);
-  return n ? (n.kcal || 0) * porzContorno() : 0;
+  return n ? (n.kcal || 0) * porzContorno(0, contornoCondito(m), m) : 0;
 }
 
 function togliContorno(gi, mi){
@@ -9080,7 +9376,7 @@ function togliContorno(gi, mi){
   if(!m || !m.contorno) return;
   delete m.contorno;
   /* le kcal del contorno tornano al piatto */
-  const r = R_BY_ID[m.rid], p = profiloAttivo(), g = S.piano.giorni[gi];
+  const r = R_BY_ID[m.rid], p = pianoPer(), g = S.piano.giorni[gi];
   if(r && p){ const k = piano(p).e.kcal; m.porz = porzioniPerQuota(r, k * quotaDi(m.slot, k, g), m.slot); }
   salva(); render(); toast('Contorno tolto');
 }
@@ -9152,7 +9448,7 @@ function metticontorno(gi, mi, rid){
    frazionario, perche le porzioni ora lo sono. */
 function obiettivoGruppo(k, nSlot){
   const scala = Math.max(0.4, (nSlot || 5) / 5);
-  const p = profiloAttivo();
+  const p = pianoPer();
   const t = vegplateTarget(p ? piano(p).e.kcal : 2000);
   return Math.round((t[k] || 0) * scala * 100) / 100;
 }
@@ -9218,13 +9514,21 @@ function sistemaVerdura(g, cfg, vincoli, tutti){
     return;
   }
   const usate = new Set(g.pasti.map(m => m.contorno).filter(Boolean));
+  /* Varieta (14 dicembre): il seme dipendeva dalla LUNGHEZZA della data,
+     uguale tutti i giorni, e la peperonata usciva 6 cene su 7. Ora il seme
+     e il giorno vero, e un contorno gia usato due volte nella settimana
+     non si ripropone. */
+  const nelPiano = {};
+  (tutti || [g]).forEach(x => x.pasti.forEach(y => { if(y.contorno) nelPiano[y.contorno] = (nelPiano[y.contorno] || 0) + 1; }));
+  Object.keys(nelPiano).forEach(id => { if(nelPiano[id] >= 2) usate.add(id); });
+  const giornoNum = parseInt(String(g.data || '').replace(/\D/g, ''), 10) || 0;
   principali
     .filter(m => !m.contorno)
     .sort((a, b) => verduraNelPiatto(a) - verduraNelPiatto(b))
     .forEach((m, k)=>{
       if(verduraManca(g) <= 0) return;
       const cont = scegliContorno({slot: m.slot, mancaVerdura: true, gruppiPiatto: null,
-        vincoli: vincoli, cfg: cfg, usate: usate, seme: (g.data || '').length * 104729 + k * 31 + m.slot.length});
+        vincoli: vincoli, cfg: cfg, usate: usate, seme: giornoNum * 7919 + k * 31 + m.slot.length});
       if(!cont) return;
       /* un piatto cucinato per piu pasti e una pentola sola: il contorno
          gli si mette accanto, ma la sua porzione non si tocca */
@@ -9232,17 +9536,37 @@ function sistemaVerdura(g, cfg, vincoli, tutti){
       else mettiContornoDosato(m, cont, g);
       usate.add(cont);
     });
+  /* se con i contorni manca ancora un poco (lo spuntino del mattino ora e
+     un frutto, e la verdura che portava va ritrovata), un po' piu di
+     verdura nel piatto che ne ha, fino a +25% */
+  principali.forEach(m=>{
+    const manca = verduraManca(g);
+    if(manca <= 0 || inPentola.has(m.rid)) return;
+    const ora = verduraNelPiatto(m);
+    if(ora < 0.25) return;
+    const prima = m.verd || 1;
+    m.verd = Math.ceil(Math.min(prima * 1.25, prima * (ora + manca) / ora) * 4) / 4;
+  });
+  principali.forEach(m=>{
+    const manca = verduraManca(g);
+    const c = m.contorno && R_BY_ID[m.contorno];
+    if(manca <= 0 || !c || contornoDiLegumi(c)) return;
+    const vp = verduraNelContorno(m);
+    if(!(vp > 0)) return;
+    m.cv = Math.ceil(Math.min(1.5, 1 + manca / vp) * 4) / 4;
+  });
 }
 /* Mette un contorno e ridosa il piatto: le kcal del contorno escono dalla
    quota del pasto, come quando lo sceglie il generatore. */
 function mettiContornoDosato(m, rid, g){
   m.contorno = rid;
-  const r = R_BY_ID[m.rid], p = profiloAttivo();
+  const r = R_BY_ID[m.rid], p = pianoPer();
   if(!r || !p) return;
   const kcal = piano(p).e.kcal;
   const quota = kcal * quotaDi(m.slot, kcal, g);
   const kc = kcalContornoDi(m);
   m.porz = porzioniPerQuota(r, Math.max(quota * 0.25, quota - kc), m.slot);
+  if(typeof chiavePasto === 'function') m._dosato = chiavePasto(m);
 }
 /* IL CONSIGLIO SOTTO IL PASTO: alla giornata manca verdura e questo pasto
    non ha contorno. Non lo aggiunge da solo — hai scelto tu quel piatto, o
@@ -9268,6 +9592,44 @@ function aggiungiConsigliato(gi, mi, rid){
   if(!m) return;
   mettiContornoDosato(m, rid, g);
   salva(); render(); toast('Contorno aggiunto: ' + R_BY_ID[rid].nome.toLowerCase());
+}
+
+/* IL CONTORNO DEL PIANO, DOSATO (9 dicembre). Toccando il contorno si
+   apriva la ricetta del libro, per le sue porzioni (la bieta "per 2":
+   mezzo chilo di foglie), invece delle dosi di quel pasto. Ora si apre
+   con le dosi di chi lo mangia: il totale da cucinare e, sotto, la parte
+   di ciascuno, come la scheda del piatto. */
+function apriContornoGiorno(gi, mi){
+  const g = S.piano && S.piano.giorni[gi], m = g && g.pasti[mi];
+  const c = m && contornoCondito(m);
+  if(!c) return;
+  const n = Math.max(1, porzioniDi(c));
+  const gente = (typeof commensaliPasto === 'function' ? commensaliPasto(gi, mi) : [])
+    .map(p => ({nome: p.nome, k: porzContorno(p.kcal, c, m)}));
+  if(!gente.length) gente.push({nome: '', k: porzContorno(0, c, m)});
+  const tot = gente.reduce((a, p) => a + p.k, 0);
+  let h = '<div class="modal-h"><div><h2>' + esc(c.nome) + '</h2><div class="small muted">Contorno · ' +
+    esc(typeof descrizionePasto === 'function' ? descrizionePasto(gi, mi) : '') + '</div></div>' +
+    '<button class="icon-btn" data-close>✕</button></div>';
+  h += '<div class="card"><h3 style="margin-bottom:8px">Ingredienti</h3><table class="ing">';
+  (c.ingredienti || []).forEach(i=>{
+    const k = tot / n;
+    const eQb = /^\s*q\.?\s*b\.?/i.test(i.qta || '');
+    const aroma = AROMA_CONTORNO_RE.test(i.foodId || '');
+    const gTot = aroma ? gente.reduce((a, p) => a + grammiContorno(i, n, p.k), 0) : (i.grammi || 0) * k;
+    const q = eQb ? 'q.b.' : (gTot >= 5 ? grammiLeggibili(gTot) : scalaQta(i.qta, k));
+    h += '<tr' + (gente.length > 1 ? ' class="ing-tot"' : '') + '><td>' + esc(i.nome) + '</td><td>' + esc(q || 'q.b.') + '</td></tr>';
+    if(gente.length > 1 && !eQb && gTot >= 10)
+      gente.forEach(p => { h += '<tr class="ing-chi"><td>' + esc(p.nome) + '</td><td>' +
+        esc(grammiLeggibili(grammiContorno(i, n, p.k))) + '</td></tr>'; });
+  });
+  h += '</table></div>';
+  if((c.preparazione || []).length){
+    h += '<div class="card"><h3 style="margin-bottom:8px">Preparazione</h3>' +
+      c.preparazione.map((p, j) => '<p><b>' + (j + 1) + '. ' + esc(p.titolo || '') + '</b><br>' + esc(p.testo || '') + '</p>').join('') + '</div>';
+  }
+  h += '<button class="btn full" onclick="chiudi();apriRicetta(\'' + c.id + '\')">La ricetta del libro</button>';
+  modale(h);
 }
 
 /* ==========================================================
@@ -10680,7 +11042,7 @@ function allineaSpazioAttivo(){
   const voluto = chiaveSpazio();
   if(!S._spazioCaricato) caricaSpazio(voluto);
   else if(S._spazioCaricato !== voluto){ riponiSpazio(); caricaSpazio(voluto); }
-  else riallineaInsieme();
+  else if(riallineaInsieme() && typeof salva === 'function') salva();
 }
 
 /* Esegue fn con lo spazio di un'altra persona in cima, e rimette tutto
@@ -10714,7 +11076,7 @@ function chiavePasto(m){ return JSON.stringify([m.rid || null, m.contorno || nul
    quota, contorno tolto, con la stessa funzione del generatore. Le
    aggiunte dense erano state scelte per il piatto di prima: si tolgono. */
 function ridosaPastoInsieme(m, g){
-  const p = profiloAttivo();
+  const p = pianoPer();
   if(!p || m.off) return;
   const kcal = piano(p).e.kcal;
   const quota = kcal * quotaDi(m.slot, kcal, g);
@@ -10724,6 +11086,8 @@ function ridosaPastoInsieme(m, g){
   const r = m.rid && R_BY_ID[m.rid];
   if(r){
     m.porz = porzioniPerQuota(r, Math.max(quota * 0.25, quota - kcCont), m.slot);
+  } else if(m.libero && fruttaSola(m.libero)){
+    m.porz = porzFrutta(m.libero, kcal);
   } else if(m.libero){
     m.porz = 1;
     const k1 = (kcalDelPasto(m) || 0) - kcCont;
@@ -10744,10 +11108,12 @@ function ridosaPastoInsieme(m, g){
    5: le dosi ricavate dalle giornate di Planter: verdura, legumi, frutta e
       olio seguono l'energia, la pasta un po' di piu, sugo e aromi a testa;
       il contorno segue l'energia di chi lo mangia */
-const DOSI_VERSIONE = 5;
+/* 6 (9 dicembre): quote dei pasti come Planter (merenda 10%), contorni a
+      misura di Planter, porzioni di ciascuno indipendenti */
+const DOSI_VERSIONE = 6;
 function ridosaPianoVecchio(){
   if(!S.piano || !S.piano.giorni || S.piano.dosi === DOSI_VERSIONE) return false;
-  if(!profiloAttivo()) return false;
+  if(!pianoPer()) return false;
   const v = S.piano.vincoli || {};
   const vinc = {escludi: v.escludi || [], escludiCibi: v.escludiCibi || []};
   const cfgV = {piattoUnico: !!S.piattoUnico, escludiSezioni: v.escludiSezioni || [],
@@ -10769,7 +11135,7 @@ function ridosaPianoVecchio(){
   if(typeof completaDenso === 'function'){
     const v = S.piano.vincoli || {};
     try{ S.piano.giorni.forEach(g => completaDenso(g, {escludi: v.escludi || [], escludiCibi: v.escludiCibi || []},
-                                                    profiloAttivo(), S.piano.giorni)); }catch(e){}
+                                                    pianoPer(), S.piano.giorni)); }catch(e){}
   }
   S.piano.dosi = DOSI_VERSIONE;
   /* le dosi sono quelle dell'app di adesso: l'avviso "piano di una
@@ -10790,7 +11156,28 @@ function riallineaInsieme(appenaGenerato){
     g.pasti.forEach(m=>{
       if(m.comune){ delete m.comune; cambiato = true; }   /* segno della versione di prima */
       const dentro = att && insiemeA(g.data, m.slot);
-      if(!dentro){ if(m.insieme){ delete m.insieme; cambiato = true; } return; }
+      if(!dentro){
+        if(m.insieme){ delete m.insieme; cambiato = true; }
+        /* IL PIATTO E CAMBIATO MA LA PORZIONE NO (9 dicembre). Le porzioni
+           sono del piatto: 2,25 porzioni di cotolette di seitan sono una
+           cena giusta, 2,25 porzioni di riso con fagioli sono 207 g di riso
+           crudo. Un piatto poteva cambiare lasciando la porzione di prima
+           (dati arrivati dall'altro telefono, che si fondono campo per
+           campo; strade vecchie del generatore), e la scheda dava una cena
+           da piu di 1300 kcal. Ora ogni pasto ricorda per quale piatto e
+           stato dosato: se il piatto non e piu quello, si ridosa sulla sua
+           quota, con la stessa funzione del generatore. */
+        if(m.rid && !m.off && R_BY_ID[m.rid]){
+          const mx = porzMassima(R_BY_ID[m.rid], m.slot);
+          if(m.porz > mx){ m.porz = mx; cambiato = true; }
+        }
+        if((m.rid || m.libero) && !m.off){
+          const k = chiavePasto(m);
+          if(appenaGenerato || m._dosato === undefined){ if(m._dosato !== k){ m._dosato = k; } }
+          else if(m._dosato !== k){ ridosaPastoInsieme(m, g); m._dosato = k; cambiato = true; }
+        }
+        return;
+      }
       if(!m.insieme){ m.insieme = true; cambiato = true; }
       if(m.avanzo){ m.avanzo = false; cambiato = true; }
       const c = pasti[g.data + '|' + m.slot];
@@ -12474,7 +12861,7 @@ function alternativeValide(gi, mi, opt){
                           : (m.libero ? (m.libero.nutrienti.kcal || 0) * (m.porz || 1) : 0);
   const mancanti = gruppiMancanti(gi, mi);
   const usate = giaOggi(gi, mi);
-  const p = profiloAttivo();
+  const p = pianoPer();
   const quota = p ? piano(p).e.kcal * quotaDi(slot, piano(p).e.kcal) : kcalOra;
 
   const out = [];
@@ -12581,7 +12968,7 @@ function apriSostituisci(gi, mi, opt){
      ha proposto una ricetta: per uno spuntino gli abbinamenti da non
      cucinare si offrono sempre, non solo quando ce n'è già uno. */
   if(m.slot.indexOf('spuntino') === 0 && !m.off){
-    const p = profiloAttivo();
+    const p = pianoPer();
     const quota = p ? piano(p).e.kcal * quotaDi(m.slot, piano(p).e.kcal) : 200;
     const kcalOra = m.rid ? (nutrPorzione(R_BY_ID[m.rid]).kcal || 0) * (m.porz || 1)
                   : (m.libero ? (m.libero.nutrienti.kcal || 0) * (m.porz || 1) : 0);
@@ -12723,7 +13110,7 @@ function cercaSost(v, gi, mi){
 function sostituisci(gi, mi, rid){
   const m = S.piano.giorni[gi].pasti[mi];
   const slot = SLOTS.find(s=>s.id === m.slot);
-  const p = profiloAttivo(); if(!p) return;
+  const p = pianoPer(); if(!p) return;
   const quota = piano(p).e.kcal * quotaDi(slot.id, piano(p).e.kcal);
   const porz = porzioniPerQuota(R_BY_ID[rid], quota, m.slot);
 
@@ -12740,6 +13127,7 @@ function sostituisci(gi, mi, rid){
     delete t.libero; delete t.svelto; delete t.chiesta;
     t.rid = rid;
     t.porz = porz;
+    t._dosato = chiavePasto(t);
     t.avanzo = i > 0;              // il primo si cucina, gli altri sono avanzi
   });
 
@@ -12763,6 +13151,7 @@ function sostituisciLibero(gi, mi, i){
   const m = S.piano.giorni[gi].pasti[mi];
   delete m.rid; delete m.avanzo; delete m.chiesta;
   m.libero = s; m.svelto = true; m.porz = 1;
+  m._dosato = chiavePasto(m);
   salva(); chiudi(); render(); toast('Spuntino sostituito');
 }
 
@@ -12888,7 +13277,7 @@ function disegnaCompositore(){
   const m = S.piano.giorni[gi].pasti[mi];
   if(!m) return;
   const v = vincoliDelPiano();
-  const p = profiloAttivo();
+  const p = pianoPer();
   const quota = p ? piano(p).e.kcal * quotaDi(m.slot, piano(p).e.kcal) : 200;
   const s = compostoOra();
   const kcal = s.nutrienti.kcal || 0;
@@ -13001,6 +13390,7 @@ function salvaComposto(){
   m.libero = spuntinoDaVoci(voci, 'Composto da te');
   m.svelto = true;
   m.porz = 1;
+  m._dosato = chiavePasto(m);
   salva(); chiudi(); render();
   toast('Spuntino composto da te');
 }
@@ -13398,21 +13788,21 @@ function ospiteVecchio(o){
     (S.insieme.membri || []).indexOf(o.id) >= 0;
 }
 function tavolaA(dow, slot, data){
-  const base = profiloAttivo();
+  const base = pianoPer();
   if(!base) return [];
   /* nei pasti "insieme" (spazi.js) a tavola ci sono anche gli altri */
   const ins = (typeof insiemeA === 'function' && data && insiemeA(data, slot)) ? altriInsieme() : [];
-  return [base].concat(ins, (S.ospiti || []).filter(o => !ospiteVecchio(o) &&
+  return [base].concat(ins, (S.ospiti || []).filter(o => !ospiteVecchio(o) && o.id !== base.id &&
     presenteA(o, dow, slot, data) && !ins.some(x => x.id === o.id)));
 }
 
 /* Chi compare in quella giornata, a un pasto qualsiasi: serve dove si
    ragiona per giornate — la riga del piano, la descrizione della spesa. */
 function tavolaDi(dow, data){
-  const base = profiloAttivo();
+  const base = pianoPer();
   if(!base) return [];
   const ins = (typeof insiemeA === 'function' && data && SLOT_ORD.some(sl => insiemeA(data, sl))) ? altriInsieme() : [];
-  return [base].concat(ins, (S.ospiti || []).filter(o => !ospiteVecchio(o) &&
+  return [base].concat(ins, (S.ospiti || []).filter(o => !ospiteVecchio(o) && o.id !== base.id &&
     SLOT_ORD.some(sl => presenteA(o, dow, sl, data)) && !ins.some(x => x.id === o.id)));
 }
 
@@ -13430,6 +13820,9 @@ function quoteTavola(g, slot){
   const gente = slot ? tavolaDelPasto(g, slot) : tavolaDelGiorno(g);
   if(!gente.length) return [];
   const kBase = piano(gente[0]).e.kcal || 1;
+  /* con il pasto, il peso di ciascuno e la sua porzione vera (porzioneDi) */
+  const m = slot && g && g.pasti ? g.pasti.find(x => x.slot === slot) : null;
+  const base = m && !m.off && (m.rid || m.libero) ? (m.porz || 1) : 0;
   return gente.map((p, i)=>({
     /* Il nome, non "tu". Su un foglio che si legge in due — e su una
        scheda che Giuseppe passa a Elena — "tu 847 g · Elena 726 g"
@@ -13437,7 +13830,7 @@ function quoteTavola(g, slot){
        si legge da sola, da chiunque. */
     nome: p.nome,
     id: p.id,
-    quota: (piano(p).e.kcal || kBase) / kBase
+    quota: base ? porzioneDi(p, g, m) / base : (piano(p).e.kcal || kBase) / kBase
   }));
 }
 
@@ -13491,7 +13884,7 @@ function divisionePasto(gi, mi){
   });
   const gp = {corpo: piatto.reduce((a, x) => a + x, 0), acc: 0};
   /* il contorno di ciascuno segue la sua energia (porzContorno) */
-  const pcDi = q => { const c = comm.find(x => x.id === q.id); return porzContorno(c ? c.kcal : 0); };
+  const pcDi = q => { const c = comm.find(x => x.id === q.id); return porzContorno(c ? c.kcal : 0, cont, m); };
   return {
     tipo: 'piatto',
     quote,
@@ -13533,7 +13926,18 @@ function kcalPerPersona(gi, mi, kcalTuo){
   if(!m) return [];
   const quote = quoteTavola(g, m.slot);
   if(quote.length < 2) return [];
-  return quote.map(q => ({nome: q.nome, kcal: Math.round(kcalTuo * q.quota)}));
+  /* (14 dicembre) con i legumi come in Planter le parti non sono piu
+     proporzionali all'energia: si contano sul piatto vero di ciascuno */
+  const r = m.rid && !m.libero && ricettaDelPasto(m);
+  const comm = r && typeof commensaliPasto === 'function' ? commensaliPasto(gi, mi) : [];
+  const kr = c => c && c.fc ? r.ingredienti.reduce((a, i) => { const f = F_BY_ID[i.foodId];
+    return a + (f ? f.kcal * (i.grammi || 0) * fattoreIngrediente(i, c.fc) / 100 : 0); }, 0) : 0;
+  const primo = comm.find(x => x.nome === quote[0].nome);
+  const base = kr(primo);
+  return quote.map(q => {
+    const c = comm.find(x => x.nome === q.nome);
+    return {nome: q.nome, kcal: Math.round(kcalTuo * (base > 0 && c ? kr(c) / base * (quote[0].quota || 1) : q.quota))};
+  });
 }
 
 /* Il riquadro nella scheda della ricetta: lì c'è spazio per dirlo per
@@ -13863,7 +14267,7 @@ function porzioniPasto(m){
       }
     }
     const c = contornoCondito(m);
-    if(c) somma(porzioniRicetta(c), porzContorno());
+    if(c) somma(porzioniRicetta(c), porzContorno(0, c, m));
   }
   const acc = extraDiPasto(m);
   if(acc.length) somma(porzioniVP(acc), 1);
@@ -13889,7 +14293,7 @@ function quotaPastiACasa(g){
 }
 
 function targetGiorno(g, p){
-  const prof = p || profiloAttivo();
+  const prof = p || pianoPer();
   const kcal = prof ? piano(prof).e.kcal : 2000;
   const base = vegplateTarget(kcal);
   const q = g ? quotaPastiACasa(g) : 1;
@@ -14063,7 +14467,7 @@ function coperturaGiorno(g, p){
    equilibrato di uno che ne ha quanti gliene spettano. */
 function equilibrioPasto(m, p){
   const s = SLOTS.find(x => x.id === m.slot);
-  const prof = p || profiloAttivo();
+  const prof = p || pianoPer();
   const quota = s ? quotaDi(s.id, prof ? piano(prof).e.kcal : undefined) : 0.2;
   const base = vegplateTarget(prof ? piano(prof).e.kcal : 2000);
   const v = porzioniPasto(m);
@@ -14229,7 +14633,7 @@ function completaGruppoBase(g, vincoli, gruppo, fonti, grDefault, grMin){
 
   /* paga l'energia come tutto il resto, e se non c'e posto lo fa:
      i gruppi vengono prima (vedi completaFruttaSecca) */
-  const pr = typeof profiloAttivo === 'function' ? profiloAttivo() : null;
+  const pr = typeof pianoPer === 'function' ? pianoPer() : null;
   /* IL TETTO SI SCALA SUI PASTI CHE SI FANNO DAVVERO A CASA.
      "martedi sono fuori tutto il giorno" lascia solo due spuntini: la
      quota di quella giornata e il 16% del fabbisogno, cioe ~450 kcal, e
@@ -14286,7 +14690,10 @@ function completaFruttaSecca(g, vincoli){
     !(F_BY_ID[x.id].tags || []).some(t => esclusi.indexOf(t) >= 0));
   if(!fonte) return null;
   const vps = (F_BY_ID[fonte.id] || {}).vps || 30;
-  let grammi = Math.round(vps);            /* una porzione, una manciata */
+  /* una manciata a misura di chi la mangia: in Planter le mandorle della
+     colazione sono 15 g a Elena e 30 a Giuseppe */
+  const prK = typeof pianoPer === 'function' && pianoPer() ? (piano(pianoPer()).e.kcal || 2500) : 2500;
+  let grammi = Math.max(15, Math.min(Math.round(vps), Math.round(vps * prK / 2500 / 5) * 5));
 
   /* ANCHE QUESTA MANCIATA PAGA L'ENERGIA.
      Una porzione di mandorle sono ~180 kcal, e su una giornata da 2400
@@ -14295,7 +14702,7 @@ function completaFruttaSecca(g, vincoli){
      volta ogni tre settimane. Il tetto e un contratto dichiarato in
      test27, e una correzione che lo sfonda non e una correzione. */
   const f = F_BY_ID[fonte.id] || {};
-  const pr = typeof profiloAttivo === 'function' ? profiloAttivo() : null;
+  const pr = typeof pianoPer === 'function' ? pianoPer() : null;
   /* IL TETTO SI SCALA SUI PASTI CHE SI FANNO DAVVERO A CASA.
      "martedi sono fuori tutto il giorno" lascia solo due spuntini: la
      quota di quella giornata e il 16% del fabbisogno, cioe ~450 kcal, e
@@ -14439,10 +14846,18 @@ function completaDensoGiorno(g, vincoli, prof, tutti){
   /* al massimo due aggiunte per pasto (un frutto e una manciata di
      mandorle a merenda si', tre cose accanto al piatto no) */
   const libero = m => m && (m.extra || []).filter(x => x.denso).length < 2;
-  /* una merenda accetta un'aggiunta solo se resta entro il doppio della
-     sua quota: il resto va a colazione o accanto ai pasti */
-  const ospita = (m, add) => !m || String(m.slot).indexOf('spuntino') !== 0 ||
-    kcalDelPasto(m) + add <= rif * quotaDi(m.slot, rif) * 2;
+  /* Ogni pasto accetta un'aggiunta solo se resta entro il 130% della sua
+     quota (9 dicembre: le merende arrivavano a 450 kcal invece di 250, e
+     quando non c'era piu posto la colazione a 1000). Il pranzo e la cena
+     ne accettano un po' di piu, perche il pane accanto a un piatto di
+     legumi e la cosa giusta. Se non c'e posto da nessuna parte la
+     giornata resta un po' sotto: meglio di un pasto che non si finisce. */
+  let allarga = 0;
+  const ospita = (m, add) => {
+    if(!m) return true;
+    const lim = (m.slot === 'pranzo' || m.slot === 'cena') ? 1.4 + allarga : Math.min(1.38, 1.3 + allarga);
+    return kcalDelPasto(m) + add <= rif * quotaDi(m.slot, rif) * lim;
+  };
   /* un piatto cucinato una volta per piu pasti (avanzi, batch) e una
      pentola sola: la sua porzione non si tocca da qui */
   const inPentola = new Set();
@@ -14556,10 +14971,23 @@ function completaDensoGiorno(g, vincoli, prof, tutti){
   for(let k = 0; k < 2; k++){
     const ob = obiettiviGiorno(g).frutta || 0;
     if(!(ob > 0) || (totaliGiorno(g).gruppi.frutta || 0) >= ob * 0.7) break;
+    /* (14 dicembre) mai lo stesso frutto che il pasto ha gia, e mai in
+       un pasto che di frutta ne ha gia una porzione: uscivano colazioni
+       con 220 g di kiwi nello yogurt e altri 160 g di kiwi accanto */
+    const fruttaIn = y => {
+      const ids = [], add = (id, gr) => { if((F_BY_ID[id] || {}).c === 'Frutta' && !/^(avocado|limone|lime)/.test(id)){ ids.push(id); tot += gr; } };
+      let tot = 0;
+      const r = y.rid && R_BY_ID[y.rid];
+      if(r) r.ingredienti.forEach(i => add(i.foodId, (i.grammi || 0) / Math.max(1, porzioniDi(r)) * (y.porz || 1)));
+      if(y.libero) (y.libero.voci || []).forEach(v => add(v.foodId, (v.grammi || 0) * (y.porz || 1)));
+      (y.extra || []).forEach(x => add(x.foodId, x.grammi || 0));
+      return {ids, tot};
+    };
     const m = ['spuntino1', 'spuntino2', 'colazione', 'pranzo', 'cena'].map(pasto)
-      .find(y => libero(y) && ospita(y, 90));
+      .find(y => libero(y) && ospita(y, 90) && fruttaIn(y).tot < 120);
     if(!m) break;
-    const lista = FRUTTI.filter(ok);
+    const gia = new Set(g.pasti.filter(y => !y.off).flatMap(y => fruttaIn(y).ids));
+    const lista = FRUTTI.filter(ok).filter(id => !gia.has(id));
     const id = lista[((g.data ? g.data.charCodeAt(9) : 0) + k) % Math.max(1, lista.length)];
     if(!id) break;
     const grammi = id === 'kiwi' || id === 'mandarini' ? 160 : 150;
@@ -14575,7 +15003,10 @@ function completaDensoGiorno(g, vincoli, prof, tutti){
       cand.y.porz = (cand.y.porz || 1) - 0.25;
     }
     const ora = coperti().split(',');
-    if(kcal() + addF > rif * 1.08 || kcal() + addF < rif * 0.92 || cop0f.split(',').some(k => k && ora.indexOf(k) < 0)){
+    /* (14 dicembre) una giornata gia sotto non e un motivo per non
+       aggiungere la frutta: il limite basso vale solo se si e tolto */
+    const tolto = g.pasti.some((y, i) => y.porz !== primaP[i]);
+    if(kcal() + addF > rif * 1.08 || (tolto && kcal() + addF < rif * 0.92) || cop0f.split(',').some(k => k && ora.indexOf(k) < 0)){
       g.pasti.forEach((y, i) => { y.porz = primaP[i]; });
       break;
     }
@@ -14628,21 +15059,59 @@ function completaDensoGiorno(g, vincoli, prof, tutti){
      Planter, che riempiono il pasto e non la merenda). */
   let giro = 0;
   const posti = ['pranzo', 'cena', 'spuntino2', 'spuntino1', 'colazione'];
+  /* se la giornata resta sotto l'88% con i limiti stretti, si allargano un
+     poco (fino al 150% della quota) prima di arrendersi */
+  for(let tentativo = 0; tentativo < 2; tentativo++){
+  if(tentativo === 1){ if(kcal() >= rif * 0.88) break; allarga = 0.2; giro = 0; }
   const principale = sl => sl === 'pranzo' || sl === 'cena';
+  /* Niente pane accanto a un piatto che ha gia riso, pasta o pane dentro
+     (9 dicembre, Giuseppe: "200 g di riso e 80 di pane? E assurdo").
+     Planter non lo fa mai: il cereale del pasto e uno. L'energia che
+     manca va agli altri pasti; se non c'e dove, la giornata resta un po'
+     sotto, ed e meglio di un piatto che non si riesce a finire. */
+  const haCereale = y => {
+    const r = y && y.rid && R_BY_ID[y.rid];
+    if(!r || !(r.ingredienti || []).some(i => SECCHI_RE.test(i.foodId || '') || /^pane_|^gnocchi/.test(i.foodId || ''))) return false;
+    /* Mai, nemmeno col piatto al suo massimo: preferisce un po' meno
+       energia a cena che pane accanto alla pasta (6 e 9 dicembre). Resta
+       il pane accanto ai piatti senza cereale (legumi, tofu, verdure). */
+    return true;
+  };
   while(kcal() < rif * 0.95 && giro < 5){
-    const m = posti.map(pasto).filter(y => libero(y) && ospita(y, 100) && !(principale(y.slot) && (y.extra || []).some(x => x.denso)))
+    const m = posti.map(pasto).filter(y => libero(y) && ospita(y, 100) &&
+        !(principale(y.slot) && (y.extra || []).some(x => x.denso)) &&
+        !(principale(y.slot) && haCereale(y)))
       .map(y => ({y, manca: rif * quotaDi(y.slot, rif) - kcalDelPasto(y)}))
       .sort((a, b) => b.manca - a.manca).map(o => o.y)[0];
     if(!m) break;
+    /* a merenda niente pane: 80 g di pane accanto alle gallette non e
+       una merenda (9 dicembre, rivedendo tutto) */
     const lista = principale(m.slot) ? ['pane_integrale', 'pane_bianco'].filter(ok)
-      : (quotaGrassi(g) > 0.32 ? DENSO_MAGRO : DENSO_MISTO).filter(ok);
+      : (quotaGrassi(g) > 0.32 ? DENSO_MAGRO : DENSO_MISTO).filter(ok)
+          .filter(id => !(String(m.slot).indexOf('spuntino') === 0 && /^pane_/.test(id)));
     const id = lista[((g.data ? g.data.charCodeAt(9) : 0) + giro) % Math.max(1, lista.length)];
     if(!id) break;
     const f = F_BY_ID[id];
     const manca = rif * 0.98 - kcal();
-    const grammi = Math.max(20, Math.min(DENSO_MAX_G[id] || 40, Math.round(manca / f.kcal * 100 / 5) * 5));
+    let grammi = Math.max(20, Math.min(DENSO_MAX_G[id] || 40, Math.round(manca / f.kcal * 100 / 5) * 5));
+    /* il posto si controllava per 100 kcal, ma 40 g di mandorle ne sono
+       230: la merenda arrivava al 170% (controllo del 9 dicembre). Ora si
+       mette solo quello che ci sta davvero. */
+    while(grammi > 20 && !ospita(m, f.kcal * grammi / 100)) grammi -= 5;
+    if(!ospita(m, f.kcal * grammi / 100)){ giro++; continue; }
     aggiungi(m, id, grammi);
     giro++;
+  }
+  }
+  /* Ultima strada, se la giornata e ancora sotto l'88%: un quarto di
+     porzione in piu al pranzo o alla cena che puo crescere. "Preferisco
+     un po' piu di pasta che il pane accanto" (6 dicembre). */
+  for(let n = 0; n < 3 && kcal() < rif * 0.88; n++){
+    const y = ['pranzo', 'cena'].map(pasto).filter(z => z && z.rid && !z.avanzo && !inPentola.has(z.rid) &&
+      (z.porz || 1) + 0.25 <= porzMassima(R_BY_ID[z.rid], z.slot) + 1e-9)
+      .sort((a, b) => (kcalDelPasto(a) / quotaDi(a.slot, rif)) - (kcalDelPasto(b) / quotaDi(b.slot, rif)))[0];
+    if(!y) break;
+    y.porz = (y.porz || 1) + 0.25;
   }
 }
 
@@ -15406,7 +15875,7 @@ function proponiRimedio(gi, gruppiScelti, conGrassi){
   const g = S.piano && S.piano.giorni[gi];
   if(!g) return null;
   const v = vincoliTavola();
-  const p = profiloAttivo();
+  const p = pianoPer();
   const rifKcal = p ? piano(p).e.kcal : 2000;
   const d = diagnosiGiorno(g);
   const t = totaliGiorno(g), ob = obiettiviGiorno(g);
@@ -15905,8 +16374,15 @@ function confermaSistema(){
   avvisiPiano().forEach(x => prima[x.tipo + ':' + x.k] = x.valore);
 
   let fatte = 0;
+  /* (14 dicembre) fino a tre giri per giornata, finche c'e qualcosa da
+     fare: cosi un secondo clic non trova piu niente da aggiungere (prima
+     poteva raddoppiare le aggiunte, 295 g -> 595 g) */
   scelte.forEach(x=>{
-    fatte += applicaRimedio(proponiRimedio(x.gi, SIST_GRUPPI, SIST_GRASSI));
+    for(let giro = 0; giro < 3; giro++){
+      const n = applicaRimedio(proponiRimedio(x.gi, SIST_GRUPPI, SIST_GRASSI));
+      fatte += n;
+      if(!n) break;
+    }
   });
   SIST_GIORNI = null; SIST_GRUPPI = null; SIST_GRASSI = true;
 
@@ -16026,7 +16502,7 @@ function cnBuchi(g){ return gruppiMancantiGiorno(g).length; }
 /* Il cambio migliore per una riga di "Da guardare", o null. */
 function consiglioCambio(x){
   if(!S.piano || !S.piano.giorni || !x) return null;
-  const p = profiloAttivo(); if(!p) return null;
+  const p = pianoPer(); if(!p) return null;
   const pl = piano(p);
   let misura, soglia, giorni;
   if(x.tipo === 'micro'){
@@ -16113,6 +16589,7 @@ function faiCambio(gi, mi, rid, porz){
   const da = m.rid ? R_BY_ID[m.rid].nome : (m.libero && m.libero.nome) || 'il pasto';
   delete m.libero; delete m.svelto; delete m.chiesta;
   m.rid = rid; m.porz = porz; m.avanzo = false;
+  m._dosato = chiavePasto(m);
   salva(); chiudi(); render();
   toast(da + ' → ' + R_BY_ID[rid].nome);
 }
@@ -16861,7 +17338,7 @@ function apriImpiatta(gi, mi){
   if(cont){
     const persone = parti.filter(p => p.persona);
     if(persone.length > 1){
-      const q = persone.map(p => porzContorno(p.K));
+      const q = persone.map(p => porzContorno(p.K, cont, m));
       const t = q.reduce((a, b) => a + b, 0);
       h += blocco('Contorno: ' + cont.nome, q.map(v => v / t), persone, colori.filter((c, j) => parti[j].persona));
     }
@@ -16957,7 +17434,7 @@ function piattiRicchiDi(k, quanti){
 }
 
 function avvisoNutrienti(){
-  const p = profiloAttivo();
+  const p = pianoPer();
   if(!p || !S.piano) return '';
   const pl = piano(p);
   const pieni = S.piano.giorni.filter(g => g.pasti.filter(m=>!m.off).length >= 4);
@@ -17374,9 +17851,9 @@ function rigaPasto(g, gi, m, mi){
   const acc = extraDiPasto(m);
   const accRighe = acc.map(x=>{
     const f = F_BY_ID[x.foodId] || {};
-    const tot = x.grammi * personeAlPasto(gi, mi);
+    const tot = x.grammi * personeEnergia(g, m);
     const quanto = perPersona
-      ? perPersona.map(c => esc(c.nome) + ' ' + esc(pesoLeggibile(x.grammi * c.porz / (m.porz || 1)))).join(' · ')
+      ? perPersona.map(c => esc(c.nome) + ' ' + esc(pesoLeggibile(x.grammi * (c.id ? aggiunteDi(S.profili.find(q => q.id === c.id) || pianoPer(), g) : 1)))).join(' · ')
       : esc(pesoLeggibile(tot));
     return '<div class="m-riga m-acc"><span class="mini" aria-hidden="true">' + fotoAlimento(Object.assign({id: x.foodId}, f)) + '</span>' +
       '<div class="piatto"><div class="nome">' + esc(f.n || '') + '</div>' +
@@ -17444,7 +17921,7 @@ function rigaPasto(g, gi, m, mi){
   /* COME PLANTER: una riga per piatto (miniatura, nome, frecce per
      cambiarlo), il contorno su una riga sua, in fondo chi mangia. */
   const contRiga = cont
-    ? '<div class="m-riga m-cont" onclick="event.stopPropagation();apriRicetta(\'' + cont.id + '\')">' +
+    ? '<div class="m-riga m-cont" onclick="event.stopPropagation();apriContornoGiorno(' + gi + ',' + mi + ')">' +
         miniatura(cont) + '<div class="piatto"><div class="nome">' + esc(cont.nome) + '</div></div>' +
       '<button class="scambia" onclick="event.stopPropagation();apriContorni(' + gi + ',' + mi + ')" aria-label="Cambia il contorno">' +
         SVG_SCAMBIA + '</button></div>'
@@ -17633,7 +18110,7 @@ function giornoAperto(g, gi){
     (S.mostraKcal
       ? mask(Math.round(t.n.kcal)) + ' kcal'
       : Math.round(coperturaGiorno(g) * 100) + '% coperto') +
-    '<i>' + (inDue(g) ? 'di ' + esc((profiloAttivo() || {}).nome || '') + ' · ' : '') +
+    '<i>' + (inDue(g) ? 'di ' + esc((pianoPer() || {}).nome || '') + ' · ' : '') +
     Math.round(t.n.pro) + ' g proteine' +
     (g.ospiti ? ' · +' + g.ospiti + ' ospiti' : '') + '</i></span></div>' +
     /* Gli anelli portano gia il nome e la percentuale di ogni gruppo:
@@ -17834,7 +18311,7 @@ function renderPiano(){
    quattrocento. */
 function avvisiPiano(){
   const out = [];
-  const p = profiloAttivo();
+  const p = pianoPer();
   if(!p || !S.piano) return out;
   const pl = piano(p);
   const pieni = S.piano.giorni.filter(g => g.pasti.filter(m=>!m.off).length >= 4);
@@ -18001,7 +18478,7 @@ function apriAvviso(i){
 
   if(x.tipo === 'micro'){
     const meta = MICRO_META[x.k];
-    const p = profiloAttivo(), pl = piano(p);
+    const p = pianoPer(), pl = piano(p);
     const pieni = S.piano.giorni.filter(g => g.pasti.filter(m=>!m.off).length >= 4);
     const med = Math.round(mediana(pieni.map(g => (totaliGiorno(g).n[x.k] || 0))));
     sotto = med + ' ' + meta.u + ' al giorno, contro ' + pl.micro[x.k] + ' di riferimento';
@@ -18013,7 +18490,7 @@ function apriAvviso(i){
     consiglio = bloccoConsiglio(x);
   }
   else if(x.tipo === 'gruppo'){
-    const t = vegplateTarget(piano(profiloAttivo()).e.kcal);
+    const t = vegplateTarget(piano(pianoPer()).e.kcal);
     sotto = 'sotto il traguardo in ' + x.valore;
     corpo = '<p>Il VegPlate ne chiede <b>' + numeroVirgola(t[x.k]) +
       ' porzioni al giorno</b> al tuo livello di energia. Una porzione è ' +
@@ -18120,12 +18597,13 @@ function ripetiPasto(gi, mi, slotDomani){
   delete mB.libero; delete mB.off; delete mB.contorno; delete mB.verd;
   mB.avanzo = true;
   mB.avanzoDi = {dow: dowPiano(gi), slot: m.slot};
-  const p = profiloAttivo();
+  const p = pianoPer();
   if(p && r){
     const K = piano(p).e.kcal;
     const q = K * quotaDi(mB.slot, K, g2);
     mB.porz = porzioniPerQuota(r, Math.max(q * 0.25, q), mB.slot);
   }
+  mB._dosato = chiavePasto(mB);
   salva(); render();
   toast(r.nome + ' anche domani a ' + etichettaSlot(slotDomani).toLowerCase() + ': lo cucini oggi, con le dosi per tutti e due i pasti');
 }
@@ -19092,7 +19570,10 @@ function porzioni(gi, mi, d){
      riarrotondando a mezzi si perdeva il quarto di partenza — da 1¼ si
      saltava a 2 invece che a 1¾, cioe mezza porzione in piu di quanta ne
      avesse chiesta chi ha premuto il piu. */
-  m.porz = Math.max(0.25, Math.min(4, Math.round((m.porz + d) * 4) / 4));
+  const mx = m.rid && R_BY_ID[m.rid] ? porzMassima(R_BY_ID[m.rid], m.slot) : 4;
+  const nuova = Math.max(0.25, Math.min(mx, Math.round((m.porz + d) * 4) / 4));
+  if(d > 0 && nuova <= m.porz){ toast('È già la porzione più grande per questo piatto'); return; }
+  m.porz = nuova;
   salva(); render();
 }
 function spegniPasto(gi, mi){
