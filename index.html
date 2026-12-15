@@ -2010,6 +2010,49 @@ const FOODS = DB.foods, RECIPES = DB.recipes;
 const F_BY_ID = {}; FOODS.forEach(f => F_BY_ID[f.id] = f);
 const R_BY_ID = {}; RECIPES.forEach(r => R_BY_ID[r.id] = r);
 
+/* IL TEMPO DELLE RICETTE CHE NON LO DICONO (15 dicembre).
+   Su 160 ricette 87 non avevano il tempo, e il filtro "al massimo N
+   minuti" le lasciava passare tutte: a chi aveva chiesto 20 minuti
+   arrivava il polpettone (quasi due ore). Ora il tempo si stima dalla
+   preparazione: i minuti e le ore scritti nei passaggi (di un intervallo
+   si prende il piu lungo), piu 3 minuti a passaggio e 1 a ingrediente.
+   Sulle 73 ricette col tempo del libro sbaglia in media di 8 minuti.
+   Riposo, frigo, congelatore, lievitazione e ammollo non sono lavoro:
+   stanno a parte (r.riposo) e si dicono, ma non contano nel limite. */
+function stimaTempoRicetta(r){
+  const t = (r.preparazione || []).map(p => (p.titolo || '') + '. ' + (p.testo || '')).join(' ').toLowerCase();
+  let lavoro = 0, riposo = 0;
+  const RIP = /ripos|frigo|congel|freezer|lievit|marin|ammoll|raffredd|rassod|solidific/;
+  t.replace(/(\d+)(?:\s*[-–\/]\s*(\d+)|\s*o\s*(\d+))?\s*(minut|min\b|or[ae]\b)/g, (m, a, b, c, u, pos) => {
+    let v = parseFloat(b || c || a) * (u.indexOf('or') === 0 ? 60 : 1);
+    /* due ore o piu di fila non sono mai fornelli: e il congelatore */
+    if(v >= 120 || RIP.test(t.slice(Math.max(0, pos - 60), pos + m.length + 30))) riposo += v; else lavoro += v;
+    return m;
+  });
+  t.replace(/\b(un|una|mezz)['’ ]?\s*or[ae]\b/g, (m, a, pos) => {
+    const v = a === 'mezz' ? 30 : 60;
+    if(RIP.test(t.slice(Math.max(0, pos - 60), pos + m.length + 30))) riposo += v; else lavoro += v;
+    return m;
+  });
+  if(/una notte|tutta la notte|overnight/.test(t)) riposo += 480;
+  const tot = lavoro + 3 * (r.preparazione || []).length + (r.ingredienti || []).length;
+  return {tempo: Math.max(5, Math.round(tot / 5) * 5), riposo: Math.round(riposo / 5) * 5};
+}
+/* "circa 45 min" se stimato, "+ riposo" se c'e un'attesa da prevedere */
+function tempoLeggibile(r, lungo){
+  if(!r || !r.tempo) return '';
+  const u = lungo ? ' minuti' : ' min';
+  let rip = '';
+  if(r.riposo) rip = r.riposo >= 360 ? ' + una notte di riposo' : r.riposo >= 60 ? ' + ' + Math.round(r.riposo / 60) + ' h di riposo' : ' + ' + r.riposo + ' min di riposo';
+  return (r.tempoStimato ? 'circa ' : '') + r.tempo + u + rip;
+}
+RECIPES.forEach(r => {
+  if(r.tempo > 0) return;
+  const s = stimaTempoRicetta(r);
+  r.tempo = s.tempo; r.tempoStimato = true;
+  if(s.riposo && !r.riposo) r.riposo = s.riposo;
+});
+
 const MICRO_KEYS = ['b12','vitd','fe','ca','zn','io','se','fol','ala','epa','va','vc','vk','mg','k'];
 const MICRO_META = {
   b12:{l:'Vitamina B12',u:'µg',crit:1}, vitd:{l:'Vitamina D',u:'µg',crit:1},
@@ -2145,7 +2188,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'd85989e62d';
+const VERSIONE = '42d232847e';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -6036,6 +6079,12 @@ function generaConIstruzioniPer(cfg){
                                   && ricettaOk(x, vincoliQui) && !oggiUsate.has(x.id));
       if(!cand.length) cand = RECIPES.filter(x => x.pasti.includes(slot.id)
                                   && ricettaOk(x, vincoliQui) && !oggiUsate.has(x.id));
+      /* (15 dicembre) se niente sta nel tempo, i piu svelti fra quelli che
+         restano: prima qui il limite spariva e poteva uscire di tutto */
+      if(maxQui && cand.length && !cand.some(entroTempo)){
+        const minimo = Math.min(...cand.map(x => x.tempo || 999));
+        cand = cand.filter(x => (x.tempo || 999) <= minimo + 10);
+      }
       /* La colazione non è un dolce. Il ricettario segna come adatti alla
          colazione anche gelati, tiramisù e torte: saranno pure buoni, ma a
          inizio giornata vanno le cose da colazione, e i dolci restano un
@@ -7861,7 +7910,7 @@ function apriRicettaGiorno(gi, mi){
   const serviti = cat.serviti.filter(s=>!S.piano.giorni[s.gi].pasti[s.mi].off);
 
   let h = `<div class="modal-h"><div><h2>${esc(r.nome)}</h2>
-    <div class="small muted">${esc(r.sezione)}${r.tempo?' · '+r.tempo+' minuti':''}</div>
+    <div class="small muted">${esc(r.sezione)}${r.tempo?' · '+tempoLeggibile(r,true):''}</div>
     <div style="margin-top:8px">${pillsGruppi(r.gruppi)}</div></div>
     <button class="icon-btn" data-close>✕</button></div>`;
 
@@ -8896,7 +8945,7 @@ function stampaRicette(giorni){
       <div class="p-ric-dosi"><b>${numeroLeggibile(d.porzioni)} porzioni</b>
         da circa ${pesoLeggibile(pesoPorzione(r))} l'una
         ${Math.abs(k-1) > 0.01 ? ` · dosi ×${numeroLeggibile(k)}` : ''}
-        ${r.tempo?` · ${r.tempo} minuti`:''}</div>
+        ${r.tempo?` · ${tempoLeggibile(r,true)}`:''}</div>
       <table class="p-ing">`;
     let parte = null;
     r.ingredienti.forEach(i=>{
@@ -8939,7 +8988,7 @@ function stampaRicette(giorni){
       h += `<div class="p-contorno">
         <div class="p-ric-h"><div class="p-ric-nome">${esc(c.nome)}</div></div>
         <div class="p-ric-dosi">${numeroLeggibile(c.porzioni)} porzion${c.porzioni===1?'e':'i'}
-          da circa ${pesoLeggibile(pesoPorzione(c))}${c.tempo?` · ${c.tempo} minuti`:''}</div>
+          da circa ${pesoLeggibile(pesoPorzione(c))}${c.tempo?` · ${tempoLeggibile(c,true)}`:''}</div>
         <table class="p-ing">`;
       c.ingredienti.forEach(i=>{
         h += `<tr><td>${esc(i.nome)}</td><td class="p-q">${esc(i.qta || 'q.b.')}</td></tr>`;
@@ -9422,7 +9471,7 @@ function apriContorni(gi, mi){
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;line-height:1.3">${esc(r.nome)}</div>
           <div class="xsmall muted" style="margin:3px 0 6px">${Math.round(n.kcal)} kcal${
-            r.tempo ? ' · ' + r.tempo + ' min' : ''} · ${pesoLeggibile(pesoPorzione(r))}</div>
+            r.tempo ? ' · ' + tempoLeggibile(r) : ''} · ${pesoLeggibile(pesoPorzione(r))}</div>
           ${pillsGruppi(r.gruppi)}
           ${serve && serve.length ? '<div class="xsmall" style="color:var(--accento);margin-top:5px">chiude ' +
             esc(serve.map(k=>GRUPPI[k].toLowerCase()).join(' e ')) + ' di oggi</div>' : ''}
@@ -9539,8 +9588,11 @@ function sistemaVerdura(g, cfg, vincoli, tutti){
   /* se con i contorni manca ancora un poco (lo spuntino del mattino ora e
      un frutto, e la verdura che portava va ritrovata), un po' piu di
      verdura nel piatto che ne ha, fino a +25% */
+  /* un quarto di porzione di margine: dopo, le porzioni si limano ancora
+     (frutta, frutta secca) e la verdura poteva scendere a 5,9 su 6 */
+  const MARGINE_V = 0.25;
   principali.forEach(m=>{
-    const manca = verduraManca(g);
+    const manca = verduraManca(g) + MARGINE_V;
     if(manca <= 0 || inPentola.has(m.rid)) return;
     const ora = verduraNelPiatto(m);
     if(ora < 0.25) return;
@@ -9548,7 +9600,7 @@ function sistemaVerdura(g, cfg, vincoli, tutti){
     m.verd = Math.ceil(Math.min(prima * 1.25, prima * (ora + manca) / ora) * 4) / 4;
   });
   principali.forEach(m=>{
-    const manca = verduraManca(g);
+    const manca = verduraManca(g) + MARGINE_V;
     const c = m.contorno && R_BY_ID[m.contorno];
     if(manca <= 0 || !c || contornoDiLegumi(c)) return;
     const vp = verduraNelContorno(m);
@@ -12358,7 +12410,7 @@ function rigaRicetta(qk, ok, r){
   return `<button class="opz opz-riga" onclick="scegliRicettaDomanda('${qk}','${
     esc(String(ok))}','${r.id}')">
     <span class="opz-t">${esc(r.nome)}
-      <span class="opz-d">${esc(r.sezione)} · ${r.tempo} min</span></span></button>`;
+      <span class="opz-d">${esc(r.sezione)} · ${tempoLeggibile(r)}</span></span></button>`;
 }
 function mostraSceltaRicetta(qk, ok, soloLista){
   const trovate = ricetteDaMostrare();
@@ -13042,7 +13094,7 @@ function apriSostituisci(gi, mi, opt){
           <div style="font-weight:600;line-height:1.3">${esc(o.r.nome)}</div>
           <div class="xsmall muted" style="margin:3px 0 6px">${Math.round(o.kcal)} kcal${
             o.porz !== 1 ? ' (×' + numeroLeggibile(o.porz) + ')' : ''
-          }${o.r.tempo ? ' · ' + o.r.tempo + ' min' : ''} · ${esc(o.r.sezione.toLowerCase())}</div>
+          }${o.r.tempo ? ' · ' + tempoLeggibile(o.r) : ''} · ${esc(o.r.sezione.toLowerCase())}</div>
           ${pillsGruppi(o.r.gruppi)}
           ${perche ? `<div class="xsmall muted" style="margin-top:7px">${esc(perche)}</div>` : ''}
         </div>
@@ -19747,7 +19799,7 @@ function renderRicette(){
       <div class="row between" style="align-items:flex-start;gap:10px">
         <div style="flex:1;min-width:0">
           <div style="font-weight:600;line-height:1.3">${esc(r.nome)}</div>
-          <div class="xsmall muted" style="margin:3px 0 7px">${Math.round(nutrPorzione(r).pro)} g prot. · porzione da ${pesoLeggibile(pesoPorzione(r))}${r.tempo?' · '+r.tempo+' min':''}${porzioneFuoriScala(r)?' · <span style="color:var(--terra);font-weight:600">porzione abbondante</span>':''}</div>
+          <div class="xsmall muted" style="margin:3px 0 7px">${Math.round(nutrPorzione(r).pro)} g prot. · porzione da ${pesoLeggibile(pesoPorzione(r))}${r.tempo?' · '+tempoLeggibile(r):''}${porzioneFuoriScala(r)?' · <span style="color:var(--terra);font-weight:600">porzione abbondante</span>':''}</div>
           ${pillsGruppi(r.gruppi)}
           ${ok?'':'<div class="xsmall" style="color:var(--rosso);margin-top:6px">Non compatibile con i vincoli a tavola</div>'}
         </div>${fiammaKcal('<span class="kc">' + Math.round(nutrPorzione(r).kcal) + ' kcal</span>')}</div></div>`;
@@ -19768,7 +19820,7 @@ function apriRicetta(id){
   const quante = preparoDi(r);
   S.ultimaSchedaGiorno = null;
   let h = `<div class="modal-h"><div><h2>${esc(r.nome)}</h2>
-    <div class="small muted">${esc(r.sezione)} · ${numeroLeggibile(porzioniDi(r))} porzion${porzioniDi(r)===1?'e':'i'} da ${pesoLeggibile(pesoPorzione(r))}${r.tempo?' · '+r.tempo+' minuti':''}</div>
+    <div class="small muted">${esc(r.sezione)} · ${numeroLeggibile(porzioniDi(r))} porzion${porzioniDi(r)===1?'e':'i'} da ${pesoLeggibile(pesoPorzione(r))}${r.tempo?' · '+tempoLeggibile(r,true):''}</div>
     <div style="margin-top:8px">${pillsGruppi(r.gruppi)}</div></div>
     <button class="icon-btn" data-close>✕</button></div>`;
 
