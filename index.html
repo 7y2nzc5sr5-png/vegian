@@ -1474,6 +1474,7 @@ table.ing tr:last-child td{border-bottom:0}
   .ric-tabs button{--pv:10px} .gg{--pv:7px} .pill{--pv:3px} .person-chip{--pv:6px} #agg-barra button{--pv:9px}
   .gs-n:not(:has(*)){display:block;text-align:center;align-content:center;text-box:trim-both cap alphabetic}
   .btn.full:not(:has(*)),.btn.w:not(:has(*)){display:block}
+  .meal-acts .porz-grp b,.tab-chi > *{text-box:trim-both cap alphabetic}
   .pill > span,.scroll-x button > span,.tag-sel button > span,.ag-prep > span,.ag-guida > span,.fl-g > *,.gs-n > *,.ag-g > span:not(.ag-punti),.pie-t,.crea-piu > *{
     display:block;text-box:trim-both cap alphabetic}
 }
@@ -1563,6 +1564,35 @@ text.an-sg{font-family:inherit}
 /* la legenda del mese: segno e parola sulla stessa mezzeria */
 .ag-leg{gap:6px 14px;font-size:.72rem}
 .ag-leg span{align-items:center;gap:6px;line-height:1.2}
+
+/* ==========================================================
+   LE SCHEDE DEI PASTI, IN ORDINE (27 dicembre 2026, notte)
+   ========================================================== */
+/* il cappello da cuoco: a destra del nome del pasto, allineato al bordo
+   della scheda sotto */
+.slot-h{align-items:center;margin:0 0 14px 2px}
+.cappello{flex:none;width:44px;height:44px;border-radius:999px;background:var(--carta);border:1px solid var(--pl-bordo);
+  display:flex;align-items:center;justify-content:center;padding:0;color:var(--inchiostro);cursor:pointer}
+.cappello .sg{width:26px;height:26px}
+.cappello:active{background:var(--accento-velo);border-color:var(--accento);color:var(--accento)}
+
+/* piu cose e piu persone: una tabellina, non due frasi lunghe */
+.tab-chi{display:grid;gap:10px 14px;margin-top:10px;font-size:.81rem;line-height:1.3;color:var(--grigio);
+  font-variant-numeric:tabular-nums;max-width:230px}
+.tab-chi b{font-weight:700;color:var(--inchiostro);text-align:right;font-size:.74rem}
+.tab-chi i{font-style:normal;text-align:right;white-space:nowrap}
+
+/* le azioni dietro i tre puntini: la quantita in cima, poi un pulsante
+   per ogni cosa, su due colonne */
+.meal.aperta .meal-acts{display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:12px 12px 14px;margin:0;border-top:1px solid var(--pl-riga)}
+.meal .meal-acts .porz-grp{grid-column:1/-1;display:flex;align-items:center;gap:6px;font-size:.88rem;color:var(--inchiostro);padding:0 2px 2px}
+.meal .meal-acts .porz-grp::before{content:'Quantità';flex:1;font-weight:500}
+.meal .meal-acts .porz-grp b{min-width:64px;text-align:center;font-size:.92rem;font-weight:650}
+.meal .meal-acts .porz-grp button{width:36px;height:36px;border-radius:999px;background:var(--pl-fondo);color:var(--inchiostro)}
+.meal .meal-acts .az{background:var(--pl-fondo);color:var(--inchiostro);border-radius:12px;padding:0 10px;min-height:42px;
+  font-size:.82rem;font-weight:550;text-align:center;line-height:1.2}
+.meal .meal-acts .az::first-letter{text-transform:uppercase}
+.meal .meal-acts .az:last-child:nth-child(even){grid-column:1/-1}
 </style>
 </head>
 <body class="vista-piano">
@@ -2342,7 +2372,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'acec0954fa';
+const VERSIONE = 'bd89908632';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -2406,8 +2436,15 @@ const VUOTO = {
 /* Un piano che arriva da un file importato, o da una versione diversa del
    programma, può essere incompleto. Meglio ritrovarsi senza piano — e
    rifarlo in un tocco — che con un programma che non si apre più. */
+function nomiMaiuscoli(o){
+  [].concat((o || {}).profili || [], (o || {}).ospiti || []).forEach(p => {
+    if(p && typeof p.nome === 'string' && /^[a-zà-ÿ]/.test(p.nome)) p.nome = p.nome.charAt(0).toUpperCase() + p.nome.slice(1); });
+  return o;
+}
 function ripulisciStato(o){
   if(!o || typeof o !== 'object') return o;
+  /* un nome scritto tutto minuscolo si legge con la maiuscola */
+  nomiMaiuscoli(o);
   /* UN'ESCLUSIONE CHE NON SI PUO PIU CHIEDERE VA TOLTA DAI PROFILI
      GIA SALVATI. Il glutine si poteva escludere, e chi l'aveva fatto si
      ritroverebbe con un piano al 25% del traguardo dei cereali e nessun
@@ -3002,7 +3039,7 @@ function disegnoGruppo(k, x, y, L, spento){
   const t = SCRITTA_GRUPPO[k];
   if(t){
     const f = L * 0.5;
-    return '<text' + via + ' x="' + (x + L / 2).toFixed(2) + '" y="' + (y + L / 2 + f * 0.41).toFixed(2) + '" text-anchor="middle" font-size="' + f.toFixed(2) +
+    return '<text' + via + ' x="' + (x + L / 2).toFixed(2) + '" y="' + (y + L / 2 + f * 0.4).toFixed(2) + '" text-anchor="middle" font-size="' + f.toFixed(2) +
       '" font-weight="700" letter-spacing="-.02em" fill="' + t.colore + '">' + t.testo + '<tspan font-size="' + (f * 0.56).toFixed(2) + '" dy="-' + (f * 0.36).toFixed(2) + '">' + t.apice + '</tspan></text>';
   }
   const g = DISEGNO_GRUPPO[k];
@@ -3045,6 +3082,10 @@ const SG = {
   dx: sgTratto('M9 5l6 7-6 7'),
   lente: sgTratto('M11 3a8 8 0 1 1 0 16 8 8 0 0 1 0-16zM21 21l-4.3-4.3', 2),
   si: sgTratto('M5 12.5l4.7 4.5L19 7', 2.8),
+  /* il cappello da cuoco: cambia tutto il pasto (nostro: due sbuffi, la
+     fascia e due pieghe) */
+  cuoco: '<svg class="sg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M7.2 13.9A4.3 4.3 0 0 1 6.9 5.6a5.9 5.9 0 0 1 10.2 0 4.3 4.3 0 0 1-.3 8.3V19a1.3 1.3 0 0 1-1.3 1.3h-7A1.3 1.3 0 0 1 7.2 19z"/><path d="M7.2 16.8h9.6M10.4 16.8v-4M13.6 16.8v-4"/></svg>',
   punti: '<svg class="sg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
 };
 
@@ -3116,7 +3157,8 @@ var STORICO_CODA = false;
 function storicoRegistra(prima, ora){
   if(STORICO_ZITTO || !prima || prima === ora) return;
   let A, B;
-  try{ A = JSON.parse(prima); B = JSON.parse(ora); }catch(e){ return; }
+  /* la maiuscola messa ai nomi non e una modifica tua */
+  try{ A = nomiMaiuscoli(JSON.parse(prima)); B = nomiMaiuscoli(JSON.parse(ora)); }catch(e){ return; }
   let ch = storicoDiff(A, B, [], []);
   /* PASSARE DA UN PROFILO ALL'ALTRO NON E UNA MODIFICA (23 dicembre). Con i
      piani separati, cambiare profilo mette in cima il piano dell'altro: la
@@ -3662,13 +3704,34 @@ function pesoPiatto(r, porz, K, slotId, grezzo){
 /* I pasti composti — una colazione dettata a parole, uno spuntino di frutta —
    non hanno una scheda ricetta da aprire: le loro dosi si leggono lì dove
    sono scritti, già moltiplicate per le porzioni del giorno. */
+/* I NOMI CORTI, PER IL PIANO (27 dicembre). "Yogurt di soia al naturale
+   (fortificato) + Mela + Pistacchi" prendeva tre righe di titolo. Nel piano
+   basta "Yogurt di soia, mela e pistacchi"; il nome intero serve nella lista
+   della spesa, dove dice cosa comprare. */
+function nomeCorto(id){
+  return String((F_BY_ID[id] || {}).n || '').replace(/\s*\([^)]*\)/g, '').replace(/ al naturale| non fortificat[oa]| fortificat[oa]/g, '').trim();
+}
+function nomeLibero(l){
+  const v = ((l || {}).voci || []).filter(x => F_BY_ID[x.foodId]);
+  if(!v.length || l.nome !== v.map(x => F_BY_ID[x.foodId].n).join(' + ')) return (l || {}).nome || 'pasto libero';
+  const n = v.map((x, i) => { const c = nomeCorto(x.foodId); return i ? c.charAt(0).toLowerCase() + c.slice(1) : c; });
+  return n.length < 2 ? n[0] : n.slice(0, -1).join(', ') + ' e ' + n[n.length - 1];
+}
+/* con piu cose e piu persone: una riga per cosa, una colonna per persona */
+function tabellaLibere(libero, gente){
+  const v = (libero.voci || []).filter(x => F_BY_ID[x.foodId]), g5 = g => g >= 12 ? Math.round(g / 5) * 5 : Math.round(g);
+  const ini = inizialiDi(gente);
+  return '<div class="tab-chi" style="grid-template-columns:minmax(0,1fr) repeat(' + gente.length + ',auto)"><span></span>' +
+    gente.map((c, i) => '<b title="' + esc(c.nome) + '">' + esc(ini[i]) + '</b>').join('') +
+    v.map(x => '<span>' + esc(nomeCorto(x.foodId).toLowerCase()) + '</span>' + gente.map(c => '<i>' + g5(x.grammi * (c.porz || 1)) + ' g</i>').join('')).join('') + '</div>';
+}
 function vociLibere(libero, porz){
   const voci = (libero.voci || []).filter(v => F_BY_ID[v.foodId]);
   /* con un alimento solo il nome è già scritto sopra: basta il peso */
   const g5 = g => g >= 12 ? Math.round(g / 5) * 5 : g;      /* a passi di 5 g, come Planter */
   if(voci.length === 1) return pesoLeggibile(g5(voci[0].grammi * (porz || 1)));
   return voci.map(v =>
-    pesoLeggibile(g5(v.grammi * (porz || 1))) + ' ' + F_BY_ID[v.foodId].n.toLowerCase()
+    pesoLeggibile(g5(v.grammi * (porz || 1))) + ' ' + nomeCorto(v.foodId).toLowerCase()
   ).join(' · ');
 }
 
@@ -8607,7 +8670,7 @@ function stampaFoglio(giorni){
         /* dentro una forEach si esce con return, non con continue */
         if(!m || m.saltato){ h += '<td class="f-niente"></td>'; return; }
         const r = m.rid ? R_BY_ID[m.rid] : null;
-        const nome = m.libero ? m.libero.nome : (r ? r.nome : '');
+        const nome = m.libero ? nomeLibero(m.libero) : (r ? r.nome : '');
         if(!nome){ h += '<td class="f-niente"></td>'; return; }
         const quanti = (!m.off && r && !m.avanzo) ? contaCatena(gi, mi) : 1;
         const cls = m.off ? 'f-fuori' : (m.avanzo ? 'f-avanzo' : 'f-cuoci') +
@@ -8878,7 +8941,7 @@ function stampaPiano(giorni){
       const slot = SLOTS.find(s=>s.id===m.slot);
       let nome, extra = '';
       if(m.libero){
-        nome = m.libero.nome;
+        nome = nomeLibero(m.libero);
         /* sul foglio stampato le dosi servono più della provenienza */
         extra = vociLibere(m.libero, m.porz) ||
                 (m.svelto ? 'niente da cucinare' : 'come hai chiesto tu');
@@ -10055,7 +10118,7 @@ function htmlAgenda(parte){
       /* un pasto senza ricetta (frutta, frutta secca, uno yogurt) si
          chiama con quello che c'e dentro, come nella scheda del Piano */
       const nome = p.off ? 'fuori casa' : r ? r.nome :
-        (p.libero ? (p.libero.nome || 'pasto libero') : '—');
+        (p.libero ? nomeLibero(p.libero) : '—');
       h += '<div class="ag-pasto ' + agendaStato(p) + (agendaInsieme(gA, p) ? ' insieme' : '') + '">' +
         '<span class="ag-ora">' + (segnoOra(p.slot) || '') + '</span>' +
         '<span class="ag-cosa"><small>' + esc(AG_SLOT_NOME[p.slot] || p.slot) +
@@ -10226,9 +10289,10 @@ function apriGuida(){
     'giorni, chi c\'è a quale pasto, quanto tempo hai per cucinare giorno per giorno, quando ' +
     'cucinare doppio o triplo e quando mangiare gli avanzi, i pasti in cui non vuoi cucinare, ' +
     'i piatti che vuoi per forza e in quali giorni.</li>' +
-    '<li><b>Le frecce</b>: «Solo il piatto» mostra le ricette con gli stessi gruppi, così la ' +
-    'giornata torna ancora; «Tutto il pasto» propone tre pasti già completi, o te lo fa comporre ' +
-    'dicendoti che cosa manca.</li>' +
+    '<li><b>Le frecce</b> accanto a un piatto cambiano solo quel piatto: vedi le ricette con gli ' +
+    'stessi gruppi, così la giornata torna ancora.</li>' +
+    '<li><b>Il cappello da cuoco</b> accanto al nome del pasto lo cambia tutto: tre pasti già ' +
+    'completi, o lo componi tu e l\'app ti dice che cosa manca.</li>' +
     '<li><b>Sul piano</b>: aggiungi o togli un contorno, aggiusta i ' +
     'grammi con − e +, segna un pasto fuori casa, aggiungi ospiti a un pasto solo.</li>' +
     '<li><b>Meal prep</b>: dal pulsante con la lavagnetta, giorno per giorno, le parti delle ' +
@@ -12809,7 +12873,6 @@ function frasiCondimento(fatt){
 
 let FILTRO_SOST = 'tutte';     // la chip attiva nella finestra aperta
 let CERCA_SOST = '';           // il testo cercato
-let VISTA_SOST = 'piatto';     // 'piatto' oppure 'pasto'
 
 const FILTRI_SOST = [
   {k:'tutte',    l:'Tutte'},
@@ -12976,31 +13039,29 @@ function cardPiatto(r, eti, sotto, tasti){
 }
 
 /* ---------- la finestra ---------- */
-function testataSost(gi, mi, nomeOra){
-  const m = S.piano.giorni[gi].pasti[mi];
-  let h = `<div class="modal-h"><div><h2>Al posto di…</h2>
-    <div class="small muted">${esc(nomeOra)}</div></div>
-    <button class="icon-btn" data-close>✕</button></div>`;
-  if(m.slot !== 'spuntino1')
-    h += `<div class="seg sost-seg">
-      <button class="${VISTA_SOST==='piatto'?'on':''}" onclick="vistaSost('piatto',${gi},${mi})">Solo il piatto</button>
-      <button class="${VISTA_SOST==='pasto'?'on':''}" onclick="vistaSost('pasto',${gi},${mi})">Tutto il pasto</button></div>`;
-  return h;
+/* DUE TASTI, DUE FINESTRE (27 dicembre): il cappello da cuoco accanto al nome
+   del pasto lo cambia tutto, le frecce accanto a un piatto cambiano quello.
+   Prima stavano nella stessa finestra, dietro un selettore. */
+function tuttoIlPasto(slot){
+  return {colazione: 'tutta la colazione', pranzo: 'tutto il pranzo', cena: 'tutta la cena'}[slot] || 'tutto lo spuntino';
 }
-function vistaSost(k, gi, mi){ VISTA_SOST = k; if(k === 'pasto') apriPastoIntero(gi, mi); else apriSostituisci(gi, mi); }
+function testataSost(titolo, nomeOra){
+  return `<div class="modal-h"><div><h2>${titolo}</h2>
+    <div class="small muted">Al posto di ${esc(nomeOra)}</div></div>
+    <button class="icon-btn" data-close>✕</button></div>`;
+}
 function nomePasto(m){
   const p = [];
-  if(m.rid && R_BY_ID[m.rid]) p.push(R_BY_ID[m.rid].nome); else if(m.libero) p.push(m.libero.nome);
+  if(m.rid && R_BY_ID[m.rid]) p.push(R_BY_ID[m.rid].nome); else if(m.libero) p.push(nomeLibero(m.libero));
   if(m.contorno && R_BY_ID[m.contorno]) p.push(R_BY_ID[m.contorno].nome);
   return p.join(' + ') || 'questo pasto';
 }
 
 function apriSostituisci(gi, mi, opt){
   opt = opt || {};
-  VISTA_SOST = 'piatto';
   const m = S.piano.giorni[gi].pasti[mi];
   const attuale = m.rid ? R_BY_ID[m.rid] : null;
-  const nomeOra = attuale ? attuale.nome : (m.libero ? m.libero.nome : 'questo pasto');
+  const nomeOra = attuale ? attuale.nome : (m.libero ? nomeLibero(m.libero) : 'questo pasto');
   const cat = m.rid ? catenaDi(gi, mi) : {serviti:[{gi, mi}]};
   const inCatena = cat.serviti.length > 1;
   const tutte = filtraAlternative(alternativeValide(gi, mi, opt), gi, mi);
@@ -13016,7 +13077,7 @@ function apriSostituisci(gi, mi, opt){
     : filtraAlternative(alternativeValide(gi, mi, {ancheLente:true}), gi, mi)
         .filter(o => !dentro.has(o.r.id)).slice(0, 12);
 
-  let h = testataSost(gi, mi, nomeOra);
+  let h = testataSost(attuale ? 'Cambia il piatto' : 'Cambia lo spuntino', nomeOra);
 
   /* una cucinata che serve più pasti: va detto prima di toccarla */
   if(inCatena){
@@ -13112,7 +13173,7 @@ function apriSostituisci(gi, mi, opt){
     h += `<div class="sep" style="margin:14px 0 12px"></div>
       <div class="xsmall muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:5px">Con gruppi diversi</div>
       <p class="xsmall muted" style="margin:0 0 10px">A queste manca qualcosa che il piatto di adesso porta. Per cambiare così
-        conviene <b>Tutto il pasto</b>, che rimette quello che manca.</p>`;
+        conviene <button class="az" onclick="apriPastoIntero(${gi},${mi})">cambiare tutto il pasto</button>, che rimette quello che manca.</p>`;
     altre.forEach(o => h += card(o));
   }
 
@@ -13147,7 +13208,7 @@ function apriSostituisci(gi, mi, opt){
 let PASTI_INTERI = [], GIRO_PASTI = {};
 function righePasto(x){
   const righe = [];
-  if(x.rid) righe.push(R_BY_ID[x.rid]); else if(x.libero) righe.push({libero: x.libero, nome: x.libero.nome});
+  if(x.rid) righe.push(R_BY_ID[x.rid]); else if(x.libero) righe.push({libero: x.libero, nome: nomeLibero(x.libero)});
   if(x.contorno) righe.push(R_BY_ID[x.contorno]);
   let h = righe.map(r => `<div class="sost-r">${miniatura(r)}<div><b>${esc(r.nome)}</b>${
     r.tempo ? `<span class="xsmall muted">${esc(tempoLeggibile(r))}</span>` : ''}</div></div>`).join('');
@@ -13157,11 +13218,10 @@ function righePasto(x){
 }
 function apriPastoIntero(gi, mi, resta){
   const g = S.piano.giorni[gi], m = g.pasti[mi], K = kcalDiRiferimento();
-  VISTA_SOST = 'pasto';
   const k = g.data + '|' + m.slot, giro = GIRO_PASTI[k] || 0;
   PASTI_INTERI = pastiAlternativi(gi, mi, 3, giro);
-  let h = testataSost(gi, mi, nomePasto(m));
-  h += `<p class="small muted" style="margin:0 0 12px">Tre pasti già completi: danno alla giornata gli stessi gruppi di quello di adesso.</p>`;
+  let h = testataSost('Cambia ' + tuttoIlPasto(m.slot), nomePasto(m));
+  h += `<p class="small muted" style="margin:0 0 12px">Tre pasti già completi: portano i gruppi che servono a questa giornata.</p>`;
   h += `<div class="card tight sost-c sost-ora"><div class="xsmall muted sost-t">Adesso</div>${righePasto(m)}
     ${pillsPasto(etichetteVettore(mvPasto(m, K), K))}</div>`;
   PASTI_INTERI.forEach((x, i) => {
@@ -15562,13 +15622,15 @@ function diagnosiGiorno(g){
   const t = totaliGiorno(g), ob = obiettiviGiorno(g);
   const corti = gruppiMancantiGiorno(g).map(k => ({k, preso: t.gruppi[k] || 0, rif: ob[k], perc: (t.gruppi[k] || 0) / ob[k], manca: ob[k] - (t.gruppi[k] || 0)}));
   const eccessi = troppiGrassi(g) ? [{k: 'grassi', preso: t.gruppi.grassi || 0, rif: ob.grassi, perc: (t.gruppi.grassi || 0) / (ob.grassi || 1)}] : [];
-  return {corti, eccessi};
+  const energia = energiaGiorno(g, kcalDiRiferimento());
+  return {corti, eccessi, energia: energia > ENERGIA_ALTA ? energia : 0};
 }
-/* Le giornate del piano che hanno qualcosa da sistemare. */
+/* Le giornate del piano che hanno qualcosa da sistemare: un gruppo scarso,
+   troppi grassi, o troppe calorie. */
 function giorniDaSistemare(){
   if(!S.piano) return [];
   return S.piano.giorni.map((g, gi)=>({gi, g, d: diagnosiGiorno(g)}))
-    .filter(x => x.d.corti.length || x.d.eccessi.length);
+    .filter(x => x.d.corti.length || x.d.eccessi.length || x.d.energia);
 }
 /* La proposta si calcola PRIMA di toccare il piano, e si mostra. Si tiene da
    parte finche il piano non cambia: la chiedono la scheda e la finestra. */
@@ -15580,12 +15642,19 @@ function propostaGiorno(gi){
     g.pasti.map(m => m.off ? '-' : chiavePasto(m) + (m.porz || 1)).join('/') + '|' + Math.round(kcalDiRiferimento()) + '|' + JSON.stringify(vincoliDelPiano());
   return _PROPOSTE[k] || (_PROPOSTE[k] = cambiPerCompletare(gi, 3));
 }
-function nomeScelta(x){ return x.rid ? (R_BY_ID[x.rid] || {}).nome : (x.libero || {}).nome || ''; }
+function nomeScelta(x){ return x.rid ? (R_BY_ID[x.rid] || {}).nome : x.libero ? nomeLibero(x.libero) : ''; }
 /* il cambio, detto a parole */
 function diCambio(c){
   const slot = nomeSlotBreve(c.slot), stesso = c.prima.rid ? c.prima.rid === c.x.rid : !!(c.prima.libero && c.x.libero && c.prima.libero.chiave === c.x.libero.chiave);
   const cont = c.x.contorno && R_BY_ID[c.x.contorno] ? R_BY_ID[c.x.contorno].nome : '';
   const era = c.prima.contorno && R_BY_ID[c.prima.contorno] ? R_BY_ID[c.prima.contorno].nome : '';
+  /* cambia solo il bicchiere o il frutto accanto */
+  if(stesso && !cont && !era){
+    const di = l => (l || []).map(a => ((F_BY_ID[a.foodId] || {}).n || '').toLowerCase()).filter(Boolean).join(' e ');
+    const via = di((c.prima.accanto || []).filter(a => !(c.x.accanto || []).some(b => b.foodId === a.foodId)));
+    const metto = di((c.x.accanto || []).filter(a => !(c.prima.accanto || []).some(b => b.foodId === a.foodId)));
+    return '<b>' + esc(slot) + '</b>: accanto a ' + esc(nomeScelta(c.x)) + ' ' + (metto ? 'metto <b>' + esc(metto) + '</b>' + (via ? ' al posto di ' + esc(via) : '') : 'tolgo <b>' + esc(via) + '</b>');
+  }
   if(stesso) return '<b>' + esc(slot) + '</b>: ' + (cont ? 'accanto a ' + esc(nomeScelta(c.x)) + ' metto <b>' + esc(cont) + '</b>' + (era ? ' al posto di ' + esc(era) : '')
     : 'tolgo ' + esc(era));
   return '<b>' + esc(slot) + '</b>: <b>' + esc(nomeScelta(c.x)) + (cont ? ' + ' + esc(cont) : '') + '</b> al posto di ' + esc(nomeScelta({rid: c.prima.rid, libero: c.prima.libero})) +
@@ -15597,7 +15666,7 @@ let SIST_GIORNI = null;   /* null = tutte quelle che hanno una proposta */
 function apriSistema(giSolo){
   if(typeof giSolo === 'number') SIST_GIORNI = [giSolo];
   const tutti = giorniDaSistemare().map(x => Object.assign(x, {prop: propostaGiorno(x.gi)}));
-  const con = tutti.filter(x => x.prop.length), senza = tutti.filter(x => !x.prop.length);
+  const con = tutti.filter(x => x.prop.length), senza = tutti.filter(x => !x.prop.length && (SIST_GIORNI === null || SIST_GIORNI.indexOf(x.gi) >= 0));
   let h = `<div class="modal-h"><div><h2>Completa la giornata</h2>
     <div class="small muted">Cambio un piatto, non le quantità</div></div>
     <button class="icon-btn" data-close>✕</button></div>`;
@@ -15608,7 +15677,7 @@ function apriSistema(giSolo){
     modale(h);
     return;
   }
-  h += '<p class="small muted" style="margin:0 0 12px">In queste giornate manca un gruppo. Questi sono i cambi più piccoli che lo riportano; le dosi restano quelle giuste per ognuno. Se poi non ti va, c\'è Annulla.</p>';
+  h += '<p class="small muted" style="margin:0 0 12px">In queste giornate manca un gruppo, o il cibo è troppo. Questi sono i cambi più piccoli che le riportano a posto; le dosi restano quelle giuste per ognuno. Se poi non ti va, c\'è Annulla.</p>';
   con.forEach(x => {
     const on = !SIST_GIORNI || SIST_GIORNI.indexOf(x.gi) >= 0, pr = x.prop;
     const torna = pr.mancanoPrima.filter(k => pr.mancanoDopo.indexOf(k) < 0);
@@ -15616,6 +15685,7 @@ function apriSistema(giSolo){
       '<b>' + esc(dataLeggibile(x.g.data).toLowerCase()) + '</b><span class="sist-s">' + (on ? SG.si : '') + '</span></button>' +
       '<ul class="sist-l">' + pr.map(c => '<li>' + diCambio(c) + '</li>').join('') + '</ul>' +
       '<p class="xsmall muted" style="margin:0">' + (torna.length ? '<b>Perché:</b> quel giorno c\'è poco di ' + esc(elencoGruppi(torna)) + '. Così torna.'
+        : x.d.energia ? '<b>Perché:</b> la giornata arriva al ' + Math.round(pr.energiaPrima * 100) + '% delle calorie del giorno, così scende al ' + Math.round(pr.energiaDopo * 100) + '%.'
         : x.d.eccessi.length ? '<b>Perché:</b> i grassi passavano il 35% dell\'energia, e così scendono.' : '<b>Perché:</b> avvicina la giornata alle sue quote.') +
       (pr.mancanoDopo.length ? ' Resta un po\' sotto ' + esc(elencoGruppi(pr.mancanoDopo)) + '.' : '') + '</p></div>';
   });
@@ -15642,7 +15712,11 @@ function applicaCambi(gi, cambi){
     if(stesso){
       if(c.x.contorno) mettiContornoDosato(m, c.x.contorno, g);
       else { cambiaAttorno(m, g, () => { delete m.contorno; }); rimettiPane(m); m._dosato = chiavePasto(m); }
-    } else mettiPastoIntero(gi, c.mi, c.x);
+    } else {
+      const mio = m.chiesta && m.rid && m.rid === c.x.rid;
+      mettiPastoIntero(gi, c.mi, c.x);
+      if(mio) m.chiesta = true;
+    }
   });
   return (cambi || []).length;
 }
@@ -15879,6 +15953,11 @@ function costoGiornata(v, t){
   });
   const e = Math.abs(v[0] / t.kcal - 1) - 0.04;
   if(e > 0) c += 900 * e * e;
+  /* sopra il 104% pesa di piu che sotto: quando i piatti sono gia decisi
+     (un piano fatto prima, pasti chiesti) si aggiungeva il bicchiere di soia
+     o un secondo ricco a una giornata gia piena, e si arrivava al 111% */
+  const su = v[0] / t.kcal - 1.04;
+  if(su > 0) c += 2400 * su * su + 40 * su;
   if(v[1] < t.pro){ const d = 1 - v[1] / t.pro; c += 2 + 200 * d * d; }
   const fat = v[2] * 9 / Math.max(1, v[0]);
   if(fat > 0.325) c += 2600 * (fat - 0.325) * (fat - 0.325) + (fat > 0.345 ? 2 : 0);
@@ -16401,12 +16480,13 @@ function cambiPerCompletare(gi, max){
   const t = ctx.traguardi(g); t.casa = quotaPastiACasa(g) || 1;
   for(let giro = 0; giro < (max || 3); giro++){
     const vMancano = mancantiDi(g, K, t);
-    if(!vMancano.length && !(quotaGrassi(g) > GRASSI_BANDA.max)) break;
+    if(!vMancano.length && !(quotaGrassi(g) > GRASSI_BANDA.max) && !(energiaGiorno(g, K) > ENERGIA_ALTA)) break;
     const ora = scoreGiorno(g, K, t);
     let best = null;
     g.pasti.forEach((m, mi) => {
       if(m.off || m.avanzo || (m.libero && !m.svelto) || (!m.rid && !m.libero) || m.slot === 'spuntino1') return;
-      if(m.rid && catenaDi(gi, mi).serviti.length > 1) return;
+      /* una cucinata per piu pasti resta: le si puo cambiare solo il secondo */
+      const inCatena = m.rid && catenaDi(gi, mi).serviti.length > 1;
       const o = opzioniPasto({slot: m.slot, extra: (m.extra || []).filter(x => !SEGNI_AGGIUNTA.some(k => x[k]))}, g, ctx), resto = mvNuovo(), altri = [];
       let cAltri = 0;
       g.pasti.forEach((x, i) => { if(i === mi || x.off) return; const v = mvPasto(x, K); mvSomma(resto, v); cAltri += costoPasto(x.slot, v, t);
@@ -16419,6 +16499,8 @@ function cambiPerCompletare(gi, max){
           if(b && altri.indexOf(b.rid) >= 0) return;
           const stessoC = (b ? b.rid : null) === (m.contorno || null);
           if(stesso && (stessoC || !main)) return;
+          /* il piatto che hai chiesto tu, o gia in pentola, resta: si tocca solo quello che ha accanto */
+          if((inCatena || (m.chiesta && m.rid)) && a.rid !== m.rid) return;
           const v = valoreScelta(o, i, j), tot = mvSomma(mvSomma(mvNuovo(), resto), v);
           const guad = ora - (costoGiornata(tot, t) + costoPasto(m.slot, v, t) + cAltri) - stonatura(a, b);
           /* cambiare costa: un contorno poco, una merenda un po' di piu, un piatto molto */
@@ -16429,7 +16511,7 @@ function cambiPerCompletare(gi, max){
       });
     });
     if(!best) break;
-    const m = g.pasti[best.mi], prima = {rid: m.rid, contorno: m.contorno, libero: m.libero};
+    const m = g.pasti[best.mi], prima = {rid: m.rid, contorno: m.contorno, libero: m.libero, accanto: (m.extra || []).filter(e => e.accanto)};
     delete m.rid; delete m.libero; delete m.contorno; delete m.svelto; delete m.lima; delete m._lk; delete m.cond;
     if(m.extra){ m.extra = m.extra.filter(e => !SEGNI_AGGIUNTA.some(k => e[k])); if(!m.extra.length) delete m.extra; }
     if(best.x.libero){ m.libero = best.x.libero; m.svelto = true; } else m.rid = best.x.rid;
@@ -16442,7 +16524,18 @@ function cambiPerCompletare(gi, max){
   }
   fatti.forEach(f => { f.dopo = g.pasti[f.mi]; });
   fatti.mancanoPrima = mancantiDi(g0, K, t); fatti.mancanoDopo = mancantiDi(g, K, t);
+  fatti.energiaPrima = energiaGiorno(g0, K); fatti.energiaDopo = energiaGiorno(g, K);
   return fatti;
+}
+/* LA GIORNATA ABBONDANTE (27 dicembre): quante volte la sua energia, contando
+   solo la parte che si mangia a casa. Un piano nuovo sta fra 0,95 e 1,05; un
+   piano fatto prima, o coi piatti scelti a mano, puo arrivare a 1,15. */
+const ENERGIA_ALTA = 1.07;
+function energiaGiorno(g, K){
+  const a = quotaPastiACasa(g), v = mvNuovo();
+  if(!(a > 0.5)) return 1;
+  g.pasti.forEach(m => { if(!m.off) mvSomma(v, mvPasto(m, K)); });
+  return v[0] / (K * a);
 }
 function mancantiDi(g, K, t){
   const v = mvNuovo();
@@ -16527,7 +16620,7 @@ function consiglioCambio(x){
         if(!meglio || punti > meglio.punti)
           meglio = {gi, mi, rid: a.r.id, porz: a.porz, prima, dopo: r.v, guad, punti,
                     dkcal: r.k - kPrima, slot: m.slot,
-                    daNome: m.rid ? R_BY_ID[m.rid].nome : (m.libero.nome || 'il pasto libero'),
+                    daNome: m.rid ? R_BY_ID[m.rid].nome : nomeLibero(m.libero),
                     aNome: a.r.nome};
       });
     });
@@ -16571,7 +16664,7 @@ function perCheCambio(x, c){
 function faiCambio(gi, mi, rid, porz){
   const m = S.piano.giorni[gi] && S.piano.giorni[gi].pasti[mi];
   if(!m || !R_BY_ID[rid]) return;
-  const da = m.rid ? R_BY_ID[m.rid].nome : (m.libero && m.libero.nome) || 'il pasto';
+  const da = m.rid ? R_BY_ID[m.rid].nome : (m.libero && nomeLibero(m.libero)) || 'il pasto';
   if(m.rid){ const cat = catenaDi(gi, mi); if(cat.serviti.length > 1) staccaDallaCatena(gi, mi, cat); }
   m.avanzo = false; delete m.avanzoDi;
   mettiPiatto(m, S.piano.giorni[gi], rid);
@@ -17867,7 +17960,7 @@ function rigaPasto(g, gi, m, mi){
   const r = m.rid ? R_BY_ID[m.rid] : null;
   if(!r && !m.libero) return '';
   const kcal = kcalDelPasto(m);
-  const nome = m.libero ? m.libero.nome : r.nome;
+  const nome = m.libero ? nomeLibero(m.libero) : r.nome;
   const cont = contornoDi(m);
 
   /* le righe sotto il nome: una sola cosa per riga, nessun puntino a unire */
@@ -17884,15 +17977,11 @@ function rigaPasto(g, gi, m, mi){
     const una = (m.libero.voci || []).filter(v => F_BY_ID[v.foodId]).length === 1;
     sotto += una
       ? '<div class="sotto chi-q">' + perPersona.map(c => esc(c.nome) + ' ' + esc(vociLibere(m.libero, c.porz))).join(' · ') + '</div>'
-      : perPersona.map(c => '<div class="sotto chi-q">' + esc(c.nome) + ': ' + esc(vociLibere(m.libero, c.porz)) + '</div>').join('');
-    sotto += '<div class="sotto">' +
-      (m.svelto ? 'niente da cucinare, si prende e si mangia' : 'come hai chiesto tu') +
-      '</div>';
+      : tabellaLibere(m.libero, perPersona);
+    if(!m.svelto) sotto += '<div class="sotto">come hai chiesto tu</div>';
   } else if(m.libero){
     sotto += '<div class="sotto">' + esc(vociLibere(m.libero, m.porz)) + '</div>';
-    sotto += '<div class="sotto">' +
-      (m.svelto ? 'niente da cucinare, si prende e si mangia' : 'come hai chiesto tu') +
-      '</div>';
+    if(!m.svelto) sotto += '<div class="sotto">come hai chiesto tu</div>';
   }
 
   if(m.off)
@@ -17931,7 +18020,7 @@ function rigaPasto(g, gi, m, mi){
       ? perPersona.map(c => esc(c.nome) + ' ' + esc(pesoLeggibile(grammiAggiunta(x, c, g, m)))).join(' · ')
       : esc(pesoLeggibile(tot));
     return '<div class="m-riga m-acc"><span class="mini" aria-hidden="true">' + ftImmagine(fotoAlimento(Object.assign({id: x.foodId}, f))) + '</span>' +
-      '<div class="piatto"><div class="nome">' + esc(f.n || '') + '</div>' +
+      '<div class="piatto"><div class="nome">' + esc(nomeCorto(x.foodId)) + '</div>' +
       '<div class="sotto' + (perPersona ? ' chi-q' : '') + '">' + quanto + '</div></div></div>';
   }).join('');
   if(m.avanzo){
@@ -17991,7 +18080,7 @@ function rigaPasto(g, gi, m, mi){
         esc(etichettaSlot(sl).toLowerCase()) + '</button>';
     });
   az += '<button class="az spenta" onclick="spegniPasto(' + gi + ',' + mi + ')">' +
-        (m.off ? 'rimettilo' : 'fuori') + '</button>';
+        (m.off ? 'rimettilo' : 'mangio fuori') + '</button>';
 
   const aperta = MEAL_APERTI.has(g.data + '|' + m.slot);
   /* COME PLANTER: una riga per piatto (miniatura, nome, frecce per
@@ -18133,7 +18222,7 @@ function tondiniPasto(g, m){
     /* senza "insieme": se a tavola c'e qualcuno (un ospite col suo
        profilo), i tondi ci sono lo stesso, ma non si toccano */
     const gente = tavolaDelPasto(g, m.slot);
-    if(gente.length < 2) return '';
+    if(!gente.length) return '';
     const ini0 = inizialiDi(gente);
     return '<span class="tondi">' + gente.map((p, k) => '<span class="tondo-p on t' + (k % 2) + '">' +
       inizialeNelCerchio(ini0[k]) + '</span>').join('') + '</span>';
@@ -18158,7 +18247,8 @@ function piedePasto(g, gi, m, mi, quanti, fiamma){
   const pezzi = [];
   if(tondi) pezzi.push(gente.length === 1 ? '1 persona' : gente.length + ' persone');
   if(ospiti) pezzi.push('+' + ospiti + (ospiti === 1 ? ' ospite' : ' ospiti'));
-  if(quanti > 1) pezzi.push(quanti === 2 ? 'per due pasti' : 'per ' + quanti + ' pasti');
+  /* per quanti pasti si cucina lo dice gia la riga del piatto, coi chili in
+     pentola e fino a quando: qui era una ripetizione */
   const chiave = g.data + '|' + m.slot;
   /* da solo e senza niente da dire: niente riga, solo i tre puntini */
   return '<div class="meal-pie">' + (fiamma || '') +
@@ -18194,9 +18284,9 @@ function giornoAperto(g, gi){
        sola di azioni, e il verdetto a parole solo quando AGGIUNGE
        qualcosa — cioe quando la giornata e a posto. */
     anelliGiorno(g) +
-    (gruppiMancantiGiorno(g).length || troppiGiorno(g).length
-      ? '<p class="esito" style="margin-top:11px">' +
-        '<button class="az" onclick="apriSistema(' + gi + ')">completa la giornata</button>' +
+    (gruppiMancantiGiorno(g).length || troppiGiorno(g).length || diagnosiGiorno(g).energia
+      ? (diagnosiGiorno(g).energia ? '<p class="esito manca">abbondante: ' + Math.round(diagnosiGiorno(g).energia * 100) + '% delle calorie ' + (inDue(g) ? 'di ' + esc((pianoPer() || {}).nome || '') : 'del giorno') + '</p>' : '') + '<p class="esito" style="margin-top:11px">' +
+        '<button class="az" onclick="apriSistema(' + gi + ')">' + (gruppiMancantiGiorno(g).length || troppiGiorno(g).length ? 'completa' : 'alleggerisci') + ' la giornata</button>' +
         '<button class="az min" style="margin-left:15px" onclick="apriNutrienti(' + gi + ')">tutti i nutrienti</button></p>'
       : '<p class="esito">giornata completa' +
         '<button class="az min" style="margin-left:15px" onclick="apriNutrienti(' + gi + ')">tutti i nutrienti</button></p>') +
@@ -18207,7 +18297,8 @@ function giornoAperto(g, gi){
     if(!scheda) return;
     h += '<section class="slot-sez"><div class="slot-h"><h3><b>' +
       esc(nomeSlotBreve(m.slot)) + '.</b><span>' +
-      esc(SOTTOTITOLO_SLOT[m.slot] || '') + '</span></h3></div>' +
+      esc(SOTTOTITOLO_SLOT[m.slot] || '') + '</span></h3>' +
+      (m.off ? '' : '<button class="cappello" onclick="apriPastoIntero(' + gi + ',' + mi + ')" aria-label="Cambia ' + tuttoIlPasto(m.slot) + '">' + SG.cuoco + '</button>') + '</div>' +
       scheda + '</section>';
   });
   /* il bilancio della giornata dopo i pasti: prima i piatti, come Planter */
