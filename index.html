@@ -1593,6 +1593,112 @@ text.an-sg{font-family:inherit}
   font-size:.82rem;font-weight:550;text-align:center;line-height:1.2}
 .meal .meal-acts .az::first-letter{text-transform:uppercase}
 .meal .meal-acts .az:last-child:nth-child(even){grid-column:1/-1}
+/* ==========================================================
+   LA PAGINA DEL PIATTO (pagina.js)
+   Un foglio bianco che sale sul disegno, il riquadro "In piano per" su
+   grigio, poi la sezione degli ingredienti tutta su fondo grigio con le
+   schede bianche. Due calamite: la cima e le linguette.
+   ========================================================== */
+.modal.pagina .grab{display:none}
+.modal.pagina .modal-box{padding:0;background:var(--carta);overscroll-behavior:contain;overflow-x:hidden;scrollbar-width:none;
+  scroll-snap-type:y mandatory}
+.modal.pagina .modal-box::-webkit-scrollbar{display:none}
+.modal.pagina .modal-box.libera{scroll-snap-type:none !important}
+.modal.pagina #modal-content,.pg{height:100%}
+/* la testa e alta quanto lo schermo meno le linguette, che cosi si affacciano */
+.pg{--barra:66px}
+.pg-testa{display:flex;flex-direction:column;min-height:calc(100% - var(--barra) - var(--safe-b));scroll-snap-align:start}
+.pg-foto{position:sticky;top:0;flex:1 1 auto;min-height:44vh;overflow:hidden}
+.pg-img{position:absolute;inset:env(safe-area-inset-top,0px) 0 26px}
+.pg-img svg,.pg-img img{width:100%;height:100%;display:block}
+.pg-tasti{position:absolute;left:16px;right:16px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;gap:10px}
+.pg-tasti > span{flex:1}
+.pg-tondo{width:42px;height:42px;flex:none;border:0;border-radius:999px;background:#fff;color:#17181c;padding:0;
+  display:flex;align-items:center;justify-content:center;box-shadow:0 2px 10px rgba(40,30,20,.14);cursor:pointer}
+.pg-tondo svg{width:20px;height:20px;display:block}
+.pg-tondo:active{transform:scale(.94)}
+.pg-su{position:relative;z-index:1;flex:none;background:var(--carta);border-radius:28px 28px 0 0;margin-top:-28px;padding:26px 20px 24px}
+.pg-su h2{font-size:1.62rem;line-height:1.16;font-weight:800;letter-spacing:-.028em;margin:0;text-wrap:balance}
+.pg-ora{display:flex;align-items:center;gap:8px;margin-top:11px;color:var(--pl-grigio);font-size:.98rem}
+.pg-ora .sg{width:18px;height:18px}
+.pg-t{font-size:1.14rem;font-weight:800;letter-spacing:-.015em;margin:24px 0 11px}
+.pg .in-piano{border-radius:18px;padding:14px 4px;margin:0}
+.pg .in-piano .ip-g{grid-template-columns:1fr auto 1fr}
+.pg .in-piano .ip-g > div{padding:0 14px;gap:9px}
+.pg .in-piano .ip-g b{white-space:nowrap}
+.pg-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
+.pg-g > div{display:flex;align-items:center;gap:11px;min-width:0;font-size:1rem;line-height:1.2}
+.pg-g .anello{flex:none;display:block}
+/* gli ingredienti */
+.pg-corpo{position:relative;z-index:2;background:var(--pl-fondo);min-height:100%;scroll-snap-align:start;scroll-snap-stop:always;
+  padding-bottom:calc(40px + var(--safe-b))}
+.pg-barra{position:sticky;top:0;z-index:5;height:calc(var(--barra) + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 14px 0;
+  display:flex;align-items:center;background:var(--carta);border-top:1px solid var(--pl-riga);border-bottom:1px solid var(--pl-riga)}
+.pg-barra .ric-tabs{flex:1;min-width:0;margin:0;padding:0;border:0;gap:4px}
+.pg-barra .ric-tabs button{font-size:1.06rem;padding-inline:14px;transition:background .2s,color .2s}
+.pg-barra .ric-tabs > b{font-size:1.14rem;font-weight:800;padding-left:6px}
+.pg-ind{display:block;width:0;opacity:0;visibility:hidden;overflow:hidden;flex:none;transition:width .28s cubic-bezier(.32,.72,0,1),opacity .2s,visibility .28s}
+.pg-ind .pg-tondo{width:38px;height:42px;box-shadow:none;background:none}
+.pg.giu .pg-ind{width:42px;opacity:1;visibility:visible}
+.pg-dentro{padding:18px 16px 0}
+.pg .ric-pane:not([hidden]){animation:pgDiss .24s ease-out}
+.pg .nota-ric{margin:0 6px 14px;font-size:.9rem}
+.pg .passo{background:var(--carta);border:0;border-radius:20px;overflow:hidden;margin:0 0 12px;padding:0 0 16px}
+.pg .passo-t{border-radius:0;padding:14px 18px}
+.pg .passo p{margin:13px 18px 0}
+.pg .card{box-shadow:none;border-radius:20px;margin:0 0 14px;padding-inline:18px}
+.pg .card h3{font-size:1.08rem;font-weight:800;letter-spacing:-.01em;margin:4px 0 8px}
+.pg .card table.ing tr:last-child td{border-bottom:0}
+.pg table.ing tr.ing-tot + tr.ing-tot td{border-top:1px solid var(--bordo)}
+.pg .cons-box{border:0;border-radius:20px;padding:16px 18px;font-size:.98rem}
+.pg .nota-campo{border-color:var(--pl-bordo);border-radius:20px;padding:14px 18px}
+.ing-fac{display:block;font-size:.84em;line-height:1.35;color:var(--pl-grigio)}
+@media (max-width:389.98px){ .pg-barra{padding-inline:10px} .pg-barra .ric-tabs button{padding-inline:11px} .pg-ind .pg-tondo{width:34px} .pg.giu .pg-ind{width:36px} }
+.pg-fine{text-align:center;font-size:.8rem;color:var(--pl-grigio);margin-top:18px}
+.pg-val > div{display:grid;align-items:end;grid-template-columns:1fr 1fr 1fr;row-gap:16px;text-align:center;padding:8px 0 6px}
+.pg-val b{font-size:1.14rem;font-weight:700;display:block;line-height:1.3}
+.pg-val div > span:last-child{font-size:.84rem;color:var(--pl-grigio);display:block}
+.pg-prep{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 6px 14px}
+.pg-prep b{font-weight:700} .pg-prep i{display:block;font-style:normal;font-size:.88rem;color:var(--pl-grigio);margin-top:2px}
+.pg-prep .porz-grp{display:inline-flex;align-items:center;background:var(--carta);border-radius:999px;padding:3px;flex:none}
+.pg-prep .porz-grp button{width:38px;height:38px;display:flex;align-items:center;justify-content:center}
+.pg-link{border:0;background:none;padding:0;font:inherit;font-weight:700;color:var(--accento);cursor:pointer}
+/* l'interruttore: la parte di ciascuno */
+.pg-sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:2px 6px 14px;font-size:1rem;cursor:pointer;position:relative}
+.pg-sw input{position:absolute;right:0;top:0;width:50px;height:30px;margin:0;opacity:0;cursor:pointer}
+.pg-sw i{flex:none;width:50px;height:30px;border-radius:999px;background:#d5d6db;position:relative;transition:background .22s}
+.pg-sw i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;
+  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+.pg-sw input:checked + i{background:var(--pl-arancio)}
+.pg-sw input:checked + i::after{transform:translateX(20px)}
+.pg-sw input:focus-visible + i{outline:2px solid var(--accento);outline-offset:2px}
+.pg .ing-card tr.ing-chi td,.pg .ing-card tr.spart td{line-height:1.45;transition:font-size .26s ease,line-height .26s ease,padding .26s ease,opacity .2s ease,visibility .26s}
+.pg .ing-card.chiusa :is(tr.ing-chi,tr.spart) :is(td,td *){font-size:0;line-height:0;padding-top:0;padding-bottom:0;opacity:0;visibility:hidden}
+@keyframes pgDiss{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@keyframes pgEntra{from{transform:translateX(100%)}to{transform:none}}
+@keyframes pgVelo{from{opacity:0}to{opacity:1}}
+@keyframes pgPiatto{from{transform:scale(1.07)}to{transform:none}}
+@keyframes pgSale{from{transform:translateY(26px)}to{transform:none}}
+@media (max-width:719.98px){
+  .modal.pagina .modal-box{top:0;max-height:none;border-radius:0;transition:transform .3s cubic-bezier(.32,.72,0,1)}
+  .modal.pagina .modal-bg{background:rgba(18,20,24,.22);backdrop-filter:none}
+  .modal.entra .modal-box{animation:pgEntra .44s cubic-bezier(.32,.72,0,1)}
+  .modal.entra .modal-bg{animation:pgVelo .3s}
+  .modal.entra .pg-img{animation:pgPiatto .7s cubic-bezier(.2,.7,.2,1)}
+  .modal.entra .pg-su{animation:pgSale .55s cubic-bezier(.2,.7,.2,1)}
+}
+@media (min-width:720px){
+  /* col mouse una calamita obbligata terrebbe fermi sulla cima */
+  .modal.pagina .modal-box{height:min(86vh,880px);scroll-snap-type:y proximity}
+  .modal.entra .modal-box{animation:pgVelo .2s}
+  .pg-foto{min-height:300px}
+  .pg-dentro{padding:20px 24px 0} .pg-su{padding:28px 28px 26px}
+}
+/* schermi bassi: il disegno lascia posto al resto */
+@media (max-height:700px){ .pg-foto{min-height:36vh} .pg-t{margin-top:18px} .pg-su{padding-top:22px} }
+@media (prefers-reduced-motion:reduce){
+  .modal.pagina *,.modal.pagina .modal-box,.modal.pagina .modal-bg{animation:none !important;transition:none !important}
+}
 </style>
 </head>
 <body class="vista-piano">
@@ -2372,7 +2478,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'bd89908632';
+const VERSIONE = 'edd3d86683';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -3798,9 +3904,9 @@ function impostaPorzioni(rid, n){
   /* la scheda aperta va ridisegnata con i valori nuovi */
   if(VISTA === 'piano' && S.ultimaSchedaGiorno){
     const {gi, mi} = S.ultimaSchedaGiorno;
-    apriRicettaGiorno(gi, mi);
+    apriRicettaGiorno(gi, mi, true);
   } else {
-    apriRicetta(rid);
+    apriRicetta(rid, true);
   }
   render();
 }
@@ -4132,47 +4238,34 @@ function cambiaPreparo(rid, d){
   const n = Math.round((preparoDi(r) + d * passo) / passo) * passo;
   PREPARO = Math.max(passo, Math.min(porzioniDi(r) * 12, n));
   PREPARO_RID = rid;
-  apriRicetta(rid);
+  apriRicetta(rid, true);
 }
 function impostaPreparo(rid, n){
   PREPARO = n || null; PREPARO_RID = rid;
-  apriRicetta(rid);
+  apriRicetta(rid, true);
 }
 function azzeraPreparo(){ PREPARO = null; PREPARO_RID = null; }
 
 /* ---------- il riquadro ---------- */
 function bloccoPreparo(r){
-  const base = porzioniDi(r);
   const quante = preparoDi(r);
   const k = fattorePreparo(r);
   const n = nutrPorzione(r);
   const pesoTot = pesoRicetta(r) * k;
 
-  let h = `<div class="card" style="border-color:var(--accento)">
-    <div class="xsmall muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Quanto ne preparo</div>
-    <div class="row" style="gap:10px;align-items:center;flex-wrap:wrap">
+  /* una riga sola sopra gli ingredienti: il numero si alza e le dosi
+     sotto salgono con lui. Il conto si spiega solo quando e cambiato. */
+  const diverse = Math.abs(k - 1) > 0.01;
+  let h = `<div class="pg-prep"><span><b>Quanto ne preparo</b>
+      <i>${quante === 1 ? 'porzione' : 'porzioni'}${diverse ? '' : ', come nel libro'}</i></span>
       <span class="porz-grp">
         <button onclick="cambiaPreparo('${r.id}',-1)" aria-label="Meno">${SG.meno}</button>
         <b>${numeroLeggibile(quante)}</b>
         <button onclick="cambiaPreparo('${r.id}',1)" aria-label="Più">${SG.piu}</button>
-      </span>
-      <span class="xsmall muted">porzion${quante === 1 ? 'e' : 'i'} da fare</span>`;
-  if(Math.abs(k - 1) > 0.01)
-    h += `<button class="btn sm ghost" onclick="impostaPreparo('${r.id}',0)">Dose del libro</button>`;
-  h += `</div>`;
-
-  if(Math.abs(k - 1) > 0.01){
-    h += `<p class="small" style="margin:10px 0 0">Gli ingredienti qui sotto sono
-      <b>×${numeroLeggibile(k)}</b> rispetto al libro, che ne fa
-      ${numeroLeggibile(base)}. In tutto vengono <b>${pesoLeggibile(pesoTot)}</b>
-      e <b>${Math.round(n.kcal * quante)} kcal</b>.</p>`;
-  } else {
-    h += `<p class="small muted" style="margin:10px 0 0">Queste sono le dosi del libro.
-      Alza il numero e le quantità salgono con lui.</p>`;
-  }
-  h += `<div class="xsmall muted" style="margin-top:8px">Una porzione resta la stessa
-    (${Math.round(n.kcal)} kcal, ${pesoLeggibile(pesoPorzione(r))}): quello che cambia è
-    quanta ne fai.</div></div>`;
+      </span></div>`;
+  if(diverse)
+    h += `<p class="nota-ric">Dosi per ${numeroLeggibile(quante)} ${quante === 1 ? 'porzione' : 'porzioni'}, ×${numeroLeggibile(k)} rispetto al libro. In tutto vengono <b>${pesoLeggibile(pesoTot)}</b> e <b>${Math.round(n.kcal * quante)} kcal</b>.
+      <button class="pg-link" onclick="impostaPreparo('${r.id}',0)">Dosi del libro</button></p>`;
   return h;
 }
 
@@ -7938,7 +8031,7 @@ function righeIngredienti(r, kUnico, serviti, persone, fc, d){
     }
     const eQb = /^\s*q\.?\s*b\.?/i.test(qScalata || '');
     const mostraG = g >= 5 && !eQb && !/\b\d+([.,]\d+)?\s*(g|kg|ml|l)\b/i.test(qScalata || '');
-    h += `<tr${gente ? ' class="ing-tot"' : ''}><td>${esc(i.nome)}</td><td>${esc(qScalata || 'q.b.')}` +
+    h += `<tr${gente ? ' class="ing-tot"' : ''}><td>${esc(i.nome)}</td><td>${esc(qScalata || 'q.b.').replace(/\s*\((facoltativ[oaie]|opzional[ei])\)/i, (z, w) => ' <span class="ing-fac">' + w.toLowerCase() + '</span>')}` +
          (mostraG ? `<div class="xsmall muted" style="font-weight:400">≈ ${esc(grammiLeggibili(g))}</div>` : '') +
          `</td></tr>`;
     /* Come Planter: sotto ogni ingrediente, quanto ne va a ciascuno, nella
@@ -7998,7 +8091,7 @@ function descrizionePasto(gi, mi){
 }
 
 /* ---------- la scheda ---------- */
-function apriRicettaGiorno(gi, mi){
+function apriRicettaGiorno(gi, mi, resta){
   /* la stessa ricetta piu giorni di fila: il primo giorno si cucina per
      tutti (serieDi), gli altri giorni si prende la propria parte */
   const serie = serieDi(gi, mi);
@@ -8019,32 +8112,12 @@ function apriRicettaGiorno(gi, mi){
   };
   const serviti = cat.serviti.filter(s=>!S.piano.giorni[s.gi].pasti[s.mi].off);
 
-  let h = `<div class="modal-h"><div><h2>${esc(r.nome)}</h2>
-    <div class="small muted">${esc(r.sezione)}${r.tempo?' · '+tempoLeggibile(r,true):''}</div>
-    <div style="margin-top:8px">${pillsPasto(etichetteDi(r, m.slot))}</div></div>
-    <button class="icon-btn" data-close>✕</button></div>`;
+  let h = '';
 
   /* LE TRE SCHEDE (6 dicembre 2026, come Planter): Ingredienti con le
      dosi, Preparazione coi passaggi, Note con la conservazione e le tue
      note. Prima era tutto in fila in una pagina lunga. */
-  h += schedeRicetta();
   let hi = '';
-  /* IN PIANO PER (6 dicembre, come Planter): chi, quando, che pasto. I
-     conti — porzioni, fattori, kcal — lavorano sotto e non si mostrano:
-     a chi cucina servono i grammi, e i grammi sono qui sotto. */
-  const qui = (d.pasti || []).find(p => p.gi === gi && p.mi === mi) || (d.pasti || [])[0];
-  const comm = qui ? qui.commensali : [];
-  const ini = inizialiDi(comm.map(c => ({nome: c.nome})));
-  const tondi = '<span class="tondi">' + (comm.length ? comm : [{nome: (profiloAttivo() || {}).nome || '?'}]).map((c, k) =>
-    '<span class="tondo-p on t' + (k % 2) + '">' + inizialeNelCerchio(ini[k] || (c.nome || '?').charAt(0).toUpperCase()) + '</span>').join('') + '</span>';
-  const gq = S.piano.giorni[gi], dq = new Date(gq.data + 'T12:00:00');
-  const dataBreve = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][dq.getDay()] + ' ' +
-    String(dq.getDate()).padStart(2, '0') + ' ' + MESI[dq.getMonth()].slice(0, 3).replace(/^./, c => c.toUpperCase());
-  const slotQ = SLOTS.find(x => x.id === m.slot);
-  hi += `<div class="in-piano"><div class="ip-t">In piano per</div><div class="ip-g">
-      <div><span>Persone</span>${tondi}</div>
-      <div><span>Data</span><b>${esc(dataBreve)}</b></div>
-      <div><span>Pasto</span><b>${esc(slotQ ? nomeSlotBreve(slotQ.id) : '')}</b></div></div></div>`;
   if(serie && !primoSerie){
     const gC = S.piano.giorni[serie.capo.gi];
     hi += `<p class="nota-ric">Si prepara <b>${esc(dataLeggibile(gC.data).toLowerCase())}</b> per ${serie.membri.length} giorni di fila:
@@ -8053,7 +8126,7 @@ function apriRicettaGiorno(gi, mi){
   if(primoSerie)
     hi += `<p class="nota-ric">Stessa ricetta per ${serie.membri.length} giorni di fila: preparala ${esc(quandoPrep(S.piano.giorni[gi].data))} una volta sola.
       Le dosi qui sotto sono <b>per tutti i giorni</b> (${esc(serviti.map(descriviPasto).join(', '))});
-      sotto ogni ingrediente, la parte di ciascun giorno. Il resto in frigo, al massimo 3 giorni.</p>`;
+      con l'interruttore vedi la parte di ciascun giorno. Il resto in frigo, al massimo 3 giorni.</p>`;
   else if(serviti.length > 1)
     hi += `<p class="nota-ric">Una cucinata per ${serviti.length} pasti: ${esc(serviti.map(descriviPasto).join(', '))}.
       Tieni da parte le porzioni degli altri giorni in frigo.</p>`;
@@ -8076,35 +8149,25 @@ function apriRicettaGiorno(gi, mi){
   /* gli ingredienti: per chi mangia insieme, la parte di ciascuno sotto
      ogni riga (come Planter); per una cucinata di piu pasti, la parte di
      ogni pasto. "Vedi come si divide" non c'e piu: si vede e basta. */
-  hi += `<div class="card ing-card"><table class="ing">`;
-  hi += righeIngredienti(r, k, serviti.length > 1 ? serviti : null, chiMangia(gi, mi, serviti), d.fc, d);
-  hi += `</table></div>`;
+  hi += schedaIngredienti(righeIngredienti(r, k, serviti.length > 1 ? serviti : null, chiMangia(gi, mi, serviti), d.fc, d));
 
   /* chi mangia insieme divide: prima si legge cosa cucinare, poi come
      dividerlo nel piatto */
   hi += bloccoDivisione(gi, mi);
 
-  /* valori per porzione */
-  hi += `<div class="card tight"><div class="xsmall muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Per porzione</div>
-    <div class="grid3" style="text-align:center">
-      <div><b>${Math.round(n.kcal)}</b><div class="xsmall muted">kcal</div></div>
-      <div><b>${n.pro.toFixed(1)}</b><div class="xsmall muted">proteine g</div></div>
-      <div><b>${n.fib.toFixed(1)}</b><div class="xsmall muted">fibra g</div></div>
-    </div>
-    <div class="sep"></div>
-    <div class="grid3" style="text-align:center">
-      <div><b>${n.fe.toFixed(1)}</b><div class="xsmall muted">ferro mg</div></div>
-      <div><b>${Math.round(n.ca)}</b><div class="xsmall muted">calcio mg</div></div>
-      <div><b>${n.zn.toFixed(1)}</b><div class="xsmall muted">zinco mg</div></div>
-    </div></div>`;
+  hi += valoriPorzione(n, String(Math.round(n.kcal)));
 
   const dopo = serviti.length > 1 ? `<div class="note small" style="margin-top:4px">Stai cucinando per più pasti:
         tieni da parte le porzioni degli altri giorni in frigo.</div>` : '';
   h += paneRicetta('ingredienti', hi);
   h += paneRicetta('preparazione', bloccoPassaggi(r, dopo));
   h += paneRicetta('note', bloccoNote(r));
-  h += `<div class="xsmall muted" style="text-align:center">Vegian · pagina ${r.pagina||'—'}</div>`;
-  modale(h);
+  if(r.pagina) h += `<div class="pg-fine">Vegian · pagina ${r.pagina}</div>`;
+  const impiatta = !m.off && typeof partiDelPiatto === 'function' && partiDelPiatto(gi, mi)
+    ? `<button class="pg-tondo" onclick="apriImpiatta(${gi},${mi})" aria-label="Come impiattare">${SVG_PIATTO}</button>` : '';
+  apriPagina(paginaPiatto({svg: fotoPiatto(r), nome: r.nome, riga: [r.tempo ? tempoLeggibile(r, true) : '', (r.sezione || '').toLowerCase()].filter(Boolean).join(' · '),
+    piano: pianoPer3(gi, mi), gruppi: etichetteDi(r, m.slot), tasti: impiatta + tastoCambia(`apriSostituisci(${gi},${mi})`, 'Cambia il piatto'),
+    linguette: schedeRicetta(), dentro: h}), resta);
 }
 
 /* Quanti pasti serve questa cucinata (per l'etichetta nel piano). */
@@ -9575,10 +9638,7 @@ function apriContornoGiorno(gi, mi){
   const gente = (typeof commensaliPasto === 'function' ? commensaliPasto(gi, mi) : [])
     .map(p => ({nome: p.nome, K: p.kcal}));
   if(!gente.length) gente.push({nome: '', K: kcalDiRiferimento()});
-  let h = '<div class="modal-h"><div><h2>' + esc(c.nome) + '</h2><div class="small muted">Contorno · ' +
-    esc(typeof descrizionePasto === 'function' ? descrizionePasto(gi, mi) : '') + '</div></div>' +
-    '<button class="icon-btn" data-close>✕</button></div>';
-  h += '<div class="card"><h3 style="margin-bottom:8px">Ingredienti</h3><table class="ing">';
+  let h = '';
   (c.ingredienti || []).forEach(i=>{
     const eQb = /^\s*q\.?\s*b\.?/i.test(i.qta || '');
     const gTot = gente.reduce((a, p) => a + grammiContornoDi(i, c, p.K, m), 0);
@@ -9589,13 +9649,11 @@ function apriContornoGiorno(gi, mi){
       gente.forEach(p => { h += '<tr class="ing-chi"><td>' + esc(p.nome) + '</td><td>' +
         esc(grammiLeggibili(grammiContornoDi(i, c, p.K, m))) + '</td></tr>'; });
   });
-  h += '</table></div>';
-  if((c.preparazione || []).length){
-    h += '<div class="card"><h3 style="margin-bottom:8px">Preparazione</h3>' +
-      c.preparazione.map((p, j) => '<p><b>' + (j + 1) + '. ' + esc(p.titolo || '') + '</b><br>' + esc(p.testo || '') + '</p>').join('') + '</div>';
-  }
-  h += '<button class="btn full" onclick="chiudi();apriRicetta(\'' + c.id + '\')">La ricetta del libro</button>';
-  modale(h);
+  const dentro = paneRicetta('ingredienti', schedaIngredienti(h) + '<button class="btn full ghost" onclick="chiudi();apriRicetta(\'' + c.id + '\')">La ricetta del libro</button>') +
+    paneRicetta('preparazione', bloccoPassaggi(c)) + paneRicetta('note', bloccoNote(c));
+  apriPagina(paginaPiatto({svg: fotoPiatto(c), nome: c.nome, riga: [c.tempo ? tempoLeggibile(c, true) : '', 'contorno'].filter(Boolean).join(' · '),
+    piano: pianoPer3(gi, mi), gruppi: etichetteDi(c, m.slot), tasti: tastoCambia('apriContorni(' + gi + ',' + mi + ')', 'Cambia il contorno'),
+    linguette: schedeRicetta(), dentro}));
 }
 
 /* ==========================================================
@@ -10657,6 +10715,8 @@ function cambiaSchedaRicetta(id){
   document.querySelectorAll('#modal .ric-tabs button').forEach(b =>
     b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + id + "'") >= 0));
   document.querySelectorAll('#modal .ric-pane').forEach(p => p.hidden = p.dataset.pane !== id);
+  /* una linguetta toccata dalla cima porta giu; toccata a meta, riparte da capo */
+  vaiAgliIngredienti();
 }
 function paneRicetta(id, html){
   return `<div class="ric-pane" data-pane="${id}"${RIC_TAB === id ? '' : ' hidden'}>${html}</div>`;
@@ -14307,9 +14367,8 @@ function kcalPerPersona(gi, mi, kcalTuo){
 function bloccoDivisione(gi, mi){
   const dv = divisionePasto(gi, mi);
   if(!dv) return '';
-  let h = `<div class="card tight">
-    <div class="xsmall muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:4px">Come dividerla</div>
-    <p class="xsmall muted" style="margin:0 0 11px">Le dosi qui sopra sono per
+  let h = `<div class="card tight pg-div"><h3>Come dividerla</h3>
+    <p class="xsmall muted" style="margin:0 0 6px">Le dosi qui sopra sono per
       ${dv.quote.length === 2 ? 'tutti e due' : 'tutti e ' + scrittoPiccolo(dv.quote.length)}.
       Si divide in proporzione al fabbisogno, non a metà.</p>`;
   if(dv.tipo === 'piatto'){
@@ -18013,13 +18072,13 @@ function rigaPasto(g, gi, m, mi){
      una riga sua, come i piatti in Planter ("Latte di soia" sopra i
      pancake): prima era un riquadro grigio dentro il nome. */
   const acc = extraDiPasto(m);
-  const accRighe = acc.map(x=>{
+  const accRighe = acc.map((x, k)=>{
     const f = F_BY_ID[x.foodId] || {};
     const tot = totaleAggiunta(x, gi, mi);
     const quanto = perPersona
       ? perPersona.map(c => esc(c.nome) + ' ' + esc(pesoLeggibile(grammiAggiunta(x, c, g, m)))).join(' · ')
       : esc(pesoLeggibile(tot));
-    return '<div class="m-riga m-acc"><span class="mini" aria-hidden="true">' + ftImmagine(fotoAlimento(Object.assign({id: x.foodId}, f))) + '</span>' +
+    return '<div class="m-riga m-acc" onclick="event.stopPropagation();apriAccantoGiorno(' + gi + ',' + mi + ',' + k + ')"><span class="mini" aria-hidden="true">' + ftImmagine(fotoAlimento(Object.assign({id: x.foodId}, f))) + '</span>' +
       '<div class="piatto"><div class="nome">' + esc(nomeCorto(x.foodId)) + '</div>' +
       '<div class="sotto' + (perPersona ? ' chi-q' : '') + '">' + quanto + '</div></div></div>';
   }).join('');
@@ -18092,7 +18151,7 @@ function rigaPasto(g, gi, m, mi){
         SVG_SCAMBIA + '</button></div>'
     : '';
   return '<div class="meal' + (m.off ? ' off' : '') + (r ? ' tappable' : '') + (aperta ? ' aperta' : '') + '">' +
-    '<div class="m-riga"' + (r ? ' onclick="if(!event.target.closest(\'.scambia,.accanto\'))apriRicettaGiorno(' + gi + ',' + mi + ')"' : '') + '>' +
+    '<div class="m-riga"' + ' onclick="if(!event.target.closest(\'.scambia,.accanto\'))' + (r ? 'apriRicettaGiorno' : 'apriLiberoGiorno') + '(' + gi + ',' + mi + ')"' + '>' +
       miniatura(r || {libero: m.libero}) +
       '<div class="piatto"><div class="nome">' + esc(nome) + '</div>' + sotto + '</div>' +
       /* come impiattare: solo se il piatto si divide fra piu persone o pasti */
@@ -19609,7 +19668,8 @@ function titoloVista(){
    mentre scrivi nella ricerca, o quando aggiusti i grammi di un alimento:
    lì riportare in cima a ogni tocco sarebbe peggio del male. Chi ridisegna
    chiede di restare dov'è. */
-function modale(html, restaDovEri){
+function modale(html, restaDovEri, pagina){
+  $('#modal').classList.toggle('pagina', !!pagina);
   const box = document.querySelector('.modal-box');
   /* Sostituendo il contenuto lo scorrimento si azzera da sé, perché per un
      istante dentro non c'è niente da scorrere: non basta evitare di
@@ -19626,6 +19686,7 @@ function modale(html, restaDovEri){
 function chiudi(){
   $('#modal').classList.remove('on');
   document.body.style.overflow = '';
+  if(typeof PAGINA_DA !== 'undefined') PAGINA_DA = null;
 }
 $('#modal').addEventListener('click', e=>{ if(e.target.dataset.close!==undefined) chiudi(); });
 
@@ -19941,48 +20002,28 @@ function renderRicette(){
 function setSez(s){ fSez = s; renderRicette(); }
 function setGrp(g){ fGrp = g; renderRicette(); }
 
-function apriRicetta(id){
+function apriRicetta(id, resta){
   const r = R_BY_ID[id]; if(!r) return;
   preparoPer(id);
   const n = nutrPorzione(r);
   const k = fattorePreparo(r);
   const quante = preparoDi(r);
   S.ultimaSchedaGiorno = null;
-  let h = `<div class="modal-h"><div><h2>${esc(r.nome)}</h2>
-    <div class="small muted">${esc(r.sezione)} · ${numeroLeggibile(porzioniDi(r))} porzion${porzioniDi(r)===1?'e':'i'} da ${pesoLeggibile(pesoPorzione(r))}${r.tempo?' · '+tempoLeggibile(r,true):''}</div>
-    <div style="margin-top:8px">${pillsPasto(gruppiRicetta(r))}</div></div>
-    <button class="icon-btn" data-close>✕</button></div>`;
-
-  h += schedeRicetta();
+  let h = '';
   let hi = '';
   hi += bloccoPreparo(r);
   hi += bloccoPorzione(r, true);
-  hi += `<div class="card tight"><div class="xsmall muted" style="font-weight:700;letter-spacing:.06em;text-transform:uppercase;margin-bottom:8px">Per porzione</div>
-    <div class="grid3" style="text-align:center">
-      <div>${fiammaKcal('<b style="font-size:1.1rem">' + Math.round(n.kcal) + '</b>')}<div class="xsmall muted">kcal</div></div>
-      <div><b style="font-size:1.1rem">${n.pro.toFixed(1)}</b><div class="xsmall muted">proteine g</div></div>
-      <div><b style="font-size:1.1rem">${n.fib.toFixed(1)}</b><div class="xsmall muted">fibra g</div></div>
-    </div>
-    <div class="sep"></div>
-    <div class="grid3" style="text-align:center">
-      <div><b>${n.fe.toFixed(1)}</b><div class="xsmall muted">ferro mg</div></div>
-      <div><b>${Math.round(n.ca)}</b><div class="xsmall muted">calcio mg</div></div>
-      <div><b>${n.zn.toFixed(1)}</b><div class="xsmall muted">zinco mg</div></div>
-    </div></div>`;
-
-  hi += `<div class="card"><div class="row between" style="margin-bottom:9px">
-    <h3>Ingredienti</h3>
-    <span class="xsmall muted">${Math.abs(k-1) > 0.01
-      ? 'per ' + numeroLeggibile(quante) + ' porzion' + (quante===1?'e':'i')
-      : 'dosi del libro'}</span></div><table class="ing">`;
-  hi += righeIngredienti(r, k);
-  hi += `</table></div>`;
+  /* gli ingredienti subito: e quello per cui si apre una ricetta */
+  hi += `<div class="card ing-card"><table class="ing">${righeIngredienti(r, k)}</table></div>`;
+  hi += valoriPorzione(n, fiammaKcal('<b>' + Math.round(n.kcal) + '</b>'));
 
   h += paneRicetta('ingredienti', hi);
   h += paneRicetta('preparazione', bloccoPassaggi(r));
   h += paneRicetta('note', bloccoNote(r));
-  h += `<div class="xsmall muted" style="text-align:center">Vegian · pagina ${r.pagina||'—'}</div>`;
-  modale(h);
+  if(r.pagina) h += `<div class="pg-fine">Vegian · pagina ${r.pagina}</div>`;
+  apriPagina(paginaPiatto({svg: fotoPiatto(r), nome: r.nome, riga: [r.tempo ? tempoLeggibile(r, true) : '', (r.sezione || '').toLowerCase(),
+      numeroLeggibile(porzioniDi(r)) + (porzioniDi(r) === 1 ? ' porzione' : ' porzioni')].filter(Boolean).join(' · '),
+    gruppi: gruppiRicetta(r), linguette: schedeRicetta(), dentro: h}), resta);
 }
 
 /* ==========================================================
@@ -20602,6 +20643,219 @@ async function aggiornaOra(){
     toast(NV_STATO === 'ok' ? 'Lista aggiornata' : (NV_MSG || 'Non sono riuscito ad aggiornare'));
   } finally { if(b) b.classList.remove('gira'); }
 }
+
+/* ==========================================================
+   LA PAGINA DEL PIATTO (27 dicembre 2026, notte)
+
+   "Mi piace come compare l'immagine, gli spazi, com'e ordinato, i colori
+   degli spazi. E le animazioni: scorro verso il basso e va dritto al punto,
+   come se ci fossero dei magneti."
+
+   Prima toccando un piatto saliva la stessa finestra di tutto il resto, col
+   titolo piccolo e tutto in fila. Ora e una pagina sua, a schermo intero:
+   - in cima il disegno grande, e sopra ci scorre un foglio bianco con nome,
+     tempo, per chi e, gruppi;
+   - sotto, su fondo grigio, gli ingredienti con le linguette sempre in alto.
+   DUE CALAMITE (scroll-snap): la cima e le linguette. La testa e alta quanto
+   lo schermo meno le linguette, che cosi si affacciano dal basso e dicono
+   che c'e altro; una spinta le porta su. scroll-snap-stop ferma li anche una
+   spinta forte. Sotto le linguette si scorre liberi.
+   I disegni sono quelli delle miniature, inquadrati piu larghi (fotoGrande).
+   ========================================================== */
+
+/* lo stesso disegno, col piatto intero e la tavola tutt'attorno */
+function fotoGrande(svg){
+  return String(svg).replace('viewBox="18 13.6 110 83"', 'viewBox="16 -1 114 113"').replace('viewBox="12 9 122 92"', 'viewBox="10 -2 126 114"')
+    .replace('xMidYMid slice', 'xMidYMid meet').replace('<rect x="0" y="0" width="146" height="110"', '<rect x="-300" y="-300" width="746" height="710"');
+}
+/* il colore della tavola, per il fondo mentre l'immagine arriva */
+function tintaFoto(svg){ return (/<rect x="0" y="0" width="146" height="110" fill="(#[0-9a-f]{6})"/i.exec(String(svg)) || [])[1] || '#ece6df'; }
+
+const SG_ORA = '<svg class="sg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5.3l3.4 2"/></svg>';
+
+/* chi, quando, che pasto */
+function pianoPer3(gi, mi){
+  const g = S.piano.giorni[gi], m = g.pasti[mi], d = new Date(g.data + 'T12:00:00');
+  const comm = commensaliPasto(gi, mi), gente = comm.length ? comm : [{nome: (profiloAttivo() || {}).nome || '?'}], ini = inizialiDi(gente);
+  const data = ['Dom','Lun','Mar','Mer','Gio','Ven','Sab'][d.getDay()] + ' ' + String(d.getDate()).padStart(2, '0') + ' ' +
+    MESI[d.getMonth()].slice(0, 3).replace(/^./, c => c.toUpperCase());
+  return `<h3 class="pg-t">In piano per</h3><div class="in-piano"><div class="ip-g">
+      <div><span>Persone</span><span class="tondi">${gente.map((c, k) => '<span class="tondo-p on t' + (k % 2) + '">' + inizialeNelCerchio(ini[k]) + '</span>').join('')}</span></div>
+      <div><span>Data</span><b>${esc(data)}</b></div>
+      <div><span>Pasto</span><b>${esc(nomeSlotBreve(m.slot))}</b></div></div></div>`;
+}
+function gruppiPagina(gruppi){
+  if(!(gruppi || []).length) return '';
+  return `<h3 class="pg-t">Gruppi alimentari</h3><div class="pg-g">${gruppi.map(k =>
+    `<div class="g-${k}">${anelloGruppo(1, 1, COLORE_GRUPPO[k], 40, 3.5, k)}<span>${esc(GRUPPI[k] || k)}</span></div>`).join('')}</div>`;
+}
+/* o: svg, nome, riga (tempo e sezione), piano, gruppi, tasti (a destra in
+   cima), linguette (o un titolo), dentro */
+function paginaPiatto(o){
+  const indietro = `<button class="pg-tondo" onclick="indietroPagina()" aria-label="Indietro">${SG.sx}</button>`;
+  return `<div class="pg"><div class="pg-testa">
+      <div class="pg-foto" style="background:${tintaFoto(o.svg)}"><div class="pg-img" aria-hidden="true">${ftImmagine(fotoGrande(o.svg))}</div>
+        <div class="pg-tasti">${indietro}<span></span>${o.tasti || ''}</div></div>
+      <div class="pg-su"><h2>${esc(o.nome)}</h2>
+        ${o.riga ? `<div class="pg-ora">${SG_ORA}<span>${esc(o.riga)}</span></div>` : ''}
+        ${o.piano || ''}${gruppiPagina(o.gruppi)}</div></div>
+    <div class="pg-corpo"><div class="pg-barra"><span class="pg-ind">${indietro}</span>${o.linguette || `<div class="ric-tabs"><b>Ingredienti</b></div>`}</div>
+      <div class="pg-dentro">${o.dentro}</div></div></div>`;
+}
+
+/* ---------- APRIRE, TORNARE INDIETRO, CHIUDERE ---------- */
+let PAGINA_DA = null;      /* la finestra da cui si e arrivati (l'elenco delle alternative) */
+function apriPagina(html, resta){
+  const box = document.querySelector('.modal-box'), m = $('#modal');
+  if(!resta) PAGINA_DA = m.classList.contains('on') && !m.classList.contains('pagina') ? {html: $('#modal-content').innerHTML, su: box ? box.scrollTop : 0} : null;
+  modale(html, !!resta, true);
+  if(!resta){ m.classList.add('entra'); setTimeout(() => m.classList.remove('entra'), 700); }
+  guardaPagina();
+}
+function indietroPagina(){
+  const da = PAGINA_DA;
+  if(!da){ esciPagina(); return; }
+  PAGINA_DA = null;
+  modale(da.html);
+  const box = document.querySelector('.modal-box'); if(box) box.scrollTop = da.su;
+}
+/* esce da dove e entrata; sul computer, e per chi non vuole movimento, sparisce */
+function esciPagina(){
+  const box = document.querySelector('.modal-box'), mm = q => typeof matchMedia === 'function' && matchMedia(q).matches;
+  if(!box || !mm('(max-width:719.98px)') || mm('(prefers-reduced-motion:reduce)')){ chiudi(); return; }
+  const testo = $('#modal-content').innerHTML;
+  box.style.transform = 'translateX(100%)';
+  setTimeout(() => { box.style.transition = 'none'; box.style.transform = '';
+    /* se nel frattempo si e aperta un'altra finestra, quella resta */
+    if($('#modal-content').innerHTML === testo) chiudi();
+    requestAnimationFrame(() => { box.style.transition = ''; }); }, 260);
+}
+/* Dove si e. Arrivati alle linguette il tasto indietro passa dalla foto alla
+   barra, e la calamita si spegne (.libera): sotto si scorre liberi. Lasciata
+   accesa, con una lista corta il browser riportava sempre in cima alla lista
+   e gli ultimi ingredienti non si raggiungevano. */
+function guardaPagina(){
+  const box = document.querySelector('.modal-box'), pg = document.querySelector('#modal .pg'), c = pg && pg.querySelector('.pg-corpo');
+  if(!box || !c) return;
+  const y = box.scrollTop;
+  /* proprio sulle linguette resta accesa: da li una spinta in su torna alla foto */
+  box.classList.toggle('libera', y > c.offsetTop + 1);
+  pg.classList.toggle('giu', y > 20 && y > c.offsetTop - box.clientHeight * 0.2);
+}
+/* a dito alzato, se la calamita del browser non ha preso, si va al punto di
+   riposo dalla parte in cui si stava andando */
+let PAGINA_Y0 = 0;         /* da dove e partito il gesto */
+function posaPagina(){
+  const box = document.querySelector('.modal-box'), c = document.querySelector('#modal.on.pagina .pg-corpo');
+  if(!box || !c || !box.scrollTo || (typeof matchMedia === 'function' && !matchMedia('(max-width:719.98px)').matches)) return;
+  const y = box.scrollTop, fine = c.offsetTop, d = y - PAGINA_Y0;
+  if(y > 2 && y < fine - 2) box.scrollTo({top: Math.abs(d) > fine * 0.12 ? (d > 0 ? fine : 0) : (y > fine / 2 ? fine : 0), behavior: 'smooth'});
+}
+function vaiAgliIngredienti(){
+  const box = document.querySelector('.modal-box'), c = document.querySelector('#modal .pg-corpo');
+  if(box && c && box.scrollTo) box.scrollTo({top: c.offsetTop, behavior: 'smooth'});
+}
+
+/* ---------- LE DOSI DI CIASCUNO ----------
+   Un interruttore: spento si legge quanto va in pentola, acceso sotto ogni
+   ingrediente si apre la parte di ognuno. La scelta resta. */
+const DOSI_CHIAVE = 'vegian-dosi-divise';
+function dosiDivise(){ try{ return localStorage.getItem(DOSI_CHIAVE) !== '0'; }catch(e){ return true; } }
+function cambiaDosiDivise(el){
+  try{ localStorage.setItem(DOSI_CHIAVE, el.checked ? '1' : '0'); }catch(e){}
+  document.querySelectorAll('#modal .ing-card').forEach(c => c.classList.toggle('chiusa', !el.checked));
+}
+function interruttoreDosi(righe){
+  const chi = /class="ing-chi"/.test(righe), giorni = /class="spart"/.test(righe);
+  if(!chi && !giorni) return '';
+  return `<label class="pg-sw"><span>${giorni ? 'Vedi la parte di ogni pasto' : 'Vedi la parte di ciascuno'}</span>
+    <input type="checkbox" role="switch" ${dosiDivise() ? 'checked' : ''} onchange="cambiaDosiDivise(this)"><i></i></label>`;
+}
+/* gli ingredienti, con l'interruttore se c'e qualcosa da dividere */
+function schedaIngredienti(righe){
+  const sw = interruttoreDosi(righe);
+  return sw + `<div class="card ing-card${sw && !dosiDivise() ? ' chiusa' : ''}"><table class="ing">${righe}</table></div>`;
+}
+
+/* i valori di una porzione; con "kcal" gia scritto (nudo o dietro la fiammella) */
+function valoriPorzione(n, kcal){
+  const v = x => x.toFixed(1).replace('.', ','), c = (x, l) => `<div>${x}<span>${l}</span></div>`;
+  return `<div class="card tight pg-val"><h3>Per porzione</h3><div>${c(kcal.indexOf('<') < 0 ? '<b>' + kcal + '</b>' : kcal, 'kcal')}${
+    c('<b>' + v(n.pro) + '</b>', 'proteine g')}${c('<b>' + v(n.fib) + '</b>', 'fibra g')}${c('<b>' + v(n.fe) + '</b>', 'ferro mg')}${
+    c('<b>' + Math.round(n.ca) + '</b>', 'calcio mg')}${c('<b>' + v(n.zn) + '</b>', 'zinco mg')}</div></div>`;
+}
+
+/* ---------- LE COSE SENZA RICETTA ----------
+   La frutta dello spuntino, il pane e il latte accanto: anche loro hanno la
+   pagina, col disegno grande e la dose di ognuno. voci: [{foodId, quanto(c)}] */
+function paginaCibi(gi, mi, svg, nome, voci, gruppi, tasti){
+  const comm = commensaliPasto(gi, mi), righe = voci.map(v => {
+    const q = comm.map(c => v.quanto(c)), tot = q.reduce((a, x) => a + x, 0);
+    return `<tr${comm.length > 1 ? ' class="ing-tot"' : ''}><td>${esc((F_BY_ID[v.foodId] || {}).n || '')}</td><td>${esc(grammiLeggibili(tot))}</td></tr>` +
+      (comm.length > 1 ? comm.map((c, i) => `<tr class="ing-chi"><td>${esc(c.nome)}</td><td>${esc(grammiLeggibili(q[i]))}</td></tr>`).join('') : '');
+  }).join('');
+  apriPagina(paginaPiatto({svg, nome, riga: 'Niente da cucinare', piano: pianoPer3(gi, mi), gruppi, tasti, dentro: schedaIngredienti(righe)}));
+}
+function tastoCambia(fn, dico){ return `<button class="pg-tondo" onclick="${fn}" aria-label="${dico}">${SVG_SCAMBIA}</button>`; }
+function apriLiberoGiorno(gi, mi){
+  const g = S.piano.giorni[gi], m = g && g.pasti[mi];
+  if(!m || !m.libero || !(m.libero.voci || []).some(v => F_BY_ID[v.foodId])) return;
+  const g5 = x => x >= 12 ? Math.round(x / 5) * 5 : x, v = mvNuovo(), K = kcalDiRiferimento();
+  m.libero.voci.forEach(x => mvMetti(v, x.foodId, (x.grammi || 0) * (m.porz || 1)));
+  paginaCibi(gi, mi, fotoPiatto({libero: m.libero}), nomeLibero(m.libero),
+    m.libero.voci.filter(x => F_BY_ID[x.foodId]).map(x => ({foodId: x.foodId, quanto: c => g5(x.grammi * (c.porz || 1))})),
+    etichetteVettore(v, K), tastoCambia(`apriSostituisci(${gi},${mi})`, 'Cambia lo spuntino'));
+}
+function apriAccantoGiorno(gi, mi, k){
+  const g = S.piano.giorni[gi], m = g && g.pasti[mi], x = m && extraDiPasto(m)[k], f = x && F_BY_ID[x.foodId];
+  if(!f) return;
+  const v = mvNuovo(); mvMetti(v, x.foodId, x.grammi || 0);
+  paginaCibi(gi, mi, fotoAlimento(Object.assign({id: x.foodId}, f)), nomeCorto(x.foodId), [{foodId: x.foodId, quanto: c => grammiAggiunta(x, c, g, m)}],
+    etichetteVettore(v, kcalDiRiferimento()));
+}
+
+/* ---------- IL GESTO "INDIETRO" ----------
+   Dal bordo sinistro si trascina la pagina e lei segue il dito: oltre un
+   terzo dello schermo si chiude, prima torna a posto. */
+(function(){
+  if(typeof document === 'undefined') return;
+  const modal = document.getElementById('modal'), box = document.querySelector('.modal-box');
+  if(!modal || !box) return;
+  let x0 = null, y0 = 0, dx = 0, preso = false, dito = false, posa = 0, daLista = false;
+  const poi = () => { clearTimeout(posa); posa = setTimeout(() => { if(!dito) posaPagina(); }, 170); };
+  box.addEventListener('scroll', () => {
+    if(!modal.classList.contains('pagina')) return;
+    /* uno slancio verso l'alto partito dalla lista si ferma alle linguette:
+       per rivedere la foto serve un altro gesto */
+    const c = box.querySelector('.pg-corpo');
+    if(daLista && !dito && c && box.scrollTop < c.offsetTop){
+      daLista = false;
+      /* senza fermare lo scorrimento lo slancio del browser va avanti lo stesso */
+      box.style.overflowY = 'hidden'; box.scrollTop = c.offsetTop;
+      requestAnimationFrame(() => requestAnimationFrame(() => { box.style.overflowY = ''; }));
+    }
+    guardaPagina(); poi();
+  }, {passive: true});
+  box.addEventListener('touchstart', e => {
+    dito = true; PAGINA_Y0 = box.scrollTop;
+    const c = box.querySelector('.pg-corpo'); daLista = !!c && box.scrollTop > c.offsetTop + 2;
+    const t = e.touches[0]; x0 = modal.classList.contains('pagina') && e.touches.length === 1 && t.clientX < 28 ? t.clientX : null; y0 = t.clientY; dx = 0; preso = false;
+  }, {passive: true});
+  box.addEventListener('touchmove', e => {
+    if(x0 === null) return;
+    const t = e.touches[0]; dx = Math.max(0, t.clientX - x0);
+    if(!preso){ if(Math.abs(t.clientY - y0) > 12 && dx < 12){ x0 = null; return; } if(dx > 10) preso = true; }
+    if(preso){ e.preventDefault(); box.style.transition = 'none'; box.style.transform = 'translateX(' + dx + 'px)'; }
+  }, {passive: false});
+  const fine = e => {
+    dito = e.touches.length > 0; if(modal.classList.contains('pagina')) poi();
+    if(x0 === null) return; x0 = null;
+    box.style.transition = '';
+    if(preso && dx > innerWidth * 0.33 && !PAGINA_DA) esciPagina();
+    else { box.style.transform = ''; if(preso && dx > innerWidth * 0.33) indietroPagina(); }
+  };
+  box.addEventListener('touchend', fine); box.addEventListener('touchcancel', fine);
+})();
 
 </script>
 </body>
