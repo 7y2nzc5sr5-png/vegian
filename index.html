@@ -2717,7 +2717,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '53f65bfd4e';
+const VERSIONE = 'f5e93cf4c8';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -19578,26 +19578,52 @@ function mettiDietro(){
   el.innerHTML = '<div class="modal-bg"></div><div class="modal-box"><div class="grab"></div><div class="mc"></div></div>';
   const b = el.querySelector('.modal-box'), mc = el.querySelector('.mc');
   if(box.classList.contains('libera')) b.classList.add('libera');
+  const scorsi = segnaScorsi(c);
   mc.append(...c.childNodes);
   casa.append(el); b.scrollTop = su;
+  rimettiScorsi(scorsi); ferme(el);
   PILA.push({el, mc, pagina, su});
+}
+/* Spostare un elemento da un contenitore all'altro lo fa ripartire: le sue
+   animazioni d'ingresso da capo (la ricetta svaniva e tornava, un lampo) e le
+   file che scorrono di lato dall'inizio. Qui si rimettono com'erano. */
+function segnaScorsi(c){ return [...c.querySelectorAll('*')].filter(x => x.scrollLeft || x.scrollTop).map(x => [x, x.scrollLeft, x.scrollTop]); }
+function rimettiScorsi(l){ l.forEach(([x, l, t]) => { x.scrollLeft = l; x.scrollTop = t; }); }
+function ferme(el){
+  if(!el.getAnimations) return;
+  el.getAnimations({subtree: true}).forEach(a => { try{ a.finish(); }catch(e){ /* quelle che girano sempre */ } });
 }
 function riprendi(){
   const r = PILA.pop(), m = $('#modal'), box = m.querySelector('.modal-box');
   m.classList.toggle('pagina', r.pagina);
   box.classList.toggle('libera', r.el.querySelector('.modal-box').classList.contains('libera'));
+  const scorsi = segnaScorsi(r.mc);
   $('#modal-content').replaceChildren(...r.mc.childNodes);
   box.scrollTop = r.su; r.el.remove();
+  rimettiScorsi(scorsi); ferme(box);
+  assestaDietro();
   if(r.pagina) guardaPagina();
 }
 function svuotaPila(){ PILA.forEach(r => r.el.remove()); PILA = []; }
 
-/* dietro la pagina, il piano o il foglio di prima si spostano di un quarto di
-   schermo: 1 = coperto, 0 = al suo posto */
+/* Quello che sta dietro una PAGINA si sposta di un quarto di schermo: 1 =
+   coperto, 0 = al suo posto. Dietro un FOGLIO invece resta fermo: il foglio
+   sale dal basso e non spinge niente di lato.
+   Ogni strato ha il suo valore. Prima era uno solo per tutti, e la ricetta,
+   passando dietro a "Come impiattare", prendeva quello del piano: saltava a
+   sinistra e lasciava una fascia vuota a destra (28 dicembre, video). */
 function parallasse(v, anima){
-  const b = document.body;
-  b.classList.toggle('tirando', !anima);
-  b.style.setProperty('--dietro', v);
+  document.body.classList.toggle('tirando', !anima);
+  const pagineSopra = i => PILA.slice(i).some(r => r.pagina);
+  /* chi ha gia un'altra pagina sopra e coperto da quella, e non si muove */
+  document.body.style.setProperty('--dietro', pagineSopra(0) ? 1 : v);
+  PILA.forEach((r, i) => r.el.style.setProperty('--dietro', pagineSopra(i + 1) ? 1 : v));
+}
+/* ognuno dove deve stare, senza movimento */
+function assestaDietro(){
+  const davanti = $('#modal').classList.contains('pagina');
+  document.body.classList.toggle('dietro', telefono() && !senzaMoto() && (davanti || PILA.some(r => r.pagina)));
+  parallasse(davanti ? 1 : 0, false);
 }
 function puliziaGesti(){
   const m = $('#modal'), box = m.querySelector('.modal-box'), bg = m.querySelector('.modal-bg');
@@ -19612,7 +19638,7 @@ function entraFinestra(pagina){
   m.classList.remove('entra', 'sale'); void m.offsetWidth; m.classList.add(cl);
   if(pagina){
     parallasse(0, false); document.body.classList.add('dietro'); void document.body.offsetWidth; parallasse(1, true);
-  }
+  }else assestaDietro();
   setTimeout(() => m.classList.remove(cl), 720);
 }
 
@@ -19632,7 +19658,7 @@ function via(){
     /* se nel frattempo si e aperta un'altra finestra, quella resta */
     if($('#modal-content').firstChild === segno) fatto();
     puliziaGesti();
-    if(!m.classList.contains('pagina')) document.body.classList.remove('dietro', 'tirando');
+    if(m.classList.contains('on')) assestaDietro();
   }, 285);
 }
 
