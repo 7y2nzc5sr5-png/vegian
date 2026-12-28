@@ -1217,6 +1217,14 @@ body.vista-piano{background:var(--carta)}
 .annulla-gruppo #btn-storico{width:22px;margin-left:-6px}
 .annulla-gruppo #btn-storico svg{width:16px;height:16px}
 .annulla-gruppo .spento{opacity:.3}
+.storico-tasti{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.storico-tasti button{display:flex;align-items:center;justify-content:center;gap:10px;height:54px;border:0;border-radius:16px;
+  background:var(--carta);color:var(--inchiostro);font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.storico-tasti button svg{width:22px;height:22px;flex:none}
+.storico-tasti button:active{opacity:.7}
+.storico-tasti button:disabled{opacity:.35;cursor:default}
+.storico-rifa{margin:10px 2px 8px;font-size:14px;color:var(--grigio)}
+.storico-tit{margin:24px 0 2px}
 .storico-lista{display:flex;flex-direction:column;gap:2px;margin-top:6px}
 .storico-voce{display:flex;flex-direction:column;align-items:flex-start;gap:2px;text-align:left;
   background:none;border:0;border-bottom:1px solid var(--pl-riga, #e3e3e8);padding:11px 4px;font:inherit;color:inherit;cursor:pointer}
@@ -1950,8 +1958,8 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
     <span class="annulla-gruppo">
     <button class="icon-btn spento" id="btn-annulla" title="Annulla" aria-label="Annulla l'ultima modifica" onclick="storicoAnnulla(1)" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
-    </button><button class="icon-btn spento" id="btn-storico" title="Le ultime modifiche" aria-label="Le ultime modifiche" onclick="apriStorico()" disabled>
+        <path d="M4.5 3.6v6.9h6.9"/><path d="M4.5 10.5l5.3-5.3a5.5 5.5 0 0 1 7.78 7.78l-7.4 7.4"/></svg>
+    </button><button class="icon-btn spento" id="btn-storico" title="Annulla, avanti e le ultime modifiche" aria-label="Annulla, avanti e le ultime modifiche" onclick="apriStorico()" disabled>
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M7 9.5l5 5 5-5"/></svg>
     </button></span>
@@ -1973,9 +1981,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
         <circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="11"/><line x1="12" y1="8" x2="12.01" y2="8"/>
       </svg>
     </button>
-    <!-- Il piano: 7 o 14 giorni, da solo o insieme, spuntini, PDF. Prima
-         erano pulsanti in cima al piano; in Planter in cima c'e solo la
-         settimana. -->
+    <!-- Il piano: rifarlo, cambiarne le scelte (in Su misura), stamparlo -->
     <button class="icon-btn" id="btn-ospiti" title="Il piano" onclick="apriImpostazioniPiano()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
            stroke-linecap="round" stroke-linejoin="round">
@@ -2002,9 +2008,9 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
 <div id="flottanti" aria-label="Scorciatoie">
   <div class="fl-pillola" id="fl-sync">
     <button id="fl-annulla" class="spento" disabled aria-label="Annulla l'ultima modifica" onclick="storicoAnnulla(1)">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M15.5 5l-7 7 7 7"/></svg></button>
-    <button id="fl-storico" class="spento fl-piccolo" disabled aria-label="Le ultime modifiche" onclick="apriStorico()">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M4.5 3.6v6.9h6.9"/><path d="M4.5 10.5l5.3-5.3a5.5 5.5 0 0 1 7.78 7.78l-7.4 7.4"/></svg></button>
+    <button id="fl-storico" class="spento fl-piccolo" disabled aria-label="Annulla, avanti e le ultime modifiche" onclick="apriStorico()">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
         <path d="M7 9.5l5 5 5-5"/></svg></button>
   </div>
@@ -2717,7 +2723,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'f70dd55aa7';
+const VERSIONE = '2da1a838d2';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -3048,8 +3054,10 @@ function ricettaOk(r, prof){
 }
 /* a tavola valgono i vincoli di tutti: il più restrittivo vince */
 function tavola(){
-  const base = [pianoPer()].concat(ospitiVivi()).filter(Boolean);
-  return base;
+  /* anche chi mangia "insieme" (28 dicembre): le sue allergie valgono per i
+     piatti che si dividono, da qualunque telefono si faccia il piano */
+  const io = pianoPer(), con = insiemeAttivo() ? membriInsieme().map(id => S.profili.find(p => p.id === id)) : [];
+  return [io].concat(con.filter(p => p && (!io || p.id !== io.id)), ospitiVivi()).filter(Boolean);
 }
 function vincoliTavola(){
   const esc = new Set(), cibi = new Set();
@@ -3452,6 +3460,8 @@ const SG = {
    Annullare rimette il valore di prima solo dove c'e ancora il valore
    lasciato da quella modifica: se nel frattempo Elena ha cambiato la
    stessa cosa, la sua versione resta.
+   Avanti (28 dicembre) rifa quello che si e annullato, con la stessa
+   prudenza. Una modifica nuova lo svuota, come in ogni programma.
    Lo storico sta solo nel dispositivo (localStorage), al massimo dieci
    voci, e non va online.
    ========================================================== */
@@ -3470,6 +3480,16 @@ function storicoScrivi(a){
   catch(e){ /* pieno: si tiene meno storia */
     try{ localStorage.setItem(STORICO_CHIAVE, JSON.stringify(a.slice(-3))); }catch(e2){}
   }
+}
+
+/* quello che si e annullato e si puo rifare: l'ultima annullata sta in fondo */
+var RIFAI_CHIAVE = 'vegian-rifai';
+function rifaiLeggi(){
+  try{ return JSON.parse(localStorage.getItem(RIFAI_CHIAVE) || '[]') || []; }catch(e){ return []; }
+}
+function rifaiScrivi(a){
+  try{ if(a.length) localStorage.setItem(RIFAI_CHIAVE, JSON.stringify(a.slice(-STORICO_MAX))); else localStorage.removeItem(RIFAI_CHIAVE); }
+  catch(e){ /* pieno: si perde solo Avanti */ try{ localStorage.removeItem(RIFAI_CHIAVE); }catch(e2){} }
 }
 
 /* fuori dallo storico: chi usa il dispositivo (cambiarlo e scegliere un
@@ -3533,8 +3553,12 @@ function storicoRegistra(prima, ora){
     /* stessa cosa ritoccata subito dopo: una voce sola, col "prima" vecchio */
     storicoUnisci(ult, ch);
     ult.t = voce.t;
+    /* acceso e spento: non c'e niente da annullare */
+    if(ult.ch.every(c => nvStabile(c[1]) === nvStabile(c[2]) && ((c[3] || 0) === 0 || c[3] === 3))) st.pop();
   } else st.push(voce);
   storicoScrivi(st);
+  /* dopo una modifica nuova non c'e piu niente da rifare */
+  rifaiScrivi(rifaiLeggi().filter(v => !storicoMia(v)));
   storicoSegno();
 }
 function storicoUnisci(voce, ch){
@@ -3579,7 +3603,7 @@ function storicoDescrivi(ch, B){
       : campo === 'contorno' ? (c[2] ? 'aggiunto il contorno' : 'tolto il contorno')
       : campo === 'off' ? (c[2] ? 'mangio fuori' : 'a casa')
       : campo === 'extra' ? 'aggiunte accanto al piatto'
-      : campo === 'insieme' ? 'da solo o insieme'
+      : campo === 'insieme' ? 'chi mangia'
       : 'modificato';
     const nome = campo === 'rid' && m && typeof R_BY_ID !== 'undefined' && R_BY_ID[m.rid] ? ': ' + R_BY_ID[m.rid].nome : '';
     return pasto + giornoDi(p[2]) + ', ' + cosa + nome;
@@ -3588,7 +3612,7 @@ function storicoDescrivi(ch, B){
   if(p[0] === 'spunteInsieme') return 'Spesa insieme: ' + (c[2] && c[2].f ? 'spuntata una voce' : 'tolta una spunta');
   if(p[0] === 'dispensa') return 'Dispensa: ' + nomeCibo(p[1]);
   if(p[0] === 'profili') return 'Profilo modificato';
-  if(p[0] === 'insieme') return 'Da solo o insieme';
+  if(p[0] === 'insieme') return 'Chi mangia con te';
   if(p[0] === 'direttive' || p[0] === 'risposte') return 'Su misura';
   return 'Modifica';
 }
@@ -3611,33 +3635,66 @@ function storicoMetti(o, p, v){
 /* le voci che riguardano il piano di chi usa l'app adesso (o quello che e
    di tutti: spesa insieme, profili, impostazioni) */
 function storicoMia(v){ return !v.sp || v.sp === (S._spazioCaricato || 'casa'); }
+/* Rimette i valori di prima (avanti = false) o quelli di dopo (true), solo
+   dove c'e ancora quello che ci si aspetta. Restituisce i punti toccati. */
+function storicoApplica(voce, avanti){
+  const punti = avanti ? voce.ch : voce.ch.slice().reverse(), fatti = [];
+  punti.forEach(c => {
+    const [p, prima, dopo, mancava] = c, ora = storicoPrendi(S, p);
+    const [atteso, assente] = avanti ? [prima, mancava & 1] : [dopo, mancava & 2];
+    if(assente ? ora == null : nvStabile(ora) === nvStabile(atteso)){
+      storicoMetti(S, p, avanti ? ((mancava & 2) ? undefined : dopo) : ((mancava & 1) ? undefined : prima));
+      fatti.push(c);
+    }
+  });
+  return avanti ? fatti : fatti.reverse();
+}
+function storicoChiudi(){
+  /* lo stato rimesso e una modifica come le altre (va online), ma non
+     entra nello storico: per tornare sui propri passi c'e Avanti */
+  STORICO_ZITTO = true;
+  try{ salva(); } finally { STORICO_ZITTO = false; }
+  if(typeof render === 'function') render();
+  storicoSegno();
+}
+const conMinuscola = s => s.charAt(0).toLowerCase() + s.slice(1);
+
 /* annulla le ultime n voci (n = 1: "Annulla") */
 function storicoAnnulla(n){
   const st = storicoLeggi(), mie = st.filter(storicoMia);
   if(!mie.length) return;
   n = Math.max(1, Math.min(n || 1, mie.length));
-  const via = mie.slice(mie.length - n).reverse();
-  via.forEach(v => st.splice(st.indexOf(v), 1));
-  let fatte = 0, saltate = 0;
+  const via = mie.slice(mie.length - n).reverse(), rifai = rifaiLeggi();
+  let fatte = 0;
   via.forEach(voce => {
-    voce.ch.slice().reverse().forEach(([p, prima, dopo, mancava]) => {
-      const ora = storicoPrendi(S, p);
-      if((mancava & 2) ? ora == null : nvStabile(ora) === nvStabile(dopo)){ storicoMetti(S, p, (mancava & 1) ? undefined : prima); fatte++; }
-      else saltate++;
-    });
+    st.splice(st.indexOf(voce), 1);
+    const punti = storicoApplica(voce, false);
+    if(punti.length){ fatte++; rifai.push(Object.assign({}, voce, {ch: punti})); }
   });
-  storicoScrivi(st);
-  /* lo stato rimesso e una modifica come le altre (va online), ma non
-     entra nello storico: annullare un annulla non serve */
-  STORICO_ZITTO = true;
-  try{
-    salva();
-  } finally { STORICO_ZITTO = false; }
-  if(typeof render === 'function') render();
-  storicoSegno();
-  toast(saltate && !fatte ? 'Niente da annullare: è già cambiato da un altro dispositivo'
-    : n === 1 ? 'Annullato: ' + via[0].cosa.charAt(0).toLowerCase() + via[0].cosa.slice(1)
+  storicoScrivi(st); rifaiScrivi(rifai);
+  storicoChiudi();
+  toast(!fatte ? 'Niente da annullare: è già cambiato da un altro dispositivo'
+    : n === 1 ? 'Annullato: ' + conMinuscola(via[0].cosa)
     : 'Annullate ' + n + ' modifiche');
+}
+
+/* rifa le ultime n annullate (n = 1: "Avanti") */
+function storicoRifai(n){
+  const rifai = rifaiLeggi(), mie = rifai.filter(storicoMia);
+  if(!mie.length) return;
+  n = Math.max(1, Math.min(n || 1, mie.length));
+  const via = mie.slice(mie.length - n).reverse(), st = storicoLeggi();
+  let fatte = 0;
+  via.forEach(voce => {
+    rifai.splice(rifai.indexOf(voce), 1);
+    const punti = storicoApplica(voce, true);
+    if(punti.length){ fatte++; st.push(Object.assign({}, voce, {ch: punti})); }
+  });
+  storicoScrivi(st); rifaiScrivi(rifai);
+  storicoChiudi();
+  toast(!fatte ? 'Niente da rifare: è già cambiato da un altro dispositivo'
+    : n === 1 ? 'Rifatto: ' + conMinuscola(via[0].cosa)
+    : 'Rifatte ' + n + ' modifiche');
 }
 
 /* il segno in alto: grigio chiaro quando non c'e niente da annullare */
@@ -3646,8 +3703,10 @@ function storicoSegno(){
   const f = document.getElementById('btn-storico');
   if(!b) return;
   const vuoto = !storicoLeggi().some(storicoMia);
-  b.disabled = vuoto; if(f) f.disabled = vuoto;
-  b.classList.toggle('spento', vuoto); if(f) f.classList.toggle('spento', vuoto);
+  /* il menu serve anche solo per Avanti */
+  const chiuso = vuoto && !rifaiLeggi().some(storicoMia);
+  b.disabled = vuoto; if(f) f.disabled = chiuso;
+  b.classList.toggle('spento', vuoto); if(f) f.classList.toggle('spento', chiuso);
   if(typeof renderFlottanti === 'function') renderFlottanti();
 }
 
@@ -3661,17 +3720,30 @@ function quandoFa(t){
   return new Date(t).toLocaleDateString('it-IT', {day: 'numeric', month: 'short'});
 }
 
-/* la freccetta: le ultime dieci, dalla piu recente */
+/* La freccia ad uncino, come nei programmi di scrittura (28 dicembre). Sul
+   telefono Annulla era una "‹", uguale a "indietro" nella pagina del piatto,
+   e Giuseppe le scambiava. Avanti e la stessa, allo specchio. Il disegno di
+   Annulla sta anche in template.html, nei due pulsanti fissi. */
+const DISEGNO_ANNULLA = '<path d="M4.5 3.6v6.9h6.9"/><path d="M4.5 10.5l5.3-5.3a5.5 5.5 0 0 1 7.78 7.78l-7.4 7.4"/>';
+const DISEGNO_AVANTI = '<path d="M19.5 3.6v6.9h-6.9"/><path d="M19.5 10.5l-5.3-5.3a5.5 5.5 0 0 0-7.78 7.78l7.4 7.4"/>';
+const iconaStorico = d => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + d + '</svg>';
+
+/* la freccetta: Annulla, Avanti e le ultime dieci, dalla piu recente */
 function apriStorico(){
-  const st = storicoLeggi().filter(storicoMia).reverse();
-  if(!st.length){ toast('Ancora nessuna modifica da annullare'); return; }
-  modale(`<div class="modal-h"><div><h2>Torna indietro</h2>
-    <div class="small muted">Le tue ultime modifiche su questo dispositivo. Tocca una voce per tornare a com'era prima di quella.</div></div>
+  const st = storicoLeggi().filter(storicoMia).reverse(), rif = rifaiLeggi().filter(storicoMia).reverse();
+  if(!st.length && !rif.length){ toast('Ancora nessuna modifica da annullare'); return; }
+  const tasto = (nome, disegno, fa, spento) => `<button onclick="chiudi();${fa}"${spento ? ' disabled' : ''}>${iconaStorico(disegno)}<span>${nome}</span></button>`;
+  modale(`<div class="modal-h"><div><h2>Le tue modifiche</h2></div>
     <button class="icon-btn" data-close>✕</button></div>
+    <div class="storico-tasti">` +
+    tasto('Annulla', DISEGNO_ANNULLA, 'storicoAnnulla(1)', !st.length) + tasto('Avanti', DISEGNO_AVANTI, 'storicoRifai(1)', !rif.length) + `</div>` +
+    (rif.length ? `<p class="storico-rifa">Avanti rifà: ${esc(conMinuscola(rif[0].cosa))}</p>` +
+      (rif.length > 1 ? `<button class="btn ghost sm" onclick="chiudi();storicoRifai(${rif.length})">Rifai tutte e ${rif.length}</button>` : '') : '') +
+    (st.length ? `<h3 class="storico-tit">Le ultime</h3><p class="small muted" style="margin:0">Tocca una voce per tornare a com'era prima di quella.</p>
     <div class="storico-lista">` +
     st.map((v, k) => `<button class="storico-voce" onclick="chiudi();storicoAnnulla(${k + 1})">
-      <span class="sv-cosa">${esc(v.cosa)}</span><span class="sv-quando">${quandoFa(v.t)}${k ? ' · annulla ' + (k + 1) + ' modifiche' : ''}</span></button>`).join('') +
-    `</div><p class="xsmall muted" style="margin:12px 2px 0">Quello che cambia Elena (o un altro dispositivo) non è qui e non si annulla.</p>`);
+      <span class="sv-cosa">${esc(v.cosa)}</span><span class="sv-quando">${quandoFa(v.t)}${k ? ' · annulla ' + (k + 1) + ' modifiche' : ''}</span></button>`).join('') + '</div>' : '') +
+    `<p class="xsmall muted" style="margin:12px 2px 0">Quello che si cambia da un altro telefono non è qui e non si annulla.</p>`);
 }
 
 /* ==========================================================
@@ -6278,6 +6350,8 @@ function nomeGiorno(n){ return GIORNI[n] ? GIORNI[n].toLowerCase() : ''; }
 /* ==========================================================
    APPLICAZIONE DELLE DIRETTIVE
    ========================================================== */
+/* domanda di Su misura a cui si era risposto, e poi non piu */
+function rispostaVuota(qk){ const v = (S.risposte || {})[qk]; return Array.isArray(v) && !v.length; }
 function applicaDirettive(direttive){
   const att = direttive.filter(d=>d.on);
   /* "ho 300 g di tempeh" dichiara quanto ce n'è, non quanto aggiungerne:
@@ -6288,11 +6362,12 @@ function applicaDirettive(direttive){
   const cfg = {
     giorni: 7, batch: 0, tempoMax: null, escludiTag: [], escludiCibi: [],
     escludiSezioni: [], sezioniSlot: {}, senzaFrittura: false, ospiti: [], fuori: [], piuProteine: false,
-    piuVerdura: false, spuntini: S.spuntini,
+    /* senza risposta gli spuntini ci sono, e il contorno quando serve */
+    piuVerdura: false, spuntini: rispostaVuota('spuntini') ? true : S.spuntini,
     /* un piatto solo per pasto, o piatto e contorno (domanda del Su misura);
        in tutti e due i casi il contorno non si mette piu a priori: lo
        decide sistemaVerdura alla fine, solo se alla giornata serve */
-    piattoUnico: !!S.piattoUnico, contorniDopo: true,
+    piattoUnico: rispostaVuota('quanti') ? false : !!S.piattoUnico, contorniDopo: true,
     giorniNominati: null, riusi: [], avanziA: [], avanziDa: [], avanziNo: [],
     pastiFissi: [], frutta: [], spuntiniFrutta: false, fruttaSpuntino: [],
     spuntinoSecca: false, accompagna: {},
@@ -8388,6 +8463,9 @@ function fonteAvanzo(gi, mi){
   try{
     const m = S.piano.giorni[gi].pasti[mi];
     if(!m || !m.avanzo) return null;
+    /* un pasto insieme cucinato dall'altro, un giorno che mangiava da solo */
+    const di = m.avanzoDi && m.avanzoDi.di && S.profili.find(p => p.id === m.avanzoDi.di);
+    if(di) return nomeGiorno(m.avanzoDi.dow) + ' a ' + etichettaSlot(m.avanzoDi.slot) + ' da ' + di.nome;
     const c = catenaDi(gi, mi);
     if(c.capo.gi === gi && c.capo.mi === mi) return null;
     const mC = S.piano.giorni[c.capo.gi].pasti[c.capo.mi];
@@ -9112,7 +9190,7 @@ function generaStampa(){
     <div class="p-marchio">Vegian</div>
     <div class="p-periodo">${esc(giorni.length)} giorni · da ${esc(dal.toLowerCase())} a ${esc(al.toLowerCase())}</div>
     ${p && !S.discreto ? `<div class="p-chi">Piano di ${esc(p.nome)}${
-      S.ospiti.length ? ' · a tavola anche ' + esc(descriviAltriATavola()) : ''}</div>` : ''}
+      descriviAltriATavola() ? ' · a tavola anche ' + esc(descriviAltriATavola()) : ''}</div>` : ''}
   </div>`;
   if(o.formato === 'foglio') h = '';
 
@@ -10526,8 +10604,8 @@ function apriGuida(){
     'fabbisogno (tabelle italiane, i LARN) e le tue dosi. Il peso serve per le proteine. ' +
     'Vale per gli adulti: per bambini, gravidanza e allattamento le dosi le decide un medico ' +
     'o un dietista.</li>' +
-    '<li><b>Chi è a tavola.</b> Aggiungi altre persone — anche solo per alcuni pasti di alcuni ' +
-    'giorni: stessi piatti, ognuno con la sua dose.</li>' +
+    '<li><b>Chi mangia con te.</b> In Su misura dici chi c\'è e a quali pasti, ogni settimana: nei pasti insieme il ' +
+    'piatto è uno, ognuno con la sua dose; negli altri ognuno ha il suo piano.</li>' +
     '<li><b>Il piano.</b> Ogni ricetta ha una dose fissa per persona e porta alcuni gruppi. Vegian ' +
     'sceglie i piatti perché la giornata li copra tutti: se al primo manca qualcosa, accanto c\'è ' +
     'un secondo piatto che lo porta. Le quantità non si ritoccano per far tornare i conti. Gli ' +
@@ -10538,15 +10616,15 @@ function apriGuida(){
 
   h += sez('Cosa puoi fare',
     '<ul class="guida-lista">' +
-    '<li><b>Su misura</b>: rispondi alle domande e il piano segue la tua settimana vera — quali ' +
-    'giorni, chi c\'è a quale pasto, quanto tempo hai per cucinare giorno per giorno, quando ' +
+    '<li><b>Su misura</b>: qui stanno tutte le scelte del piano, ognuna una volta sola — quali ' +
+    'giorni, chi mangia con te e quando, gli spuntini, quanto tempo hai per cucinare giorno per giorno, quando ' +
     'cucinare doppio o triplo e quando mangiare gli avanzi, i pasti in cui non vuoi cucinare, ' +
     'i piatti che vuoi per forza e in quali giorni.</li>' +
     '<li><b>Le frecce</b> accanto a un piatto cambiano solo quel piatto: vedi le ricette con gli ' +
     'stessi gruppi, così la giornata torna ancora.</li>' +
     '<li><b>Il cappello da cuoco</b> accanto al nome del pasto apre tutto il resto: un altro pasto già ' +
     'completo, uno che componi tu, il contorno, lo stesso piatto anche domani, la tua porzione, mangio fuori.</li>' +
-    '<li><b>I cerchi</b> sotto i piatti dicono chi mangia: toccali per aggiungere qualcuno o degli ospiti a quel pasto.</li>' +
+    '<li><b>I cerchi</b> sotto i piatti dicono chi mangia: toccali per cambiare solo quel pasto, chi c\'è e quanti ospiti.</li>' +
     '<li><b>La giornata</b>, in fondo al piano, dice se i gruppi ci sono tutti. Toccandola vedi numeri e nutrienti, e la completi se manca qualcosa.</li>' +
     '<li><b>Meal prep</b>: dal pulsante con la lavagnetta, giorno per giorno, le parti delle ' +
     'ricette che puoi preparare in anticipo — sughi, pesto, legumi, verdure tagliate — e ' +
@@ -10557,10 +10635,10 @@ function apriGuida(){
     '<li><b>Lista della spesa</b>: scegli per quali giorni, e con «A cosa serve» vedi sotto ogni cosa i piatti in cui finisce e i grammi.</li>' +
     '<li><b>Ricette</b>: sfoglia il ricettario e la tabella degli alimenti, con i nutrienti ' +
     'per porzione.</li>' +
-    '<li><b>Dispensa</b>: segna quello che hai già in casa e la spesa si accorcia.</li>' +
+    '<li><b>Dispensa</b>: segna quello che hai già in casa: il piano lo usa per primo e la spesa si accorcia.</li>' +
     '<li><b>PDF</b>: stampa il piano, la spesa e le ricette da cucinare — da telefono, su ' +
     'foglio A4 o tutto in una pagina.</li>' +
-    '<li><b>Profilo</b>: più profili, esporta e importa i dati su file.</li>' +
+    '<li><b>Profilo</b>: tutto quello che riguarda la persona — corpo, attività, porzioni, allergie, integratori — e i dati da esportare.</li>' +
     '</ul>');
 
   h += sez('Cosa non fa',
@@ -11179,7 +11257,19 @@ function campoDiSpazio(k){
 }
 function copia(x){ return x === undefined ? undefined : JSON.parse(JSON.stringify(x)); }
 
-/* ---------- CHI E INSIEME ---------- */
+/* ---------- CHI E INSIEME ----------
+   UN POSTO SOLO PER DIRE CHI MANGIA CON TE (28 dicembre 2026). Si poteva
+   scegliere in cinque schermate, e sotto c'erano due sistemi che non si
+   parlavano: "Da solo o insieme" (questo) e gli ospiti di Su misura
+   (S.ospiti), che insieme contavano Elena due volte. Ora ce n'e uno:
+   - Su misura, "Chi mangia con te?": la settimana tipo, pasto per pasto;
+   - i cerchi sotto un pasto: solo quel pasto.
+   S.insieme.celle["3|cena"] = chi siede insieme il mercoledi a cena;
+   S.insieme.eccezioni["2026-12-30|cena"] = chi c'e quella volta (o vero /
+   falso, tutti / nessuno, nei dati di prima). E la stessa tavola vista da
+   ognuno: Elena, dal suo telefono, ci trova Giuseppe agli stessi pasti.
+   I dati di prima hanno "regola" (da un pasto a un altro) al posto di
+   "celle": si legge ancora, e si traduce al primo cambio. */
 
 function membriInsieme(){
   const m = (S.insieme && S.insieme.membri) || [];
@@ -11189,37 +11279,188 @@ function insiemeAttivo(){
   const m = membriInsieme();
   return m.length >= 2 && !!S.attivo && m.indexOf(S.attivo) >= 0;
 }
-/* gli altri a tavola nei pasti insieme, visti da chi usa il dispositivo */
-function altriInsieme(){
-  if(!insiemeAttivo()) return [];
-  return membriInsieme().filter(id => id !== S.attivo)
+const uniciDi = a => a.filter((x, i) => a.indexOf(x) === i);
+/* la settimana tipo da "da mercoledi a cena a domenica a pranzo" */
+function celleDaRegola(membri, r){
+  const c = {};
+  if(r && r.da && r.a) for(let d = 0; d < 7; d++) SLOT_ORD.forEach(sl => { if(presenteA({da: r.da, a: r.a}, d, sl)) c[d + '|' + sl] = membri.slice(); });
+  return c;
+}
+function celleInsieme(){
+  const ins = S.insieme || {};
+  return ins.celle ? copia(ins.celle) : celleDaRegola(membriInsieme(), ins.regola);
+}
+/* chi siede insieme di solito, quel giorno della settimana a quel pasto */
+function tavolaSettimana(dow, slot){
+  const ins = S.insieme || {}, r = ins.regola;
+  if(ins.celle) return ins.celle[dow + '|' + slot] || [];
+  return r && r.da && r.a && presenteA({da: r.da, a: r.a}, dow, slot) ? membriInsieme() : [];
+}
+/* chi siede insieme a quel pasto: prima l'eccezione toccata sul pasto, poi
+   la settimana tipo. Da soli non e "insieme": o almeno due, o nessuno. */
+function tavolaInsieme(data, slot){
+  if(!S.insieme || !data || !slot) return [];
+  const membri = membriInsieme(), e = (S.insieme.eccezioni || {})[data + '|' + slot];
+  const ids = (e === true ? membri : e === false ? [] : Array.isArray(e) ? e : tavolaSettimana(dowDi(data), slot)).filter(id => membri.indexOf(id) >= 0);
+  return ids.length >= 2 ? ids : [];
+}
+/* Vero se a quel pasto chi usa il dispositivo mangia con qualcuno. */
+function insiemeA(data, slot){
+  return insiemeAttivo() && tavolaInsieme(data, slot).indexOf(S.attivo) >= 0;
+}
+/* gli altri: a quel pasto, o (senza pasto) tutti quelli con cui si mangia */
+function altriInsieme(data, slot){
+  if(!insiemeAttivo() || (data && !insiemeA(data, slot))) return [];
+  return (data ? tavolaInsieme(data, slot) : membriInsieme()).filter(id => id !== S.attivo)
     .map(id => S.profili.find(p => p.id === id)).filter(Boolean);
 }
 
-/* Vero se quel pasto e insieme: prima l'eccezione toccata sul pasto, poi
-   la regola della settimana. */
-function insiemeA(data, slot){
-  if(!insiemeAttivo() || !data || !slot) return false;
-  const e = (S.insieme.eccezioni || {})[data + '|' + slot];
-  if(e === true || e === false) return e;
-  const r = S.insieme.regola;
-  if(!r || !r.da || !r.a) return false;
-  return presenteA({da: r.da, a: r.a}, dowDi(data), slot, data);
+/* Accende, cambia o spegne i pasti insieme. Da soli il piano e quello di
+   casa; insieme ognuno ha il suo, e chi aveva quello di casa se lo tiene. */
+function impostaInsieme(membri, celle, eccezioni){
+  const prima = insiemeAttivo(), si = membri.length >= 2, vecchio = S.insieme || {};
+  riponiSpazio();
+  if(!prima && si && membri.indexOf(S.attivo) >= 0){
+    /* il piano di casa va a chi e intestato, anche se il telefono e di un altro */
+    const per = S._spazioCaricato === 'casa' && S.piano && S.piano.per, di = per && membri.indexOf(per) >= 0 ? per : S.attivo;
+    S.spazi[di] = copia(S.spazi[S._spazioCaricato]);
+    if(di === S.attivo) S._spazioCaricato = S.attivo;
+  }
+  S.insieme = si ? {membri: membri.slice(), celle: celle || {}, eccezioni: eccezioni || vecchio.eccezioni || {}, pasti: vecchio.pasti || {}}
+    : {membri: [], celle: {}, eccezioni: {}, pasti: {}};
+  /* i piatti scritti per tavole che non ci sono piu */
+  Object.keys(S.insieme.pasti).forEach(k => { const [data, slot] = k.split('|'); if(!tavolaInsieme(data, slot).length) delete S.insieme.pasti[k]; });
+  /* spegnendo, il piano di chi spegne torna a essere quello di casa */
+  if(prima && !insiemeAttivo()){ S.spazi.casa = copia(S.spazi[S._spazioCaricato]); delete S.spazi.casa._di; }
+  /* qui non si salva: lo fa chi ha chiesto il cambio, una volta sola, cosi
+     Annulla lo riprende in un tocco */
+  const voluto = chiaveSpazio();
+  if(S._spazioCaricato !== voluto){ riponiSpazio(); caricaSpazio(voluto); } else riallineaInsieme();
 }
+const stessiChi = (a, b) => a.length === b.length && a.every(x => b.indexOf(x) >= 0);
+/* la tavola di prima con (o senza) quella persona insieme a me */
+function conOSenza(tavola, pid, si){
+  if(si) return uniciDi(tavola.concat([S.attivo, pid]));
+  const r = tavola.filter(x => x !== pid);
+  return r.length >= 2 ? r : [];
+}
+const eConMe = (tavola, pid) => tavola.indexOf(S.attivo) >= 0 && tavola.indexOf(pid) >= 0;
 
-/* Tocca un pasto: da insieme a da soli o viceversa (un'eccezione alla
-   regola; se l'eccezione coincide con la regola, la si toglie). */
-function cambiaInsieme(data, slot){
-  if(!insiemeAttivo()) return;
-  const k = data + '|' + slot;
-  const ora = insiemeA(data, slot);
-  S.insieme.eccezioni = S.insieme.eccezioni || {};
+/* SU MISURA: quella persona mangia con me, o no. Accesa, c'e a tutti i
+   pasti; poi si tolgono quelli in cui non c'e. */
+function metteInsieme(pid, si){
+  if(!S.attivo || !pid || pid === S.attivo) return;
+  const celle = celleInsieme(), ecc = copia((S.insieme || {}).eccezioni || {});
+  let membri = insiemeAttivo() ? membriInsieme() : [S.attivo];
+  if(si){
+    membri = uniciDi(membri.concat([pid]));
+    for(let d = 0; d < 7; d++) SLOT_ORD.forEach(sl => { celle[d + '|' + sl] = conOSenza(celle[d + '|' + sl] || [], pid, true); });
+  } else {
+    membri = membri.filter(x => x !== pid);
+    [celle, ecc].forEach(o => Object.keys(o).forEach(k => { if(Array.isArray(o[k])){ o[k] = conOSenza(o[k], pid, false); if(!o[k].length && o === celle) delete o[k]; } }));
+  }
+  impostaInsieme(membri, celle, ecc);
+}
+/* un pasto della settimana tipo, o (senza pasto) tutto il giorno */
+function settimanaInsieme(pid, dow, slot){
+  if(!insiemeAttivo() || membriInsieme().indexOf(pid) < 0) return;
+  const celle = celleInsieme(), ecc = copia(S.insieme.eccezioni || {}), slots = slot ? [slot] : SLOT_ORD;
+  const si = !slots.every(sl => eConMe(celle[dow + '|' + sl] || [], pid));
+  slots.forEach(sl => {
+    const k = dow + '|' + sl, t = conOSenza(celle[k] || [], pid, si);
+    if(t.length) celle[k] = t; else delete celle[k];
+    /* la scelta appena fatta vale piu di un'eccezione toccata prima */
+    Object.keys(ecc).forEach(x => { const [data, s2] = x.split('|'); if(s2 === sl && dowDi(data) === dow) delete ecc[x]; });
+  });
+  impostaInsieme(membriInsieme(), celle, ecc);
+}
+/* IL PASTO: quella persona c'e, o no, solo stavolta. Senza la persona,
+   tutti o nessuno. Se quello che si tocca e la regola, l'eccezione cade. */
+function cambiaInsieme(data, slot, pid){
+  if(!S.attivo || !data || !slot) return;
+  if(!pid && !insiemeAttivo()) return;
+  if(pid && (!insiemeAttivo() || membriInsieme().indexOf(pid) < 0))
+    impostaInsieme(uniciDi((insiemeAttivo() ? membriInsieme() : [S.attivo]).concat([pid])), celleInsieme());
+  const k = data + '|' + slot, ora = tavolaInsieme(data, slot), cera = pid ? eConMe(ora, pid) : ora.indexOf(S.attivo) >= 0;
+  const nuova = pid ? conOSenza(ora, pid, !cera) : cera ? [] : membriInsieme();
+  S.insieme.eccezioni = S.insieme.eccezioni || {}; S.insieme.pasti = S.insieme.pasti || {};
   delete S.insieme.eccezioni[k];
-  if(insiemeA(data, slot) === ora) S.insieme.eccezioni[k] = !ora;
-  if(!S.insieme.eccezioni[k] && ora) delete S.insieme.pasti[k];
+  const solita = tavolaInsieme(data, slot);
+  if(!stessiChi(nuova, solita)) S.insieme.eccezioni[k] = nuova;
+  /* una tavola che nasce o finisce adesso non ha un piatto di prima */
+  if(!nuova.length || !ora.length) delete S.insieme.pasti[k];
   riallineaInsieme();
   salva(); render();
-  toast(!ora ? 'Questo pasto ora è insieme' : 'Questo pasto ora è da soli');
+  const nome = pid && (S.profili.find(p => p.id === pid) || {}).nome;
+  toast(nome ? nome + (cera ? ' non c\'è a questo pasto' : ' mangia con te') : cera ? 'Questo pasto ora è da soli' : 'Questo pasto ora è insieme');
+}
+
+/* in parole: "sempre", "da mercoledi a cena a domenica a pranzo", "a cena" */
+function descriviInsieme(pid){
+  if(!insiemeAttivo() || membriInsieme().indexOf(pid) < 0) return '';
+  const c = (d, sl) => eConMe(tavolaSettimana(d, sl), pid), fila = [];
+  [1, 2, 3, 4, 5, 6, 0].forEach(d => SLOT_ORD.forEach(sl => fila.push({d, sl, si: c(d, sl)})));
+  const n = fila.filter(x => x.si).length, N = fila.length;
+  if(!n) return 'solo nei pasti che scegli nel Piano';
+  if(n === N) return 'sempre';
+  const giorno = d => GIORNI[d].toLowerCase(), al = sl => AL_PASTO_DI[sl];
+  /* sempre gli stessi pasti, tutti i giorni */
+  const uguali = SLOT_ORD.filter(sl => fila.filter(x => x.sl === sl).every(x => x.si));
+  if(uguali.length * 7 === n) return 'tutti i giorni ' + unisci(uguali.map(al));
+  /* giornate intere */
+  const interi = [1, 2, 3, 4, 5, 6, 0].filter(d => SLOT_ORD.every(sl => c(d, sl)));
+  if(interi.length * 5 === n) return unisci(interi.map(giorno));
+  /* un tratto solo, anche a cavallo della domenica */
+  const inizi = fila.filter((x, i) => x.si && !fila[(i + N - 1) % N].si);
+  if(inizi.length === 1){
+    const i = fila.indexOf(inizi[0]), da = fila[i], a = fila[(i + n - 1) % N];
+    return n === 1 ? giorno(da.d) + ' ' + al(da.sl) : 'da ' + giorno(da.d) + ' ' + al(da.sl) + ' fino a ' + giorno(a.d) + ' ' + al(a.sl);
+  }
+  return n + ' pasti a settimana';
+}
+const AL_PASTO_DI = {colazione: 'a colazione', spuntino1: 'allo spuntino', pranzo: 'a pranzo', spuntino2: 'a merenda', cena: 'a cena'};
+
+/* I DATI DI PRIMA. Chi stava a tavola come ospite pur avendo un profilo
+   (Su misura, "Oltre a te chi c'e a casa?") passa di qua, agli stessi pasti:
+   il piano, i piatti e le dosi restano quelli. Le date del calendario
+   diventano giorni della settimana; dove il piano di adesso dice altro, la
+   differenza resta su quel pasto. */
+function unisciOspiti(){
+  /* scelta in Su misura e piano non ancora fatto: vale come scelta. Col
+     piano fatto conta chi c'e nel piano */
+  if(S.attivo && !(S.piano && (S.piano.giorni || []).length) && ((S.risposte || {}).casa || []).length){
+    risposte('casa').forEach(e => {
+      const p = S.profili.find(x => x.id === e.k);
+      if(p && !(S.ospiti || []).some(o => o.id === p.id)) S.ospiti = (S.ospiti || []).concat([Object.assign(copia(p), {celle: celleDi(e, 'cal')})]);
+    });
+    delete S.risposte.casa;
+  }
+  const veri = (S.ospiti || []).filter(o => o && S.profili.some(p => p.id === o.id));
+  if(!veri.length) return false;
+  const io = (pianoPer() || {}).id;
+  if(!io || !S.attivo) return false;
+  S.ospiti = S.ospiti.filter(o => veri.indexOf(o) < 0);
+  const gia = insiemeAttivo() ? membriInsieme() : [];
+  const nuovi = veri.filter(o => o.id !== io && gia.indexOf(o.id) < 0 && !(S.profili.find(p => p.id === o.id) || {}).nascosto);
+  if(!nuovi.length) return true;
+  const celle = gia.length ? celleInsieme() : {}, ecc = gia.length ? copia(S.insieme.eccezioni || {}) : {};
+  const metti = (t, id) => uniciDi((t || []).concat([io, id]));
+  nuovi.forEach(o => {
+    const segnate = o.celle && o.celle.length ? o.celle : null;
+    for(let d = 0; d < 7; d++) SLOT_ORD.forEach(sl => {
+      const c = segnate ? segnate.some(x => x.slot === sl && dowDi(x.data) === d) : presenteA(o, d, sl);
+      if(c) celle[d + '|' + sl] = metti(celle[d + '|' + sl], o.id);
+    });
+    if(segnate) ((S.piano || {}).giorni || []).forEach(g => SLOT_ORD.forEach(sl => {
+      const t = celle[dowDi(g.data) + '|' + sl] || [];
+      if(t.indexOf(o.id) >= 0 && !segnate.some(x => x.data === g.data && x.slot === sl)){
+        const r = (Array.isArray(ecc[g.data + '|' + sl]) ? ecc[g.data + '|' + sl] : t).filter(x => x !== o.id);
+        ecc[g.data + '|' + sl] = r.length >= 2 ? r : [];
+      }
+    }));
+  });
+  impostaInsieme(uniciDi([io].concat(gia, nuovi.map(o => o.id))), celle, ecc);
+  return true;
 }
 
 /* ---------- GLI SPAZI ---------- */
@@ -11263,6 +11504,11 @@ function caricaSpazio(k){
    carica e basta — riporre scriverebbe uno spazio vuoto sopra quello vero. */
 function allineaSpazioAttivo(){
   if(!S.spazi){ S.spazi = {}; S._spazioCaricato = 'casa'; riponiSpazio(); }
+  /* i dati di prima, una volta sola e senza passare per Annulla */
+  if(unisciOspiti() | unisciScelte()){
+    STORICO_ZITTO = true;
+    try{ salva(); } finally { STORICO_ZITTO = false; }
+  }
   const voluto = chiaveSpazio();
   if(!S._spazioCaricato) caricaSpazio(voluto);
   else if(S._spazioCaricato !== voluto){ riponiSpazio(); caricaSpazio(voluto); }
@@ -11493,7 +11739,6 @@ function riallineaInsieme(appenaGenerato){
         return;
       }
       if(!m.insieme){ m.insieme = true; cambiato = true; }
-      if(m.avanzo){ m.avanzo = false; cambiato = true; }
       const c = pasti[g.data + '|' + m.slot];
       let nuovo = false;
       if(c && !m.off && (c.rid || c.libero)){
@@ -11507,6 +11752,15 @@ function riallineaInsieme(appenaGenerato){
           const l0 = limaDi(m), stesso = !nuovo && m._dosato === chiavePasto(m);
           applicaTavola(m, c.t);
           if(stesso){ m.porz = conNuovaLima(m.porz, l0, limaDi(m)); cambiato = true; } else nuovo = true;
+        }
+      }
+      /* gia pronto, o da cucinare: vale per tutti e due (28 dicembre). Se la
+         cucinata non c'e piu, si cucina. */
+      if(c && chiavePasto(m) === chiavePasto(c)){
+        const f = c.av && !m.off ? fonteDiTutti(c.av, m) : null;
+        if(!!f !== !!m.avanzo || (f && nvStabile(f) !== nvStabile(m.avanzoDi))){
+          m.avanzo = !!f; if(f) m.avanzoDi = f; else delete m.avanzoDi;
+          cambiato = true;
         }
       }
       /* il piatto e stato dosato per me? (un piano appena generato si,
@@ -11523,7 +11777,7 @@ function riallineaInsieme(appenaGenerato){
   /* un avanzo di una cucinata che non c'e piu (l'altro ha cambiato quel
      piatto dal suo telefono) si cucina: prima restava "gia pronto" */
   S.piano.giorni.forEach((g, gi) => g.pasti.forEach((m, mi) => {
-    if(!m.avanzo || !m.rid || m.off) return;
+    if(!m.avanzo || !m.rid || m.off || (m.avanzoDi && m.avanzoDi.di && fonteDiTutti(m.avanzoDi, m))) return;
     const c = catenaDi(gi, mi).capo;
     if(c.gi === gi && c.mi === mi){ m.avanzo = false; delete m.avanzoDi; cambiato = true; }
   }));
@@ -11557,11 +11811,32 @@ function scambiaDoppione({g, gi, m, era}){
    quello comune, l'ho cambiato io adesso — e il mio diventa quello di
    tutti. (Quando arriva un cambio da online, riallineaInsieme lo copia nel
    piano prima di qualunque salvataggio, quindi non si torna indietro.) */
+/* Da quale cucinata viene un pasto insieme: nel mio piano, o in quello di
+   chi la fa (di = la persona), quando quel giorno mangiava per conto suo. */
+function fonteDiTutti(av, m){
+  const cerca = pl => { const g = ((pl || {}).giorni || []).find(x => x.data === av.data), x = g && g.pasti.find(y => y.slot === av.slot); return !!(x && x.rid === m.rid && !x.off && !x.avanzo); };
+  const f = {dow: dowDi(av.data), slot: av.slot, data: av.data};
+  if(cerca(S.piano)) return f;
+  return av.di && av.di !== (pianoPer() || {}).id && cerca(((S.spazi || {})[av.di] || {}).piano) ? Object.assign(f, {di: av.di}) : null;
+}
+/* la stessa cosa, scritta per gli altri */
+function avanzoScritto(m, gi, mi, gia){
+  if(!m.avanzo) return 0;
+  if(m.avanzoDi && m.avanzoDi.di) return {data: m.avanzoDi.data, slot: m.avanzoDi.slot, di: m.avanzoDi.di};
+  const c = catenaDi(gi, mi).capo;
+  if(c.gi === gi && c.mi === mi) return 0;
+  const g = S.piano.giorni[c.gi], x = g.pasti[c.mi], f = {data: g.data, slot: x.slot};
+  /* cucinato insieme: ce l'hanno tutti nel proprio piano, e non si firma.
+     Firmandolo, ogni telefono metteva il suo nome al posto dell'altro e
+     Annulla annullava quello */
+  if(!x.insieme) f.di = (pianoPer() || {}).id;
+  return gia && gia.di && gia.data === f.data && gia.slot === f.slot ? gia : f;
+}
 function pubblicaInsieme(){
   if(!insiemeAttivo() || !S.piano) return;
   S.insieme.pasti = S.insieme.pasti || {};
-  S.piano.giorni.forEach(g=>{
-    g.pasti.forEach(m=>{
+  S.piano.giorni.forEach((g, gi)=>{
+    g.pasti.forEach((m, mi)=>{
       if(!m.insieme || m.off || (!m.rid && !m.libero)) return;
       const k = g.data + '|' + m.slot;
       /* prima di dirlo a tutti, il pasto dev'essere a posto: quello che c'era
@@ -11570,10 +11845,12 @@ function pubblicaInsieme(){
       const c = S.insieme.pasti[k];
       if(!c || chiavePasto(c) !== chiavePasto(m)){
         S.insieme.pasti[k] = {rid: m.rid || null, contorno: m.contorno || null,
-                              libero: m.libero ? copia(m.libero) : null, t: tavolaScritta(m)};
+                              libero: m.libero ? copia(m.libero) : null, t: tavolaScritta(m), av: avanzoScritto(m, gi, mi)};
       } else {
         const t = tavolaScritta(m);
         if(nvStabile(c.t || null) !== nvStabile(t)) c.t = t;
+        const av = avanzoScritto(m, gi, mi, c.av);
+        if(nvStabile(c.av || 0) !== nvStabile(av)) c.av = av;
       }
     });
   });
@@ -11581,8 +11858,8 @@ function pubblicaInsieme(){
 
 /* Prima di generare: i pasti insieme gia scelti entrano come piatti fissi
    in quelle caselle, e il resto della giornata si bilancia sapendo che
-   cosa c'e. Nessun pasto insieme fa da fonte di avanzi: e cucinato per
-   tutti, e la spesa lo conta nella lista comune. */
+   cosa c'e. Un pasto insieme puo essere cucinato in piu e tornare domani,
+   o essere un avanzo (28 dicembre): la spesa conta ogni pasto da se. */
 function aggiungiPastiInComune(cfg){
   if(!insiemeAttivo()) return;
   const pasti = S.insieme.pasti || {};
@@ -11596,142 +11873,23 @@ function aggiungiPastiInComune(cfg){
       cfg.includiDove[c.rid] = (cfg.includiDove[c.rid] || []).concat([cella]);
     }
   });
-  /* tutte le caselle insieme del periodo, scelte o no */
-  const d0 = S.inizio || oggiISO();
-  for(let i = 0; i < 31; i++){
-    const d = new Date(d0 + 'T12:00:00'); d.setDate(d.getDate() + i);
-    const iso = isoDi(d);
-    SLOT_ORD.forEach(sl => { if(insiemeA(iso, sl)) cfg.cucinaSolo.push({data: iso, slot: sl}); });
-  }
+}
+/* RIFARE ANCHE I PASTI INSIEME, o tenerli. Il generatore tiene quelli gia
+   scelti: serve a chi crea il suo piano dopo l'altro. Chi rifa il piano
+   invece vuole piatti nuovi anche li, e cambiano per tutti e due. */
+function dimenticaPastiInsieme(){
+  if(!insiemeAttivo() || !S.insieme.pasti) return;
+  const da = inizioPiano();
+  Object.keys(S.insieme.pasti).forEach(k => { if(k.split('|')[0] >= da) delete S.insieme.pasti[k]; });
+}
+/* ci sono pasti insieme gia scelti e altri per conto mio: la domanda ha senso */
+function siPuoTenereInsieme(){
+  if(!insiemeAttivo() || !S.piano) return false;
+  const m = S.piano.giorni.reduce((a, g) => a.concat(g.pasti), []).filter(x => !x.off);
+  return m.some(x => x.insieme) && m.some(x => !x.insieme);
 }
 /* nome di prima, chiamato dal generatore */
 function riallineaComuni(){ return riallineaInsieme(true); }
-
-/* ---------- LA PAGINA "DA SOLO O INSIEME" ---------- */
-
-const GIORNI_SETT = [1, 2, 3, 4, 5, 6, 0];
-let BOZZA_INS = null;
-
-function apriInsieme(){
-  const ins = S.insieme || {};
-  BOZZA_INS = {
-    membri: (ins.membri && ins.membri.length ? ins.membri.slice() : [S.attivo]).filter(Boolean),
-    regola: ins.regola ? copia(ins.regola) : {da: {dow: 3, slot: 'cena'}, a: {dow: 0, slot: 'pranzo'}},
-    senzaRegola: !!(ins.membri && ins.membri.length && !ins.regola)
-  };
-  if(BOZZA_INS.membri.indexOf(S.attivo) < 0) BOZZA_INS.membri.unshift(S.attivo);
-  mostraInsieme();
-}
-
-function testoRegola(r){
-  if(!r) return 'nessun giorno fisso: decidi pasto per pasto';
-  const sl = id => (SLOTS.find(x => x.id === id) || {l: id}).l.toLowerCase();
-  return 'da ' + GIORNI[r.da.dow].toLowerCase() + ' a ' + sl(r.da.slot) +
-         ' a ' + GIORNI[r.a.dow].toLowerCase() + ' a ' + sl(r.a.slot);
-}
-
-function mostraInsieme(){
-  const b = BOZZA_INS;
-  const altri = S.profili.filter(p => p.id !== S.attivo);
-  const selGiorno = (quale) => '<select class="ins-sel" onchange="BOZZA_INS.regola.' + quale + '.dow=+this.value;mostraInsieme()">' +
-    GIORNI_SETT.map(d => '<option value="' + d + '"' + (b.regola[quale].dow === d ? ' selected' : '') + '>' +
-      esc(GIORNI[d]) + '</option>').join('') + '</select>';
-  const selPasto = (quale) => '<select class="ins-sel" onchange="BOZZA_INS.regola.' + quale + '.slot=this.value;mostraInsieme()">' +
-    SLOTS.filter(s => ['colazione', 'pranzo', 'cena'].indexOf(s.id) >= 0 || b.regola[quale].slot === s.id)
-      .map(s => '<option value="' + s.id + '"' + (b.regola[quale].slot === s.id ? ' selected' : '') + '>' +
-      esc(s.l.toLowerCase()) + '</option>').join('') + '</select>';
-
-  let h = '<div class="modal-h"><div><h2>Da solo o insieme</h2>' +
-    '<div class="small muted">Quando mangiate insieme e quando ognuno per conto suo</div></div>' +
-    '<button class="icon-btn" data-close>✕</button></div>';
-
-  if(!altri.length){
-    h += '<div class="card"><p class="small" style="margin:0">Per mangiare insieme serve almeno un altro profilo. ' +
-      'Chi si aggiunge, dal suo telefono, si collega e crea il suo: poi torna qui.</p></div>';
-    modale(h); return;
-  }
-
-  h += '<div class="card"><h3 style="margin:0 0 8px">Con chi</h3>';
-  altri.forEach(p=>{
-    const on = b.membri.indexOf(p.id) >= 0;
-    h += '<label class="row between ins-riga"><span>' + esc(p.nome) + '</span>' +
-      '<input type="checkbox" ' + (on ? 'checked' : '') + ' onchange="insiemeMembro(' +
-      JSON.stringify(p.id).replace(/"/g, "'") + ',this.checked)"></label>';
-  });
-  h += '</div>';
-
-  if(b.membri.length >= 2){
-    h += '<div class="card"><h3 style="margin:0 0 4px">Di solito siete insieme</h3>';
-    if(b.senzaRegola){
-      h += '<p class="small muted" style="margin:0 0 10px">Nessun giorno fisso: nel piano tocchi i pasti che fate insieme.</p>' +
-        '<button class="btn ghost full" onclick="BOZZA_INS.senzaRegola=false;mostraInsieme()">Imposta dei giorni fissi</button>';
-    } else {
-      h += '<p class="small muted" style="margin:0 0 10px">Ogni settimana, dal primo pasto all\'ultimo compresi.</p>' +
-        '<div class="ins-regola"><span>Dal</span>' + selGiorno('da') + '<span>a</span>' + selPasto('da') + '</div>' +
-        '<div class="ins-regola"><span>al</span>' + selGiorno('a') + '<span>a</span>' + selPasto('a') + '</div>' +
-        '<div class="note small" style="margin-top:10px">Insieme ' + esc(testoRegola(b.regola)) + '; il resto da soli. ' +
-        'Le eccezioni si toccano sul pasto, nel piano.</div>' +
-        '<div style="height:8px"></div><button class="link-btn" onclick="BOZZA_INS.senzaRegola=true;mostraInsieme()">Niente giorni fissi</button>';
-    }
-    h += '</div>';
-    h += '<div class="card ins-spiega"><p class="small" style="margin:0">Ognuno ha il suo piano e la sua dispensa. ' +
-      'Nei pasti insieme il piatto è uno solo: lo vedete tutti e due, ognuno con le sue porzioni, e chiunque lo cambi lo cambia per tutti. ' +
-      'La spesa si divide in <b>Insieme</b>, una lista sola che si spunta in due, e <b>Solo io</b>.</p></div>';
-  }
-
-  h += '<button class="btn full" onclick="salvaInsieme()">' + (b.membri.length >= 2 ? 'Salva' : 'Mangio da solo') + '</button>';
-  if(S.insieme && S.insieme.membri && S.insieme.membri.length >= 2)
-    h += '<div style="height:8px"></div><button class="btn ghost full" onclick="BOZZA_INS.membri=[S.attivo];salvaInsieme()">' +
-      'Non mangiamo più insieme</button>';
-  modale(h);
-}
-
-function insiemeMembro(id, on){
-  const i = BOZZA_INS.membri.indexOf(id);
-  if(on && i < 0) BOZZA_INS.membri.push(id);
-  if(!on && i >= 0) BOZZA_INS.membri.splice(i, 1);
-  mostraInsieme();
-}
-
-function salvaInsieme(){
-  const b = BOZZA_INS;
-  const prima = insiemeAttivo();
-  riponiSpazio();
-  /* chi accende "insieme" si tiene il piano di casa */
-  if(!prima && b.membri.length >= 2 && S.attivo){
-    if(!S.spazi[S.attivo]){ S.spazi[S.attivo] = copia(S.spazi[S._spazioCaricato]); S._spazioCaricato = S.attivo; }
-  }
-  const vecchio = S.insieme || {};
-  S.insieme = {
-    membri: b.membri.length >= 2 ? b.membri.slice() : [],
-    regola: b.senzaRegola ? null : copia(b.regola),
-    eccezioni: vecchio.eccezioni || {},
-    pasti: vecchio.pasti || {}
-  };
-  /* spegnendo, il piano di chi spegne torna a essere quello di casa */
-  if(prima && !insiemeAttivo()){ S.spazi.casa = copia(S.spazi[S._spazioCaricato]); delete S.spazi.casa._di; }
-  allineaSpazioAttivo();
-  chiudi();
-  salva(); render();
-  toast(insiemeAttivo() ? 'Fatto: insieme ' + testoRegola(S.insieme.regola) : 'Un piano solo, come prima');
-}
-
-/* Il vecchio interruttore "un piano a testa" porta qui */
-function togglePianiSeparati(){ apriInsieme(); }
-
-/* Il riquadro in cima al piano: com'e la settimana, e come cambiarla. */
-function bloccoInsieme(){
-  if(S.profili.length < 2) return '';
-  if(!insiemeAttivo()){
-    return '<div class="card ins-cima"><div class="row between"><div class="small"><b>Mangiate insieme in certi giorni?</b><br>' +
-      '<span class="muted">Imposta quando: piani, spesa e dispense si dividono da soli.</span></div>' +
-      '<button class="btn ghost" onclick="apriInsieme()">Imposta</button></div></div>';
-  }
-  const nomi = altriInsieme().map(p => p.nome);
-  return '<div class="card ins-cima"><div class="row between"><div class="small"><b>Insieme a ' + esc(unisci(nomi)) + '</b> ' +
-    '<span class="muted">' + esc(testoRegola(S.insieme.regola)) + '</span></div>' +
-    '<button class="btn ghost" onclick="apriInsieme()">Cambia</button></div></div>';
-}
 
 /* ---------- LA SPESA IN TRE ---------- */
 
@@ -11872,13 +12030,6 @@ const CIBI_COMUNI = [
   ['peperoni', 'Peperoni']
 ];
 
-const DISPENSA_COMUNE = [
-  ['ceci_secchi', 'Ceci', 300], ['lenticchie_secche', 'Lenticchie', 300],
-  ['fagioli_borlotti_secchi', 'Fagioli', 300], ['tofu', 'Tofu', 200],
-  ['pasta_semola', 'Pasta', 500], ['riso_integrale', 'Riso', 500],
-  ['quinoa', 'Quinoa', 250], ['cous_cous', 'Couscous', 250]
-];
-
 /* I pasti su cui si puo dire qualcosa. Gli spuntini hanno una domanda
    loro, quindi qui restano i tre che si cucinano. */
 const SLOT_DOMANDE = [
@@ -11948,7 +12099,29 @@ function dettDi(qk, ok){
 function scriviRisposte(qk, v){
   if(!S.risposte) S.risposte = {};
   S.risposte[qk] = v;
+  /* queste due si leggono anche fuori dal generatore (i cambi proposti) */
+  if(qk === 'spesa') S.budget = v.some(x => x.k === 'poco');
+  if(qk === 'asporto') S.asporto = v.some(x => x.k === 'si');
   salva();
+}
+
+/* LE SCELTE CHE STAVANO ANCHE ALTROVE (28 dicembre). Spuntini e piatto solo
+   si accendevano anche dalla finestra del piano, spesa contenuta e pranzo da
+   portare anche dal profilo: chi le aveva accese di la le ritrova qui come
+   risposte. Le allergie fanno il giro contrario: sono della persona, e
+   vanno nel suo profilo. Le scorte si dicono solo in Dispensa. */
+const SCELTE_UNICHE = [['spesa', 'poco', () => S.budget], ['asporto', 'si', () => S.asporto],
+  ['spuntini', 'no', () => S.spuntini === false], ['quanti', 'uno', () => S.piattoUnico]];
+function unisciScelte(){
+  const r = S.risposte = S.risposte || {}; let cambiato = false;
+  SCELTE_UNICHE.forEach(([qk, ok, acceso]) => { if(r[qk] === undefined && acceso()){ r[qk] = [{k: ok}]; cambiato = true; } });
+  const io = r.allergie && r.allergie.length ? pianoPer() : null;
+  if(io){
+    io.escludi = uniciDi((io.escludi || []).concat(risposte('allergie').map(x => x.k).filter(k => ESCLUSIONI[k] && !ESCLUSIONI_VIETATE[k])));
+    delete r.allergie; cambiato = true;
+  } else if(r.allergie && !r.allergie.length) delete r.allergie;
+  ['dispensa', 'casa'].forEach(k => { if(r[k]){ delete r[k]; cambiato = true; } });
+  return cambiato;
 }
 
 function rispondi(qk, ok){
@@ -11992,34 +12165,11 @@ function dettTesto(qk, ok, campo, el){
 
 /* ---------- LE DOMANDE ---------- */
 function DOMANDE(){
-  /* chi e "insieme" (spazi.js) non si offre come ospite: i pasti
-     insieme hanno gia la loro regola, e due strade per la stessa cosa
-     contavano Elena due volte */
-  const insieme = typeof membriInsieme === 'function' && insiemeAttivo() ? membriInsieme() : [];
-  const altri = (S.profili || []).filter(pr =>
-    pr.id !== (profiloAttivo() || {}).id && !pr.nascosto && insieme.indexOf(pr.id) < 0);
   return [
-  /* La prima domanda e su chi c'e, perche cambia le dosi di tutto il
-     resto: un piano per due non e un piano per uno moltiplicato. */
-  {
-    k: 'casa', t: 'Oltre a te, questa settimana c’è qualcun altro a casa?',
-    d: altri.length
-      ? 'Chi tocchi mangia con te. Poi segna sul calendario i pasti in cui c’è: le dosi si dividono sul suo fabbisogno, non sul tuo.'
-      : 'Per dividere le dosi serve un profilo a testa. Aggiungili da Profilo e torna qui.',
-    multi: true,
-    /* Prima si sceglievano i giorni e i pasti separatamente, e voleva
-       dire la stessa cosa per tutti i giorni: "mercoledi e domenica, a
-       pranzo e cena" sono quattro pasti, ma lei mercoledi c'e solo a
-       cena e domenica solo a colazione e pranzo. Le due risposte
-       incrociate non sapevano dirlo. La griglia si. */
-    opz: altri.map(pr => ({
-      k: pr.id, l: pr.nome, dett: ['calpasti'],
-      dir: e => [{tipo:'con_me',
-                  dati:{id: pr.id, celle: celleDi(e, 'cal')},
-                  eti: pr.nome + ' con te' +
-                       (celleDi(e,'cal').length ? descriviCelle(e,'cal') : ', a tutti i pasti')}]
-    }))
-  },
+  /* La prima domanda e su chi c'e, perche cambia le dosi di tutto il resto.
+     Non e una risposta come le altre: scrive la settimana tipo (S.insieme,
+     spazi.js), vale subito e resta anche ricominciando da capo. */
+  {k: 'casa', t: 'Chi mangia con te?', persone: true, opz: []},
   {
     k: 'durata', t: 'Per quanti giorni?', multi: false, obbl: true,
     opz: [1, 2, 3, 4, 5, 7, 14].map(n => ({
@@ -12295,18 +12445,8 @@ function DOMANDE(){
     ]
   },
   {
-    k: 'allergie', t: 'Allergie o intolleranze?',
-    d: 'È l’unico filtro che esclude davvero. Il glutine non si può togliere: il ricettario è costruito su pasta, pane, farro e couscous.',
-    multi: true,
-    opz: Object.keys(ESCLUSIONI).filter(k => !ESCLUSIONI_VIETATE[k]).map(k => ({
-      k: k, l: ESCLUSIONI[k],
-      dir:()=>[{tipo:'escludi_tag', dati:{tag:k},
-                eti:'Escludi ' + ESCLUSIONI[k].toLowerCase()}]
-    }))
-  },
-  {
     k: 'nonpiace', t: 'C’è qualcosa che proprio non ti piace?',
-    d: 'Se non è in elenco, scrivilo in «Altro»: lo cerco nella tabella degli alimenti.',
+    d: 'Se non è in elenco, scrivilo in «Altro»: lo cerco nella tabella degli alimenti. Le allergie stanno nel tuo profilo, e valgono sempre.',
     multi: true,
     opz: CIBI_COMUNI.filter(([id]) => F_BY_ID[id]).map(([id, nome]) => ({
       k: id, l: nome,
@@ -12331,21 +12471,6 @@ function DOMANDE(){
     })).concat([
       {k:'fritti', l:'Niente fritti',
        dir:()=>[{tipo:'escludi_frittura', dati:{}, eti:'Niente fritture'}]}
-    ])
-  },
-  {
-    k: 'dispensa', t: 'Hai qualcosa da finire?',
-    d: 'Quello che tocchi viene usato per primo, e la spesa lo scala.',
-    multi: true,
-    opz: DISPENSA_COMUNE.filter(([id]) => F_BY_ID[id]).map(([id, nome, gr]) => ({
-      k: id, l: nome + ' (' + gr + ' g)',
-      dir:()=>[{tipo:'dispensa', dati:{foodId:id, grammi:gr},
-                eti:nome + ' in casa: ' + gr + ' g'}]
-    })).concat([
-      {k:'altro', l:'Altro…', dett:['t'],
-       dir: e => cercaAlimentiTesto(e.t || '').map(id => ({
-         tipo:'dispensa', dati:{foodId:id, grammi:250},
-         eti:(F_BY_ID[id].n || '') + ' in casa: 250 g'}))}
     ])
   },
   {
@@ -12553,14 +12678,11 @@ function dettagliHtml(qk, o, e){
         <span class="dett-q">${dateDi(e,'cal').length ? '' : '· tutti'}</span></div>` +
         htmlCalendario(qk, o.k, e, {campo:'cal', soloGiorni:true}) + `</div>`;
     }
-    if(tipo === 'cal' || tipo === 'calpasti'){
-      /* Chi sta a casa con te fa anche gli spuntini: tenerli fuori dalla
-         griglia voleva dire che la sua merenda non entrava nel conto, e
-         le dosi degli spuntini restavano per uno solo. */
+    if(tipo === 'cal'){
       h += `<div class="dett"><div class="dett-l">Quando, pasto per pasto
         <span class="dett-q">${celleDi(e,'cal').length ? '' : '· sempre'}</span></div>` +
         htmlCalendario(qk, o.k, e,
-          {campo:'cal', slots: tipo === 'calpasti' ? SLOT_TUTTI : SLOT_DOMANDE}) + `</div>`;
+          {campo:'cal', slots: SLOT_DOMANDE}) + `</div>`;
     }
     if(tipo === 'calospiti'){
       h += `<div class="dett"><div class="dett-l">Quanti, pasto per pasto
@@ -12828,6 +12950,44 @@ function togliCibo(qk, ok, id){
   render();
 }
 
+/* CHI MANGIA CON TE: una persona per riga; accesa, la settimana tipo da
+   toccare. Le colonne sono i cinque pasti, le righe i giorni. */
+function htmlChiMangia(){
+  const altri = profiliVisibili().filter(p => p.id !== S.attivo), dentro = insiemeAttivo() ? membriInsieme() : [], detto = [];
+  let h = '';
+  if(!altri.length)
+    h += `<p class="dom-d">Per ora ci sei solo tu. Chi mangia con te ha bisogno di un suo profilo: le dosi sono le sue, non le tue.</p>
+      <button class="btn sm ghost" onclick="apriProfilo(null)">Aggiungi una persona</button>`;
+  altri.forEach(p => {
+    const on = dentro.indexOf(p.id) >= 0;
+    h += `<button class="opz opz-riga${on ? ' on' : ''}" aria-pressed="${on}" onclick="metteInsieme('${p.id}',${!on});salva();render()">
+      <span class="opz-sp">${on ? SG.si : ''}</span><span class="opz-t">${esc(p.nome)}</span></button>`;
+    if(!on) return;
+    detto.push(p.nome + ', ' + descriviInsieme(p.id));
+    h += `<div class="dett-box"><div class="dett"><div class="dett-l">Quando c’è, ogni settimana</div>${htmlSettimana(p.id)}
+      <p class="cal-leg">Tocca un pasto, o il giorno per tutta la giornata. Vale subito. Se un giorno va diversamente, tocca i cerchi sotto quel pasto nel Piano.</p></div></div>`;
+  });
+  /* gli ospiti col nome messi con la strada di prima */
+  (S.ospiti || []).forEach((o, i) => {
+    detto.push(o.nome);
+    h += `<div class="list-item"><div class="li-name">${esc(o.nome)}<div class="xsmall muted">ospite</div></div>
+      <button class="btn sm ghost" onclick="S.ospiti.splice(${i},1);salva();render()">Togli</button></div>`;
+  });
+  return {h, risp: detto.join('; ')};
+}
+function htmlSettimana(pid){
+  let h = '<div class="cal cal-fitta"><div class="cal-r cal-cap"><div class="cal-g"></div>' +
+    SLOT_TUTTI.map(s => '<div class="cal-c">' + esc(s.l.slice(0, 3)) + '</div>').join('') + '</div>';
+  [1, 2, 3, 4, 5, 6, 0].forEach(d => {
+    h += `<div class="cal-r"><button class="cal-g" onclick="event.stopPropagation();settimanaInsieme('${pid}',${d});salva();render()">${esc(GIORNI[d])}</button>` +
+      SLOT_TUTTI.map(s => {
+        const on = eConMe(tavolaSettimana(d, s.id), pid);
+        return `<button class="cal-c${on ? ' on' : ''}" aria-pressed="${on}" aria-label="${esc(GIORNI[d])}, ${esc(s.l.toLowerCase())}" onclick="event.stopPropagation();settimanaInsieme('${pid}',${d},'${s.id}');salva();render()">${on ? '✓' : ''}</button>`;
+      }).join('') + '</div>';
+  });
+  return h + '</div>';
+}
+
 function renderDomande(){
   const v = $('#v-domande');
   if(!v) return;
@@ -12856,7 +13016,10 @@ function renderDomande(){
     /* UNA DOMANDA-ELENCO: le voci si aggiungono, non si scelgono fra
        opzioni fisse. Serve per i piatti che vuoi per forza, che possono
        essere piu d'uno, ognuno col suo numero di volte. */
-    if(dom.lista){
+    if(dom.persone){
+      const q = htmlChiMangia();
+      dentro = q.h; risp = q.risp;
+    } else if(dom.lista){
       const nomi = [];
       risposte(dom.k).forEach(e=>{
         const r = R_BY_ID[e.k];
@@ -12917,6 +13080,8 @@ function renderDomande(){
       ${esc(manca.join(', ').toLowerCase())}.</p>`;
   h += `<button class="btn primary w"${manca.length ? ' disabled' : ''}
       onclick="costruisciDaDomande()">Costruisci il piano</button>`;
+  if(siPuoTenereInsieme())
+    h += `<button class="btn ghost sm w" style="margin-top:9px"${manca.length ? ' disabled' : ''} onclick="costruisciDaDomande(true)">Costruisci solo i miei pasti</button>`;
   if(dir.length)
     h += `<button class="btn ghost sm w" style="margin-top:9px"
       onclick="azzeraRisposte()">Ricomincia da capo</button>`;
@@ -12926,8 +13091,10 @@ function renderDomande(){
   v.innerHTML = h;
 }
 
-function costruisciDaDomande(){
+function costruisciDaDomande(tieni){
   if(rispostaObbligatoriaMancante().length){ toast('Manca una risposta'); return; }
+  /* al primo piano, i pasti insieme che l'altro ha gia scelto restano */
+  if(S.piano && !tieni) dimenticaPastiInsieme();
   const cfg = applicaDirettive(tutteLeDirettive());
   if(!generaConIstruzioni(cfg)){ toast('Non sono riuscito a costruire il piano'); return; }
   S.piano.daIstruzioni = true;
@@ -12937,7 +13104,9 @@ function costruisciDaDomande(){
 }
 
 function azzeraRisposte(){
-  S.risposte = {};
+  /* vuote, non assenti: unisciScelte non deve rimetterle */
+  S.risposte = {spesa: [], asporto: [], spuntini: [], quanti: []};
+  S.budget = S.asporto = false;
   salva(); render();
   toast('Risposte azzerate');
 }
@@ -13185,7 +13354,7 @@ function giaOggi(gi, mi){
     .filter((m, i) => i !== mi && m.rid).map(m => m.rid));
   /* un pasto insieme lo mangia anche l'altro: niente che abbia gia nel suo
      piano a un altro pasto di quel giorno (23 dicembre) */
-  if(g.pasti[mi] && g.pasti[mi].insieme && S.spazi) altriInsieme().forEach(p => {
+  if(g.pasti[mi] && g.pasti[mi].insieme && S.spazi) altriInsieme(g.data, g.pasti[mi].slot).forEach(p => {
     const pl = S.spazi[p.id] && S.spazi[p.id].piano, g2 = pl && (pl.giorni || []).find(x => x.data === g.data);
     if(g2) g2.pasti.forEach(x => { if(x.rid && !x.off && x.slot !== g.pasti[mi].slot) out.add(x.rid); });
   });
@@ -14395,7 +14564,7 @@ function presenteA(o, dow, slot, data){
 }
 
 /* Chi c'è a quel pasto. Tu ci sei sempre: è il tuo piano. */
-/* Chi e in "Da solo o insieme" non siede piu a tavola come ospite: il
+/* Chi mangia "insieme" (spazi.js) non siede anche a tavola come ospite: il
    vecchio "Mangia con me" lo metteva in S.ospiti, e con "insieme" acceso
    restava a tavola anche nei pasti da soli (6 dicembre: toccando la E il
    pasto diventava "da soli" ma Elena restava nel piatto). */
@@ -14418,7 +14587,7 @@ function tavolaA(dow, slot, data){
   const base = pianoPer();
   if(!base) return [];
   /* nei pasti "insieme" (spazi.js) a tavola ci sono anche gli altri */
-  const ins = (typeof insiemeA === 'function' && data && insiemeA(data, slot)) ? altriInsieme() : [];
+  const ins = data ? altriInsieme(data, slot) : [];
   return [base].concat(ins, ospitiVivi().filter(o => !ospiteVecchio(o) && o.id !== base.id &&
     presenteA(o, dow, slot, data) && !ins.some(x => x.id === o.id)));
 }
@@ -14428,7 +14597,7 @@ function tavolaA(dow, slot, data){
 function tavolaDi(dow, data){
   const base = pianoPer();
   if(!base) return [];
-  const ins = (typeof insiemeA === 'function' && data && SLOT_ORD.some(sl => insiemeA(data, sl))) ? altriInsieme() : [];
+  const ins = data ? altriInsieme().filter(p => SLOT_ORD.some(sl => altriInsieme(data, sl).indexOf(p) >= 0)) : [];
   return [base].concat(ins, ospitiVivi().filter(o => !ospiteVecchio(o) && o.id !== base.id &&
     SLOT_ORD.some(sl => presenteA(o, dow, sl, data)) && !ins.some(x => x.id === o.id)));
 }
@@ -14610,144 +14779,15 @@ function scrittoPiccolo(n){
   return ['zero','uno','due','tre','quattro','cinque','sei','sette','otto','nove','dieci'][n] || String(n);
 }
 
-/* ---------- i giorni in cui c'è ---------- */
-const GIORNI_CORTI = ['dom','lun','mar','mer','gio','ven','sab'];
-/* lunedì per primo: è come si legge una settimana, non come la numera il
-   browser */
-const ORDINE_DOW = [1, 2, 3, 4, 5, 6, 0];
-
-/* I giorni in cui quella persona c'e davvero, al netto di come l'hai
-   detto: una finestra al pasto ("da mercoledi a cena fino a domenica a
-   pranzo") copre certi giorni e non altri, e il selettore deve mostrare
-   quelli. Prima li accendeva tutti e sette, perche guardava solo
-   o.giorni — che con una finestra e vuoto. Sopra c'era scritto "da mer a
-   cena fino a dom a pranzo" e sotto le sette pastiglie dicevano il
-   contrario, nella stessa scheda. */
-function giorniPresenti(o){
-  return ORDINE_DOW.filter(d => SLOT_ORD.some(sl => presenteA(o, d, sl)));
-}
-
-function toggleGiornoTavola(i, dow){
-  const o = (S.ospiti || [])[i];
-  if(!o) return;
-  /* Toccare un giorno su una finestra al pasto la trasforma in giornate
-     intere: la precisione del pasto non si puo tenere e cambiare giorno
-     allo stesso tempo, e tenerla di nascosto farebbe un selettore che
-     non corrisponde al piano. Si dice, e si procede. */
-  const avevaFinestra = !!(o.da && o.a);
-  if(avevaFinestra){
-    o.giorni = giorniPresenti(o);
-    o.da = null; o.a = null;
-  }
-  if(!o.giorni || !o.giorni.length) o.giorni = ORDINE_DOW.slice();
-  const k = o.giorni.indexOf(dow);
-  if(k >= 0) o.giorni.splice(k, 1); else o.giorni.push(dow);
-  /* tutti i giorni segnati equivale a non averne segnato nessuno */
-  if(o.giorni.length === 7) o.giorni = null;
-  salva();
-  if(avevaFinestra)
-    toast('Ora ' + o.nome + ' c\'è per giornate intere, non piu da un pasto a un altro');
-  /* il selettore vive in due posti: nella scheda del profilo e nella
-     finestra della tavola. Si ridisegna quella aperta, non l'altra. */
-  if(document.querySelector('#modal.on')) apriOspiti();
-  render();
-}
-
-function giorniTavola(o){
-  if(o.da && o.a)
-    return 'da ' + GIORNI_CORTI[o.da.dow] + ' a ' + etichettaSlot(o.da.slot) +
-           ' fino a ' + GIORNI_CORTI[o.a.dow] + ' a ' + etichettaSlot(o.a.slot);
-  if(!o.giorni || !o.giorni.length) return 'tutti i giorni';
-  return ORDINE_DOW.filter(d => o.giorni.indexOf(d) >= 0)
-    .map(d => GIORNI_CORTI[d]).join(' ');
-}
-
-function selettoreGiorni(o, i){
-  const presenti = giorniPresenti(o);
-  let h = `<div class="tag-sel" style="margin-top:8px">`;
-  ORDINE_DOW.forEach(d=>{
-    const dentro = presenti.indexOf(d) >= 0;
-    h += `<button class="${dentro ? 'on' : ''}" style="padding:5px 10px;font-size:12px"
-      onclick="toggleGiornoTavola(${i},${d})">${GIORNI_CORTI[d]}</button>`;
-  });
-  return h + `</div>`;
-}
-
-/* Per chi è questa spesa, detto come sta davvero: "Giuseppe e Elena" se
-   c'è sempre, "Elena 4 giorni" se c'è solo in parte. */
-function descriviTavola(){
-  const altri = S.ospiti || [];
-  if(!altri.length) return 'solo tu';
-  const quanti = g => (!g || !g.length) ? 7 : g.length;
-  const pezzi = altri.map(o=>{
-    const n = quanti(o.giorni);
-    return o.nome + (n === 7 ? '' : ' ' + n + (n === 1 ? ' giorno' : ' giorni'));
-  });
-  const io = (profiloAttivo() || {}).nome || 'tu';
-  return unisci([io].concat(pezzi));
-}
-
-/* Gli altri soltanto, senza chi fa il piano: serve dove il nome di chi
-   fa il piano e gia scritto sopra, come nella testata del foglio. Prima
-   si tagliava via il prefisso con una sostituzione sul testo — e
-   funzionava finche il prefisso era "tu e". */
+/* Chi mangia con te, in parole, per il foglio stampato: chi ha un profilo
+   ("insieme", spazi.js) e gli ospiti col nome. */
 function descriviAltriATavola(){
-  const altri = S.ospiti || [];
-  if(!altri.length) return '';
-  const quanti = g => (!g || !g.length) ? 7 : g.length;
-  return altri.map(o=>{
-    const n = quanti(o.giorni);
-    return o.nome + (n === 7 ? '' : ' ' + n + (n === 1 ? ' giorno' : ' giorni'));
-  }).join(', ');
+  return unisci(altriInsieme().map(p => p.nome + (descriviInsieme(p.id) === 'sempre' ? '' : ' (' + descriviInsieme(p.id) + ')'))
+    .concat((S.ospiti || []).map(o => o.nome)));
 }
-
-/* ---------- metterla a tavola dalla scheda del profilo ----------
-   Il comando stava dietro un'icona nella barra in alto, con scritto
-   "ospiti": nessuno lo trovava, e "ospite" è la parola sbagliata per chi
-   vive con te metà settimana. Sta dove uno va a cercarlo, cioè accanto al
-   profilo di quella persona. */
-function aTavolaCon(id){
-  return (S.ospiti || []).some(o => o.id === id);
-}
-function indiceATavola(id){
-  return (S.ospiti || []).findIndex(o => o.id === id);
-}
-
-function mettiATavola(id){
-  const p = S.profili.find(x => x.id === id);
-  if(!p || aTavolaCon(id)) return;
-  S.ospiti = (S.ospiti || []).concat([JSON.parse(JSON.stringify(p))]);
-  salva(); render();
-  toast(p.nome + ' mangia con te');
-}
-function togliDaTavola(id){
-  const i = indiceATavola(id);
-  if(i < 0) return;
-  const nome = S.ospiti[i].nome;
-  S.ospiti.splice(i, 1);
-  salva(); render();
-  toast(nome + ' non è più a tavola');
-}
-
-/* Il riquadro dentro la scheda del profilo: o l'invito a metterla a
-   tavola, o i giorni in cui c'è. */
-function bloccoMangiaConMe(p){
-  /* "Mangia con me" non c'e piu (6 dicembre): chi mangia con chi si
-     sceglie in UN posto solo, nel Piano ("Da solo o insieme" e le
-     iniziali sui pasti). Qui resta una riga che ci porta. Chi era stato
-     messo a tavola con la strada vecchia si puo togliere. */
-  const i = indiceATavola(p.id);
-  const membro = insiemeAttivo() && (S.insieme.membri || []).indexOf(p.id) >= 0;
-  let h = `<div class="row between" style="gap:10px;margin-top:13px;align-items:center">
-      <div class="xsmall muted" style="flex:1">${membro
-        ? 'Mangiate insieme nei giorni scelti nel Piano.'
-        : 'Mangiate insieme in certi giorni?'}</div>
-      <button class="btn sm ghost" style="flex:none" onclick="vai('piano');apriInsieme()">${membro ? 'Cambia i giorni' : 'Imposta'}</button></div>`;
-  if(i >= 0)
-    h += `<div class="note small" style="margin-top:10px">È ancora a tavola con il modo di prima,
-      che conta le dosi due volte insieme a «Da solo o insieme».
-      <button class="btn sm" style="margin-top:8px" onclick="togliDaTavola('${p.id}')">Togli</button></div>`;
-  return h;
+function descriviTavola(){
+  const altri = descriviAltriATavola(), io = (profiloAttivo() || {}).nome || 'tu';
+  return altri ? io + ' e ' + altri : 'solo tu';
 }
 
 /* ==========================================================
@@ -15416,15 +15456,6 @@ function spintaPreferenze(r, dow, slotId){
   return s;
 }
 
-/* Il riassunto in parole, per la scheda del profilo e per il riquadro
-   di "Ho capito così". */
-function descriviPreferenze(){
-  const v = [];
-  if(S.budget) v.push('spesa contenuta');
-  if(S.asporto) v.push('pranzo da portare');
-  return v.length ? v.join(' · ') : 'Nessuna';
-}
-
 /* ==========================================================
    LA MODIFICA DEL PROFILO, COME LA FA PLANTER
 
@@ -15496,7 +15527,6 @@ function righeProfilo(p){
     ['goal',     goal.l,                              'Modifica obiettivo'],
     ['appetito', parolaAppetito(barraDi(p)),          'Modifica porzione'],
     ['escludi',  esc_.length ? esc_.join(', ') : 'Nessuna', 'Modifica allergie'],
-    ['prefer',   descriviPreferenze(),                'Preferenze piano'],
     ['integra',  descriviIntegratori(),               'Integratori che prendi']
   ];
 }
@@ -15637,14 +15667,6 @@ function toggleEsclusione(k){
   const i = v.indexOf(k);
   if(i >= 0) v.splice(i, 1); else v.push(k);
   apriCampo('escludi');
-}
-/* Le preferenze di piano non stanno sul profilo ma sullo stato: il
-   piano e uno solo. Si salvano subito, perche non hanno niente da
-   validare. */
-function togglePreferenza(k){
-  S[k] = !S[k];
-  salva();
-  apriCampo('prefer');
 }
 function spostaAppetito(d){
   if(!BOZZA) return;
@@ -15811,21 +15833,6 @@ const CAMPI_PROFILO = {
         <span class="opz-t">${esc(x.nome)}
           <span class="opz-d">${x.d}</span></span></button>`;
     }).join('')
-  },
-  prefer: {
-    testata: 'Preferenze piano', domanda: 'Come vuoi che sia il piano?',
-    spiega: 'Due scelte che cambiano quali piatti entrano. Si possono accendere e spegnere quando vuoi: il piano si rifà.',
-    corpo: () => `
-      <button class="opz${S.budget ? ' on' : ''}" onclick="togglePreferenza('budget')">
-        <span class="opz-t">Spesa contenuta
-          <span class="opz-d">Restano fuori i piatti costruiti su frutta secca,
-            cioccolato e prodotti pronti: ${RECIPES.filter(r=>costoRicetta(r)>VP_COSTO_CARO).length}
-            ricette su ${RECIPES.length}. La spesa cala di circa l'8%, ma i piatti
-            fra cui scegliere diventano meno della metà.</span></span></button>
-      <button class="opz${S.asporto ? ' on' : ''}" onclick="togglePreferenza('asporto')">
-        <span class="opz-t">Pranzo da portare
-          <span class="opz-d">Dal lunedì al venerdì a pranzo solo piatti che stanno in un
-            contenitore: niente zuppe e vellutate.</span></span></button>`
   }
 };
 
@@ -18299,42 +18306,31 @@ function rigaPasto(g, gi, m, mi){
 function miniatura(r){
   return '<span class="mini" aria-hidden="true">' + ftImmagine(fotoPiatto(r)) + '</span>';
 }
-/* LA FINESTRA DEL PIANO: le scelte che prima stavano in cima al piano.
-   Planter in cima ha solo la settimana: qui ci si arriva dall'icona in
-   alto a destra. */
+/* LA FINESTRA DEL PIANO: rifarlo, cambiarne le scelte, stamparlo. Fino al 28
+   dicembre qui si sceglievano di nuovo chi mangia, gli ospiti, gli spuntini,
+   i piatti e i giorni, le stesse cose di Su misura: ogni scelta sta in un
+   posto solo, e qui si legge com'e. */
+function riassuntoPiano(){
+  const gg = (S.piano && S.piano.giorni) || [], v = [];
+  if(gg.length) v.push((gg.length === 1 ? 'un giorno' : gg.length + ' giorni') + ' da ' + etichettaData(gg[0].data));
+  altriInsieme().forEach(p => v.push(p.nome + ' con te ' + descriviInsieme(p.id)));
+  if(S.spuntini === false) v.push('senza spuntini');
+  if(S.piattoUnico) v.push('un piatto solo per pasto');
+  return v;
+}
 function apriImpostazioniPiano(){
-  const insieme = S.profili.length > 1;
-  const n = S.piano ? S.piano.giorni.length : 7;
-  const nomi = insieme && insiemeAttivo() ? altriInsieme().map(p => p.nome) : [];
-  const h = `<div class="modal-h"><div><h2>Il piano</h2><div class="small muted">Le scelte valgono dal prossimo piano</div></div>
-    <button class="icon-btn" data-close>✕</button></div>
-    <div class="ric-tabs imp-g"><button class="${n === 14 ? '' : 'on'}" onclick="chiudi();generaEPiano(7)">7 giorni</button><button class="${n === 14 ? 'on' : ''}" onclick="chiudi();generaEPiano(14)">14 giorni</button></div>` +
+  modale(`<div class="modal-h"><div><h2>Il piano</h2><div class="small muted">${esc(riassuntoPiano().join(' · '))}</div></div>
+    <button class="icon-btn" data-close>✕</button></div>` +
     vgLista('', [
-      insieme ? vgRiga({ico: VI.persone, t: 'Da solo o insieme', d: nomi.length ? 'insieme a ' + esc(unisci(nomi)) + ' ' + esc(testoRegola(S.insieme.regola)) : 'mangiate insieme in certi giorni?', tocca: 'apriInsieme()'}) : '',
-      vgRiga({ico: VI.misura, t: 'Su misura', d: 'tempi, avanzi, piatti che vuoi', tocca: `chiudi();vai('domande')`}),
-      vgRiga({ico: SG.piu, t: 'Ospiti', d: 'chi viene a mangiare, e quando', tocca: 'apriOspiti()'}),
-      vgRiga({ico: VI.foglio, t: 'Stampa o PDF', tocca: 'apriStampa()'})]) + '<div style="height:12px"></div>' +
-    vgLista('', [
-      vgRiga({t: 'Spuntini', d: 'senza, la loro parte va a pranzo e cena', sw: S.spuntini !== false, tocca: 'S.spuntini=this.checked;salva()'}),
-      vgRiga({t: 'Un piatto solo per pasto', d: 'niente contorni: la verdura va nel piatto', sw: !!S.piattoUnico, tocca: 'S.piattoUnico=this.checked;salva()'})]) +
-    `<button class="btn full" style="margin-top:18px" onclick="chiudi();${S.piano && S.piano.daIstruzioni ? 'rigeneraDaIstruzioni()' : 'generaEPiano(' + n + ')'}">Rifai il piano</button>`;
-  modale(h);
+      vgRiga({ico: VI.misura, t: 'Cambia le scelte', d: 'in Su misura: giorni, chi mangia con te, tempi, piatti', tocca: `chiudi();vai('domande')`}),
+      vgRiga({ico: VI.foglio, t: 'Stampa o PDF', tocca: 'apriStampa()'})]) +
+    `<button class="btn full" style="margin-top:18px" onclick="chiudi();rifaiPiano()">Rifai il piano</button>` +
+    (siPuoTenereInsieme() ? `<div style="height:8px"></div><button class="btn ghost full" onclick="chiudi();rifaiPiano(true)">Rifai solo i miei pasti</button>
+      <p class="fg-nota">Rifacendo tutto, i piatti dei pasti insieme cambiano anche per ${esc(unisci(altriInsieme().map(p => p.nome)))}.</p>` : ''));
 }
 const SVG_SCAMBIA = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" ' +
   'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 8h13l-3-3"/><path d="M21 16H8l3 3"/></svg>';
-/* LE INIZIALI DI CHI MANGIA (6 dicembre, come i tondini di Planter).
-   Su ogni pasto un tondo per persona: pieno chi c'e, chiaro chi no. Si
-   vede a colpo d'occhio se un pasto e tuo, suo o di tutti e due, e
-   toccando l'iniziale dell'altro si cambia QUEL pasto (un'eccezione alla
-   regola della settimana, la stessa cosa del vecchio "da solo/insieme").
-   Le persone sono quelle di "Da solo o insieme": senza, nessun tondo. */
-function personeDelPiano(){
-  if(!insiemeAttivo()) return [];
-  const io = profiloAttivo();
-  const membri = (S.insieme.membri || []).map(id => S.profili.find(p => p.id === id)).filter(Boolean);
-  /* io per primo */
-  return membri.sort((a, b) => (a.id === (io || {}).id ? -1 : 0) - (b.id === (io || {}).id ? -1 : 0));
-}
+/* LE INIZIALI DI CHI MANGIA (6 dicembre): un tondo per persona. */
 function inizialiDi(persone){
   return persone.map(p => {
     const n = (p.nome || '?').trim();
@@ -18444,22 +18440,18 @@ function renderPiano(){
     el.innerHTML = '<div class="empty">' + icona + '<h2>Benvenuto in Vegian</h2>' + b + '</div>';
     return;
   }
-  /* COME PLANTER: in cima solo la settimana e i giorni. "Da solo o
-     insieme", 7 o 14 giorni, spuntini, PDF stanno nella finestra del piano
-     (l'icona in alto a destra, apriImpostazioniPiano). */
+  /* In cima solo la settimana e i giorni: le scelte stanno in Su misura. */
   let h = promemoriaCopia() + bloccoPesata();
   if(!S.piano || !S.piano.giorni.length){
-    h += `<div class="card" style="border-color:var(--accento)">
-      <h2>Dimmelo a parole</h2>
-      <p class="small muted" style="margin:7px 0 13px">Scrivi cosa hai in casa, quando mangi fuori,
-      se vuoi cucinare una volta per più giorni e chi viene a cena: costruisco io il resto.</p>
-      <button class="btn full" onclick="vai('domande')">Cucilo su misura</button></div>`;
-    h += `<div class="card"><h2>Oppure genera e basta</h2>
-      <p class="small muted" style="margin:7px 0 14px">Genero un menu bilanciato combinando i gruppi
-      alimentari: ogni piatto ha la sua dose per chi lo mangia, e il secondo piatto porta quello che manca al primo.</p>
-      <button class="btn full" onclick="generaEPiano(7)">Genera 7 giorni</button>
+    const a = pianoDegliAltri();
+    h += a ? `<div class="card" style="border-color:var(--accento)"><h2>Il tuo piano</h2>
+      <p class="small muted" style="margin:7px 0 13px">${esc(a.nome)} ha già il suo. Creo il tuo per gli stessi giorni: i piatti dei pasti insieme sono già scelti, gli altri li scelgo per te.</p>
+      <button class="btn full" onclick="creaIlMioPiano()">Crea il mio piano</button></div>`
+    : `<div class="card" style="border-color:var(--accento)"><h2>Il tuo primo piano</h2>
+      <p class="small muted" style="margin:7px 0 13px">Una settimana di pasti bilanciati, con le tue dosi. Se vuoi, prima dimmi com'è la tua settimana: chi mangia con te, quando sei fuori, quanto tempo hai.</p>
+      <button class="btn full" onclick="generaEPiano(7)">Crea il piano</button>
       <div style="height:8px"></div>
-      <button class="btn ghost full" onclick="generaEPiano(14)">Genera 14 giorni</button></div>`;
+      <button class="btn ghost full" onclick="vai('domande')">Prima rispondo a qualche domanda</button></div>`;
     el.innerHTML = h; return;
   }
 
@@ -18493,7 +18485,7 @@ function renderPiano(){
       L'app nel frattempo è cambiata: rifallo per applicare le correzioni,
       le quantità e la spesa si ricalcolano.
       <button class="btn sm" style="margin-top:9px"
-        onclick="${S.piano.daIstruzioni ? 'rigeneraDaIstruzioni()' : 'generaEPiano(' + S.piano.giorni.length + ')'}">Rifai il piano</button></div>`;
+        onclick="rifaiPiano()">Rifai il piano</button></div>`;
   }
 
   if(SALVATAGGIO_ROTTO)
@@ -18806,8 +18798,6 @@ function ripetiPasto(gi, mi, slotDomani){
   /* la pentola e una: l'olio alleggerito e la verdura in piu sono i suoi */
   if(mC.cond) mB.cond = mC.cond;
   if(mC.verd > 1) mB.verd = mC.verd;
-  /* un pasto insieme si cucina per tutti in quel momento, non e un avanzo */
-  if(mB.insieme || mC.insieme){ salva(); render(); toast(r.nome + ' anche domani a ' + etichettaSlot(slotDomani).toLowerCase()); return; }
   mB.avanzo = true;
   mB.avanzoDi = {dow: dowPiano(capo.gi), slot: mC.slot, data: gC.data};
   salva(); render();
@@ -20103,20 +20093,21 @@ function porzioniFoglio(gi, mi, d){ porzioni(gi, mi, d); apriModificaPasto(gi, m
 function apriChiMangia(gi, mi, resta){
   const g = S.piano.giorni[gi], m = g && g.pasti[mi];
   if(!m) return;
-  const io = profiloAttivo() || {}, persone = personeDelPiano(), tavola = tavolaDelPasto(g, m.slot), qui = new Set(tavola.map(p => p.id)), n = m.ospiti || 0;
-  const elenco = persone.length > 1 ? persone : (tavola.length ? tavola : [io]);
+  /* tutti i profili, anche chi di solito non c'e: qui si dice solo di questo
+     pasto. La settimana tipo sta in Su misura (28 dicembre). */
+  const io = pianoPer() || {}, tavola = tavolaDelPasto(g, m.slot), qui = new Set(tavola.map(p => p.id)), n = m.ospiti || 0;
+  const elenco = uniciDi([io].concat(S.profili.filter(p => !p.nascosto && p.id !== io.id), tavola.filter(p => p.id !== io.id && !S.profili.some(x => x.id === p.id))));
   const righe = elenco.map((p, k) => {
-    const mio = p.id === io.id, on = mio || qui.has(p.id), tocca = persone.length > 1 && !mio;
-    return `<${tocca ? 'button' : 'div'} class="vg-r chi-r${on ? ' on' : ''}"${tocca ? ` aria-pressed="${on}" onclick="cambiaInsieme('${g.data}','${m.slot}');apriChiMangia(${gi},${mi},true)"` : ''}>
-      <span class="tondo-p on t${k % 2}">${inizialeNelCerchio(inizialiDi(elenco)[k])}</span><span class="vg-n"><b>${esc(p.nome || 'Tu')}</b>${mio && persone.length > 1 ? '<i>il piano è tuo</i>' : ''}</span>
+    const mio = p.id === io.id, on = mio || qui.has(p.id), tocca = !mio && S.profili.some(x => x.id === p.id);
+    return `<${tocca ? 'button' : 'div'} class="vg-r chi-r${on ? ' on' : ''}"${tocca ? ` aria-pressed="${on}" onclick="cambiaInsieme('${g.data}','${m.slot}','${p.id}');apriChiMangia(${gi},${mi},true)"` : ''}>
+      <span class="tondo-p on t${k % 2}">${inizialeNelCerchio(inizialiDi(elenco)[k])}</span><span class="vg-n"><b>${esc(p.nome || 'Tu')}</b>${mio && elenco.length > 1 ? '<i>il piano è tuo</i>' : ''}</span>
       <span class="chi-si">${on ? SG.si : ''}</span></${tocca ? 'button' : 'div'}>`;
   });
   righe.push(`<div class="vg-r vg-dose"><span class="vg-i">${VI.persone}</span><span class="vg-n"><b>Ospiti</b><i>contano come un adulto medio</i></span><span class="porz-grp">
       <button onclick="ospitiPasto(${gi},${mi},${n - 1})" aria-label="Uno in meno"${n ? '' : ' disabled'}>${SG.meno}</button><b>${n}</b>
       <button onclick="ospitiPasto(${gi},${mi},${n + 1})" aria-label="Uno in più"${n >= 6 ? ' disabled' : ''}>${SG.piu}</button></span></div>`);
   modale(foglioTesta(esc(nomeSlotBreve(m.slot)) + ' di ' + esc(dataLeggibile(g.data).toLowerCase()), 'Chi mangia?') + vgLista('', righe) +
-    `<p class="fg-nota">Dosi e spesa di questo pasto si aggiornano da sole.</p>` +
-    (S.profili.length > 1 ? `<button class="btn full ghost" onclick="apriInsieme()">Quando mangiate insieme</button>` : ''), !!resta);
+    `<p class="fg-nota">${elenco.length > 1 ? 'Vale solo per questo pasto: dosi e spesa si aggiornano da sole. Chi mangia con te di solito si sceglie in Su misura.' : 'Dosi e spesa di questo pasto si aggiornano da sole.'}</p>`, !!resta);
 }
 function apriOspitiPasto(gi, mi){ apriChiMangia(gi, mi); }
 function ospitiPasto(gi, mi, n){
@@ -20479,13 +20470,34 @@ function rigeneraDaIstruzioni(){
   /* Le indicazioni ora vengono dalle risposte alle domande, non dal
      testo: tutteLeDirettive() le mette insieme a quelle di un piano
      salvato prima, cosi un piano vecchio si rifa com'era. */
-  const cfg = applicaDirettive(tutteLeDirettive());
-  if(generaConIstruzioni(cfg)){ render(); toast('Piano rifatto sulle stesse indicazioni'); }
+  const dd = tutteLeDirettive(), cfg = applicaDirettive(dd);
+  /* senza una durata scelta, lungo quanto quello di adesso */
+  if(S.piano && !dd.some(d => d.on && /^(durata|giorni_nominati|date_scelte)$/.test(d.tipo))) cfg.giorni = S.piano.giorni.length;
+  if(generaConIstruzioni(cfg)){ S.piano.daIstruzioni = true; salva(); render(); toast('Piano rifatto'); }
   else toast('Serve prima un profilo');
 }
 function generaEPiano(n){ generaPiano(n); render(); toast('Piano di '+n+' giorni pronto'); }
-function toggleSpuntini(){ S.spuntini = !S.spuntini; salva();
-  if(S.piano) generaPiano(S.piano.giorni.length); render(); }
+/* RIFAI IL PIANO, con le scelte di Su misura. Senza risposte, un piano
+   normale lungo quanto quello di adesso. */
+function rifaiPiano(tieni){
+  const n = S.piano ? S.piano.giorni.length : 7;
+  if(!tieni) dimenticaPastiInsieme();
+  if((S.piano && S.piano.daIstruzioni) || Object.values(S.risposte || {}).some(v => Array.isArray(v) && v.length)) return rigeneraDaIstruzioni();
+  S.spuntini = true; S.piattoUnico = S.budget = S.asporto = false;
+  generaEPiano(n);
+}
+/* Il piano di chi si aggiunge: gli stessi giorni di quello che c'e gia, coi
+   pasti insieme gia dentro */
+function pianoDegliAltri(){
+  const altro = altriInsieme().find(p => ((S.spazi || {})[p.id] || {}).piano);
+  return altro ? {nome: altro.nome, piano: S.spazi[altro.id].piano} : null;
+}
+function creaIlMioPiano(){
+  const a = pianoDegliAltri(), oggi = oggiISO();
+  const gg = a ? a.piano.giorni.filter(g => g.data >= oggi) : [];
+  if(gg.length) S.inizio = gg[0].data;
+  generaEPiano(gg.length || 7);
+}
 function porzioni(gi, mi, d){
   const m = S.piano.giorni[gi].pasti[mi];
   /* IL + E IL - SONO UN QUINTO DEL PROPRIO PIATTO (23 dicembre). Il passo
@@ -20853,9 +20865,9 @@ function renderProfilo(){
   h += vgLista('Chi c’è', visibili.map((p, k) => {
     const pl = piano(p), att = p.id === (profiloAttivo() || {}).id;
     return vgRiga({id: 'p:' + p.id, ico: `<span class="prof-tondo${att ? ' on' : ''}">${inizialeNelCerchio((p.nome || '?').trim().charAt(0).toUpperCase())}</span>`, t: esc(p.nome),
-      d: att ? 'il piano è suo' : aTavolaCon(p.id) ? 'mangia con te' : 'ha il suo piano',
+      d: att ? 'il piano è suo' : descriviInsieme(p.id) ? 'mangia con te ' + esc(descriviInsieme(p.id)) : '',
       dentro: `<p class="small muted prof-dati">${p.sesso === 'M' ? 'Uomo' : 'Donna'} · ${mask(p.eta, ' anni')} · ${mask(p.peso, ' kg')} · ${mask(p.altezza, ' cm')}<br>${esc((PAL.find(x => x.id === p.pal) || {}).l)} · ${esc(pl.e.goal)}</p>
-        ${bloccoIndicatori(p)}${S.discreto ? '' : pl.e.avvisi.map(a => `<div class="note warn small" style="margin-top:11px">${esc(a)}</div>`).join('')}${att ? '' : bloccoMangiaConMe(p)}
+        ${bloccoIndicatori(p)}${S.discreto ? '' : pl.e.avvisi.map(a => `<div class="note warn small" style="margin-top:11px">${esc(a)}</div>`).join('')}
         <div class="row prof-az"><button class="btn sm" onclick="apriProfilo('${p.id}')">Modifica</button>${att ? '' : `<button class="btn sm ghost" onclick="attiva('${p.id}')">Fai il piano su di ${esc(p.nome)}</button>`}
         <button class="btn sm ghost" onclick="nascondiProfilo('${p.id}')">Nascondi</button><button class="btn sm ghost" onclick="eliminaProfilo('${p.id}')">Elimina</button></div>`});
   }).concat([
@@ -20864,9 +20876,7 @@ function renderProfilo(){
       dentro: nascosti.map(p => `<div class="list-item"><div class="li-name">${esc(p.nome)}</div><button class="btn sm ghost" onclick="nascondiProfilo('${p.id}')">Ripristina</button>
         <button class="btn sm ghost" onclick="eliminaProfilo('${p.id}')">Elimina</button></div>`).join('')}) : ''
   ]));
-  h += vgLista('Il piano', [
-    vgRiga({ico: VI.persone, t: 'Da solo o insieme', d: insiemeAttivo() ? esc(testoRegola(S.insieme.regola)) : 'da solo', tocca: 'apriInsieme()'}),
-    vgRiga({ico: VI.misura, t: 'Su misura', d: 'tempi, avanzi, piatti che vuoi', tocca: `vai('domande')`}),
+  h += vgLista('Nutrienti', [
     vgRiga({id: 'bevande', ico: VI.bevanda, t: 'Bevande vegetali', d: fortificateAttive() ? 'fortificate con calcio e vitamine' : 'non fortificate', dentro: bloccoFortificate()}),
     vgRiga({ico: VI.goccia, t: 'Più ferro e zinco', d: 'dai vegetali si assorbono meno: i traguardi salgono di 1,8 e 1,5 volte', sw: !!S.plantAdjust, tocca: 'S.plantAdjust=this.checked;salva();render()'})]);
   const dentro = typeof nvSessione === 'function' && nvAttiva() && nvSessione(), nuvola = bloccoNuvola();
@@ -20886,11 +20896,19 @@ function renderProfilo(){
   el.innerHTML = h;
 }
 function attiva(id){ S.attivo = id; ricordaAttivo(); render(); salva(); toast('Profilo attivo cambiato'); }
+function lasciaTavola(id){
+  S.ospiti = (S.ospiti || []).filter(o => o.id !== id);
+  if(!insiemeAttivo() || membriInsieme().indexOf(id) < 0) return;
+  /* se toglie se stesso, la tavola la lascia guardando dall'altro */
+  if(id === S.attivo){ const altro = altriInsieme()[0]; S.attivo = altro.id; allineaSpazioAttivo(); }
+  metteInsieme(id, false);
+}
 function nascondiProfilo(id){
   const p = S.profili.find(x=>x.id===id); if(!p) return;
+  /* chi si toglie non mangia piu con te: il piano resta quello di adesso */
+  if(!p.nascosto) lasciaTavola(id);
   p.nascosto = !p.nascosto;
   if(p.nascosto){
-    S.ospiti = (S.ospiti||[]).filter(o=>o.id !== id);
     if(S.attivo === id){
       const altro = profiliVisibili()[0];
       S.attivo = altro ? altro.id : null;
@@ -20912,8 +20930,8 @@ function eliminaProfilo(id){
     <button class="btn ghost full" data-close>Annulla</button>`);
 }
 function confermaElimina(id){
+  lasciaTavola(id);
   S.profili = S.profili.filter(p=>p.id!==id);
-  S.ospiti = (S.ospiti||[]).filter(o=>o.id !== id);
   if(S.attivo === id){
     const altro = profiliVisibili()[0];
     S.attivo = altro ? altro.id : null;
@@ -20924,84 +20942,6 @@ function confermaElimina(id){
 /* apriProfilo e salvaProfilo stanno in profiloedit.js: la modifica del
    profilo e diventata una riga per campo con un pannello ciascuno, e
    nove campi in un modulo solo non ci stavano piu in una funzione. */
-function apriOspiti(){
-  let h = `<div class="modal-h"><div><h2>Chi è a tavola</h2>
-    <div class="small muted">Le porzioni e la spesa si adeguano</div></div>
-    <button class="icon-btn" data-close>✕</button></div>`;
-  const p = profiloAttivo();
-  h += `<div class="card tight"><div class="row between">
-    <div><b>${esc(p?p.nome:'—')}</b><div class="xsmall muted">tu</div></div>
-    <span class="person-chip">sempre</span></div></div>`;
-  if(S.ospiti.length){
-    h += `<div class="card">`;
-    S.ospiti.forEach((o,i)=>{
-      const pl = piano(o);
-      h += `<div class="list-item" style="align-items:flex-start">
-        <div class="li-name">${esc(o.nome)}
-          <div class="xsmall muted">${o.sesso==='M'?'Uomo':'Donna'} · ${o.eta} anni · ${pl.e.kcal} kcal</div>
-          <div class="xsmall muted" style="margin-top:3px">a tavola: ${esc(giorniTavola(o))}</div>
-          ${selettoreGiorni(o, i)}</div>
-        <button class="btn sm ghost" style="flex:none" onclick="togliOspite(${i})">Togli</button></div>`;
-    });
-    h += `</div>`;
-  }
-  h += `<div class="card"><h3 style="margin-bottom:9px">Aggiungi</h3>`;
-  const insieme = insiemeAttivo() ? membriInsieme() : [];
-  const altri = profiliVisibili().filter(x=>x.id !== (p||{}).id && !S.ospiti.some(o=>o.id===x.id)
-    && insieme.indexOf(x.id) < 0);
-  if(insieme.length > 1)
-    h += `<p class="xsmall muted" style="margin:0 0 10px">${esc(unisci(altriInsieme().map(x => x.nome)))}
-      mangia con te secondo "Da solo o insieme": qui si aggiungono gli altri.</p>`;
-  altri.forEach(x=>{
-    h += `<div class="list-item"><div class="li-name">${esc(x.nome)}
-      <div class="xsmall muted">profilo salvato</div></div>
-      <button class="btn sm" onclick="aggiungiOspite('${x.id}')">A tavola</button></div>`;
-  });
-  h += `<div style="height:10px"></div>
-    <button class="btn ghost full" onclick="ospiteVolante()">Ospite occasionale</button>
-    <p class="xsmall muted" style="margin-bottom:0">Un ospite occasionale non viene salvato tra i profili:
-    serve solo a questo piano.</p></div>`;
-  if(S.ospiti.length)
-    h += `<button class="btn ghost full" onclick="S.ospiti=[];salva();chiudi();render();toast('Tavola azzerata')">Resto solo io</button>`;
-  modale(h);
-}
-function aggiungiOspite(id){
-  const p = S.profili.find(x=>x.id===id); if(!p) return;
-  S.ospiti.push(JSON.parse(JSON.stringify(p))); salva(); apriOspiti(); render();
-}
-function togliOspite(i){ S.ospiti.splice(i,1); salva(); apriOspiti(); render(); }
-function ospiteVolante(){
-  let h = `<div class="modal-h"><h2>Ospite occasionale</h2><button class="icon-btn" data-close>✕</button></div>
-  <div class="card">
-    <label class="field"><span>Nome</span><input type="text" id="o-nome" placeholder="Nome"></label>
-    <div class="grid2">
-      <label class="field"><span>Sesso</span><select id="o-sesso"><option value="M">Uomo</option><option value="F">Donna</option></select></label>
-      <label class="field"><span>Età</span><input type="number" id="o-eta" value="30"></label>
-      <label class="field"><span>Peso (kg)</span><input type="number" id="o-peso" value="65"></label>
-      <label class="field"><span>Altezza (cm)</span><input type="number" id="o-alt" value="170"></label>
-    </div>
-    <label class="field"><span>Attività</span><select id="o-pal">
-      ${PAL.map(x=>`<option value="${x.id}" ${x.id==='moderato'?'selected':''}>${x.l}</option>`).join('')}</select></label>
-
-    <label class="field"><span>Da escludere</span></label>
-    <div class="tag-sel" id="o-escludi">
-      ${Object.keys(ESCLUSIONI).map(k=>`<button type="button" data-t="${k}">${ESCLUSIONI[k]}</button>`).join('')}</div>
-  </div><button class="btn full" onclick="salvaOspiteVolante()">A tavola</button>`;
-  modale(h);
-  document.querySelectorAll('#o-escludi button').forEach(b=>
-    b.addEventListener('click', ()=>b.classList.toggle('on')));
-}
-function salvaOspiteVolante(){
-  const nome = $('#o-nome').value.trim() || 'Ospite';
-  const o = Object.assign(nuovoProfilo(nome), {
-    nome, sesso:$('#o-sesso').value, eta:+$('#o-eta').value, peso:+$('#o-peso').value,
-    altezza:+$('#o-alt').value, pal:$('#o-pal').value, goal:'mantenimento',
-
-    escludi:[...document.querySelectorAll('#o-escludi button.on')].map(b=>b.dataset.t)
-  });
-  S.ospiti.push(o); salva(); chiudi(); render(); toast(nome + ' è a tavola');
-}
-
 /* ==========================================================
    EXPORT / IMPORT
    ========================================================== */
