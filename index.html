@@ -486,7 +486,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--accento)}
   background:var(--fondo);color:var(--grigio);
   display:flex;align-items:center;justify-content:center;
   font-size:16px;font-weight:600;letter-spacing:-.01em}
-.prof-tondo.on{background:var(--accento);color:var(--su-accento)}
 
 /* i riquadri: numero grosso, etichetta sotto, la freccia a destra */
 .ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
@@ -616,11 +615,6 @@ table.ing.wrap td:last-child{text-align:left;white-space:normal;padding-left:0;
 .gs-d.on .gs-n{background:var(--accento);color:var(--su-accento)}
 .gs-d.oggi .gs-n{box-shadow:inset 0 0 0 1.5px var(--bordo-campo)}
 .gs-d.on.oggi .gs-n{box-shadow:none}
-/* un giorno scoperto porta un punto sotto il numero: la striscia dice
-   dove guardare prima, senza aprire i giorni uno per uno */
-.gs-d .gs-pt{width:5px;height:5px;border-radius:999px;background:var(--terra);
-  margin-top:-2px}
-.gs-d .gs-pt.pieno{background:transparent}
 
 /* ---- la testata del giorno: grande e quieta ---- */
 .pian-g{display:flex;align-items:baseline;justify-content:space-between;gap:14px;
@@ -784,30 +778,22 @@ table.ing.wrap td:last-child{text-align:left;white-space:normal;padding-left:0;
 .ag-fre{width:28px;height:28px;border-radius:999px;font-size:16px;line-height:1;
   color:var(--grigio);background:transparent;border:0;cursor:pointer}
 .ag-fre:hover{background:var(--fondo)}
-.ag-griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:2px;text-align:center}
+.ag-griglia{display:grid;grid-template-columns:repeat(7,1fr);gap:4px 0;text-align:center}
 .ag-sett{font-size:10px;font-weight:600;color:var(--grigio);letter-spacing:.06em;padding:2px 0 4px}
-.ag-g{aspect-ratio:1/1.05;border-radius:10px;display:flex;flex-direction:column;
-  align-items:center;justify-content:center;gap:2px;font-size:12px;color:var(--grigio);background:transparent;border:0;padding:0}
-.ag-g.nel-piano{color:var(--inchiostro);font-weight:600;background:var(--accento-velo);cursor:pointer}
-.ag-g.nel-piano:hover{box-shadow:inset 0 0 0 1.5px var(--accento)}
-/* oggi: un anello sottile attorno alla casella, non una riga sotto il
-   numero (che si confondeva con le barrette dei pasti) */
-.ag-g.oggi:not(.aperto){box-shadow:inset 0 0 0 1.5px var(--inchiostro)}
-.ag-g.aperto{background:var(--accento);color:var(--su-accento)}
-.ag-punti{display:flex;gap:2px;height:9px;align-items:flex-end}
-.ag-punti i,.ag-leg i{width:4px;height:4px;border-radius:2px;display:inline-block}
-.ag-punti i.insieme,.ag-leg i.insieme{height:9px}
-i.cucino{background:var(--accento-cupo)}
-i.avanzo{background:transparent;box-shadow:inset 0 0 0 1px var(--accento-cupo)}
-i.fuori{background:var(--bordo-campo)}
-i.vuoto{background:transparent}
-.ag-g.aperto i.cucino{background:#fff}
-.ag-g.aperto i.avanzo{box-shadow:inset 0 0 0 1px #fff}
-.ag-g.aperto i.fuori{background:rgba(255,255,255,.55)}
-.ag-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;margin-top:9px;font-size:10px;color:var(--grigio)}
-.ag-leg span{display:inline-flex;align-items:center;gap:4px}
-.ag-leg span{align-items:flex-end}
-.guida-avviso{margin-bottom:12px}
+/* il numero in un cerchio, e sotto le righe di chi c'e (colori.js) */
+.ag-g{min-height:42px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:0;
+  font-size:14px;color:var(--grigio);background:transparent;border:0;border-radius:0;min-width:0}
+.ag-g > span:first-child{width:32px;height:32px;line-height:32px;border-radius:999px;flex:none;align-content:center}
+/* i giorni del mese accanto, per finire la settimana */
+.ag-g.altro-mese:not(.nel-piano){opacity:.38}
+.ag-g.nel-piano{color:var(--inchiostro);font-weight:600;cursor:pointer}
+.ag-g.oggi > span:first-child{box-shadow:inset 0 0 0 1.5px var(--inchiostro)}
+.ag-g.aperto > span:first-child{background:var(--pl-arancio,var(--accento));color:#fff;box-shadow:none}
+.ag-leg{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--grigio)}
+.ag-leg span{display:inline-flex;align-items:center;gap:7px;line-height:1.2}
+.ag-leg i{width:18px;height:5px;border-radius:3px;background:var(--pc);flex:none}
+.ag-come{margin:7px 0 0;text-align:center;font-size:12px;color:var(--grigio)}
+
 .ag-giorno{font-weight:600;font-size:14px;margin-bottom:6px}
 .ag-giorno::first-letter{text-transform:uppercase}
 .ag-pasto{display:flex;gap:9px;align-items:flex-start;padding:7px 0;border-top:1px solid var(--fondo)}
@@ -1248,7 +1234,6 @@ body.vista-piano{background:var(--carta)}
 .gs-n{width:35px;height:35px;font-size:16px;font-weight:400}
 .gs-d.on .gs-n{background:var(--pl-arancio);color:#fff;font-weight:600;font-size:16px}
 .gs-d.oggi .gs-n{box-shadow:none;font-weight:600}
-.gs-d .gs-pt{display:none}
 .gs-d.spento{opacity:.3;display:flex;flex-direction:column;align-items:center}
 .gs-fre{color:var(--inchiostro)}
 
@@ -1289,8 +1274,7 @@ body.vista-piano{background:var(--carta)}
 .meal{overflow:visible}
 .tondo-p{width:27px;height:27px;font-size:12px;border:2px solid var(--carta);box-shadow:none}
 .tondo-p + .tondo-p{margin-left:-8px}
-.tondo-p.on{background:var(--pl-p1);color:#fff}
-.tondo-p.on.t1{background:var(--pl-p2);color:#fff}
+.tondo-p.on{background:var(--pc,var(--pl-p1));color:var(--pi,#fff)}
 .tondo-p:not(.on){background:var(--pl-riga);color:var(--pl-grigio)}
 
 /* il bilancio della giornata, sotto i pasti */
@@ -1355,7 +1339,7 @@ table.ing tr:last-child td{border-bottom:0}
   /* schermi bassi (iPhone SE): giorni piu stretti, senza lettera */
   @media (max-height:740px){
     .fl-pillola button.fl-g,.fl-g{height:32px}
-    .fl-g i{display:none}
+    .fl-g > i{display:none}
     .fl-sett .fl-cal{height:36px}
   }
   /* la scheda del pasto, con la colonna accanto: miniatura piu piccola, i
@@ -1383,7 +1367,7 @@ table.ing tr:last-child td{border-bottom:0}
   .fl-pillola button:active{background:rgba(0,0,0,.06)}
   .fl-pillola button.spento{opacity:.3}
   .fl-tondo{width:46px;height:46px;border-radius:999px;border:2.5px solid rgba(255,255,255,.9);
-    background:var(--pl-p1, var(--accento));color:#fff;font-weight:750;font-size:16px;
+    background:var(--pc,var(--pl-p1));color:var(--pi,#fff);font-weight:750;font-size:16px;
     box-shadow:0 4px 18px rgba(0,0,0,.18);cursor:pointer;padding:0}
   .fl-tondo.vuoto{background:var(--pl-grigio, #999)}
   .fl-tondo.on{box-shadow:0 0 0 2.5px var(--inchiostro), 0 4px 18px rgba(0,0,0,.18)}
@@ -1435,7 +1419,7 @@ table.ing tr:last-child td{border-bottom:0}
   .ric-tabs button{--pv:10px} .gg{--pv:7px} .pill{--pv:3px} .person-chip{--pv:6px} #agg-barra button{--pv:9px}
   .gs-n:not(:has(*)){display:block;text-align:center;align-content:center;text-box:trim-both cap alphabetic}
   .btn.full:not(:has(*)),.btn.w:not(:has(*)){display:block}
-  .pill > span,.scroll-x button > span,.tag-sel button > span,.ag-prep > span,.ag-guida > span,.fl-g > *,.gs-n > *,.ag-g > span:not(.ag-punti),.pie-t,.crea-piu > *{
+  .pill > span,.scroll-x button > span,.tag-sel button > span,.ag-prep > span,.ag-guida > span,.fl-g > :where(:not(.righe-p)),.gs-n > *,.ag-g > span:first-child,.pie-t,.crea-piu > *{
     display:block;text-box:trim-both cap alphabetic}
 }
 
@@ -1467,7 +1451,6 @@ table.ing tr:last-child td{border-bottom:0}
 
 /* un pulsante pieno e uno col bordo, vicini: alti uguale */
 .btn{border:1px solid transparent}
-.ag-g.nel-piano{gap:5px}
 /* la ricerca, uguale in ogni finestra: lente a sinistra e testo accanto */
 .srch .sg{position:absolute;left:12px;top:50%;width:18px;height:18px;transform:translateY(-50%);color:var(--grigio);pointer-events:none}
 .srch input{padding-left:38px;text-align:left}
@@ -1519,8 +1502,6 @@ text.an-sg{font-family:inherit}
 .list-item:has(+ .cat-h){border-bottom:0}
 
 /* la legenda del mese: segno e parola sulla stessa mezzeria */
-.ag-leg{gap:6px 14px;font-size:12px}
-.ag-leg span{align-items:center;gap:6px;line-height:1.2}
 
 /* ==========================================================
    LE SCHEDE DEI PASTI, IN ORDINE (27 dicembre 2026, notte)
@@ -1685,7 +1666,6 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .tondi.sopra .tondo-p{width:27px;height:27px;border:0}
 .tondi.sopra .tondo-p + .tondo-p{margin-left:-11px;box-shadow:0 0 0 2px var(--carta)}
 .tondi.sopra .tondo-p:not(:last-child) .ini{transform:translateX(-5.8px) scale(.94)}
-.tondo-p.on.t1,.meal-pie .tondo-p.on.t1{background:var(--pl-p2);color:#17453a}
 .in-piano .tondi.sopra .tondo-p + .tondo-p{box-shadow:0 0 0 2px var(--pl-fondo)}
 /* la giornata, in una riga */
 .gior{display:block;width:100%;margin-top:34px;padding:16px 16px 15px;background:var(--carta);border:1px solid var(--pl-bordo);border-radius:16px;font:inherit;color:inherit;text-align:left;cursor:pointer}
@@ -1741,8 +1721,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .prof-dati{margin:0 0 12px;line-height:1.5}
 .prof-az{gap:8px;margin-top:14px;flex-wrap:wrap}
 .prof-pie{margin:26px 10px 10px;font-size:12px;line-height:1.5;color:var(--pl-grigio);text-align:center}
-.prof-tondo:not(.on){background:var(--pl-p2);color:#17453a}
-.prof-tondo.on{background:var(--pl-p1);color:#fff}
+.prof-tondo{background:var(--pc,var(--pl-p1));color:var(--pi,#fff)}
 /* i fogli con una domanda */
 .fg-h{display:grid;grid-template-columns:40px 1fr 40px;align-items:center;margin:-2px -4px 16px}
 .fg-h span{text-align:center;font-weight:600;font-size:14px}
@@ -1851,7 +1830,6 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .imp-g button{font-size:14px}
 .note{border:0;border-radius:16px;background:#fdf0df}
 .ag-prep,.ag-guida{font-size:14px;font-weight:500;min-height:48px;border:0;background:var(--carta);color:inherit;border-radius:16px;box-shadow:none}
-.ag-g.aperto{background:var(--pl-arancio)}
 @media (max-width:979px){
   main{padding-right:66px !important}
   .foglio{margin-right:-66px;padding-right:66px}
@@ -1993,7 +1971,7 @@ nav.tabs button:active svg{transform:scale(.86)}
   #flottanti > .fl-sett{right:calc(8px + var(--ir));top:calc(var(--it) + var(--testa) + 6px);bottom:calc(6px + var(--safe-b));
     margin-block:auto;height:max-content;--fg:clamp(22px,calc((100vh - var(--it) - var(--testa) - var(--safe-b) - 106px) / 7),36px)}
   .fl-g,.fl-pillola button.fl-g{width:36px;height:var(--fg);margin:0}
-  .fl-g i{display:none}
+  .fl-g > i{display:none}
   .fl-sett .fl-cal{height:36px}
   /* piu righe in meno altezza */
   .slot-sez{margin-top:22px}
@@ -2001,7 +1979,6 @@ nav.tabs button:active svg{transform:scale(.86)}
   .slot-h{margin-bottom:10px}
   .slot-h h3 b{display:inline;margin-right:.28em}
   .slot-h h3 span{display:inline}
-  .ag-g{aspect-ratio:auto;height:46px}
   .ric-l{display:grid;grid-template-columns:1fr 1fr;gap:12px}
   .ric-l > *{margin:0}
   .toast{bottom:calc(16px + var(--safe-b))}
@@ -2018,6 +1995,64 @@ nav.tabs button:active svg{transform:scale(.86)}
   .pg-su h2{font-size:24px}
   .pg-barra{padding-inline:calc(14px + var(--il)) calc(14px + var(--ir))}
   .pg-dentro{padding:16px calc(16px + var(--ir)) 0 calc(16px + var(--il))}
+}
+
+/* ==========================================================
+   UN COLORE A TESTA (28 dicembre 2026, colori.js)
+   Un segno solo: una riga per persona, dalla colazione alla cena.
+   ========================================================== */
+.righe-p{display:flex;flex-direction:column;gap:2px;width:100%;flex:none}
+.righe-p > span{position:relative;height:5px;display:block}
+.righe-p i{position:absolute;top:0;bottom:0;background:var(--pc);border-radius:3px;margin:0}
+/* continua dal giorno prima, o nel giorno dopo: niente punta, niente fessura */
+.ag-g .righe-p i.da,.gs-d .righe-p i.da{border-top-left-radius:0;border-bottom-left-radius:0;margin-left:-.5px}
+.ag-g .righe-p i.a,.gs-d .righe-p i.a{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-.5px}
+.ag-g .righe-p{padding-bottom:5px}
+.gs-d .righe-p{margin-top:3px}
+.gs-d:has(.righe-p){padding-inline:0;border-radius:0}
+.pt-p{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--pc);margin-right:9px;vertical-align:.04em;flex:none}
+.pr-v .pt-p{width:14px;height:14px;vertical-align:-.12em}
+.pg .ing-card.chiusa .pt-p{height:0}
+/* la settimana tipo: nel colore di quella persona */
+.cal-pers .cal-c.on{background:var(--pc);color:var(--pi,#fff)}
+.opz-pers.on .opz-sp{background:var(--pc);border-color:var(--pc);color:var(--pi,#fff)}
+.opz-pers.on{border-color:var(--pc)}
+/* sceglierlo */
+.col-g{display:grid;grid-template-columns:repeat(4,1fr);gap:18px 6px;padding:8px 0 2px}
+.col-1{display:flex;flex-direction:column;align-items:center;gap:9px;padding:0;font-size:12px;color:var(--grigio);min-width:0}
+.col-1 .tondo-p{width:54px;height:54px;flex:none}
+.col-1.on .tondo-p{box-shadow:0 0 0 3px var(--fondo),0 0 0 5.5px var(--pc)}
+.col-1.on{color:var(--inchiostro);font-weight:600}
+.col-1:disabled{cursor:default}
+.col-1:disabled .tondo-p{opacity:.32}
+.col-n{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:979px){
+  /* nella colonna dei giorni: il tondo arancio tiene lettera e numero, le
+     righe stanno sotto, sul bianco, dove i colori si leggono */
+  .fl-sett.in-piu .fl-g,.fl-sett.in-piu.fl-pillola button.fl-g{height:auto;padding:0 0 4px;border-radius:0;justify-content:flex-start;position:relative;background:transparent;isolation:isolate}
+  .fl-sett.in-piu .fl-g::before{content:"";position:absolute;z-index:-1;left:50%;top:0;width:36px;height:36px;margin-left:-18px;border-radius:50%}
+  .fl-sett.in-piu .fl-g.on::before{background:var(--pl-arancio,var(--accento))}
+  .fl-sett.in-piu .fl-g.on{background:transparent}
+  .fl-sett.in-piu .fl-g > i{margin:7px 0 5px}
+  .fl-sett.in-piu .fl-g .righe-p{width:26px;margin-top:8px;gap:1.5px}
+  .fl-sett.in-piu .fl-g .righe-p > span{height:3px}
+  /* poco spazio in altezza, o famiglia numerosa: le righe stanno accanto al numero */
+  .fl-sett.in-piu.tanti .fl-g > i{display:none}
+  .fl-sett.in-piu.tanti .fl-g,.fl-sett.in-piu.tanti.fl-pillola button.fl-g{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;width:44px;height:32px;padding:0}
+  .fl-sett.in-piu.tanti .fl-g::before{width:26px;height:26px;margin:0;left:0;top:50%;translate:0 -50%}
+  .fl-sett.in-piu.tanti .fl-g > span:not(.righe-p){width:26px;text-align:center;margin:0;flex:none}
+  .fl-sett.in-piu.tanti .fl-g .righe-p{width:14px;margin:0}
+  @media (max-height:740px){
+    .fl-sett.in-piu .fl-g > i{display:none}
+    .fl-sett.in-piu .fl-g,.fl-sett.in-piu.fl-pillola button.fl-g{flex-direction:row;justify-content:flex-start;align-items:center;gap:4px;width:44px;height:32px;padding:0}
+    .fl-sett.in-piu .fl-g::before{width:26px;height:26px;margin:0;left:0;top:50%;translate:0 -50%}
+    .fl-sett.in-piu .fl-g > span:not(.righe-p){width:26px;text-align:center;margin:0;flex:none}
+    .fl-sett.in-piu .fl-g .righe-p{width:14px;margin:0}
+  }
+}
+@media (max-width:979px) and (max-height:540px) and (orientation:landscape){
+  .fl-sett.in-piu .fl-g,.fl-sett.in-piu.fl-pillola button.fl-g{height:var(--fg)}
+  .fl-sett.in-piu .fl-g::before{width:min(26px,var(--fg));height:min(26px,var(--fg))}
 }
 </style>
 </head>
@@ -2827,7 +2862,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'f1098fc974';
+const VERSIONE = 'da4da13103';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -3549,6 +3584,156 @@ const SG = {
     '<path d="M7.2 13.9A4.3 4.3 0 0 1 6.9 5.6a5.9 5.9 0 0 1 10.2 0 4.3 4.3 0 0 1-.3 8.3V19a1.3 1.3 0 0 1-1.3 1.3h-7A1.3 1.3 0 0 1 7.2 19z"/><path d="M7.2 16.8h9.6M10.4 16.8v-4M13.6 16.8v-4"/></svg>',
   punti: '<svg class="sg" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><circle cx="5" cy="12" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="19" cy="12" r="1.9"/></svg>'
 };
+
+/* ==========================================================
+   UN COLORE A TESTA (28 dicembre 2026)
+
+   "Vorrei che ognuno avesse il suo, sincronizzato e riconoscibile dagli
+   altri, e che nelle caselle delle giornate i colori facessero capire chi
+   c'e nei vari pasti."
+
+   Il colore si sceglie nel profilo (p.colore, una parola: 'viola') e
+   viaggia con lui. Chi non l'ha scelto ne ha uno di partenza, dal suo posto
+   nell'elenco: si calcola, NON si scrive. Scritto da solo, al primo
+   incontro fra due telefoni il colore di partenza poteva cancellare quello
+   appena scelto sull'altro.
+
+   Il segno e uno solo, nel mese e nella striscia dei giorni: una riga per
+   persona, dalla colazione alla cena. Dove c'e la riga, quella persona e a
+   tavola; nel mese le righe continuano da un giorno all'altro.
+
+   I colori sono stati misurati a coppie (distanza a occhio normale almeno
+   13, con daltonismo rosso-verde almeno 7) e stanno lontani dall'arancio
+   dell'app, che vuol dire "scelto".
+   ========================================================== */
+function coloriPersona(){
+  return {verde: ['#1f5a3a', 'Verde'], viola: ['#6a35b0', 'Viola'], azzurro: ['#1480c4', 'Azzurro'], rosa: ['#c2368a', 'Rosa'],
+    senape: ['#947c10', 'Senape'], corallo: ['#f0505f', 'Corallo'], turchese: ['#3fa596', 'Turchese'], notte: ['#1d2a58', 'Blu notte']};
+}
+/* id -> nome del colore, per tutti: prima chi l'ha scelto, poi gli altri */
+function mappaColori(profili){
+  const nomi = Object.keys(coloriPersona()), out = {}, presi = new Set(), lista = (profili || S.profili || []).filter(Boolean);
+  lista.forEach(p => { if(nomi.indexOf(p.colore) >= 0 && !presi.has(p.colore)){ out[p.id] = p.colore; presi.add(p.colore); } });
+  lista.forEach((p, i) => {
+    if(out[p.id]) return;
+    const suo = nomi[i % nomi.length], c = !presi.has(suo) ? suo : nomi.find(n => !presi.has(n)) || suo;
+    out[p.id] = c; presi.add(c);
+  });
+  return out;
+}
+const GRIGIO_OSPITI = '#8b8d96';
+/* il colore di una persona, qualunque copia arrivi (profilo, commensale) */
+function colorePersona(p, mappa){
+  const id = p && (typeof p === 'object' ? p.id : p), k = (mappa || mappaColori())[id];
+  return k ? coloriPersona()[k][0] : GRIGIO_OSPITI;
+}
+/* la lettera nel cerchio: bianca, o scura sui colori piu chiari */
+const inchiostroSu = c => (c === '#3fa596' || c === '#f0505f') ? '#17181c' : '#fff';
+function stilePersona(p, mappa){ const c = colorePersona(p, mappa); return ` style="--pc:${c};--pi:${inchiostroSu(c)}"`; }
+/* il pallino accanto a un nome */
+const puntoPersona = (p, mappa) => `<i class="pt-p" style="--pc:${colorePersona(p, mappa)}" aria-hidden="true"></i>`;
+
+/* ---------- CHI C'E, PASTO PER PASTO ---------- */
+/* Le colonne sono i pasti che nel piano esistono davvero: senza merende le
+   righe non si spezzano tutti i giorni nello stesso punto. */
+function pastiDelPiano(){
+  const ci = new Set();
+  ((S.piano || {}).giorni || []).forEach(g => g.pasti.forEach(m => { if(!m.off) ci.add(m.slot); }));
+  return SLOT_ORD.filter(s => ci.has(s));
+}
+function tavolaVera(g, m){
+  if(!m || m.off) return [];
+  const t = tavolaDelPasto(g, m.slot);
+  return t.length ? t : [pianoPer() || profiloAttivo()].filter(Boolean);
+}
+function ospitiDelPasto(g, m){
+  if(!m || m.off) return 0;
+  return (m.ospiti || 0) + ((g.ospiti && (!g.ospitiSlot || g.ospitiSlot === m.slot)) ? g.ospiti : 0);
+}
+/* Chi compare nel piano, sempre nello stesso ordine (quello dei profili): la
+   riga di ognuno resta alla stessa altezza tutti i giorni, e su ogni
+   telefono. In fondo gli ospiti, se ce ne sono. */
+function personeNelPiano(){
+  const visti = new Map(); let ospiti = false;
+  ((S.piano || {}).giorni || []).forEach(g => g.pasti.forEach(m => {
+    tavolaVera(g, m).forEach(p => { if(S.profili.some(x => x.id === p.id)) visti.set(p.id, p); else ospiti = true; });
+    if(ospitiDelPasto(g, m)) ospiti = true;
+  }));
+  const l = S.profili.filter(p => visti.has(p.id)).map(p => ({id: p.id, nome: p.nome}));
+  return ospiti ? l.concat([{id: '', nome: 'Ospiti'}]) : l;
+}
+/* il giorno accanto nel piano, solo se e davvero il giorno accanto */
+function giornoAccanto(gg, gi, k){
+  const g = gg[gi], x = gg[gi + k];
+  if(!g || !x || !g.data || !x.data) return null;
+  return Math.round((new Date(x.data + 'T12:00:00') - new Date(g.data + 'T12:00:00')) / 864e5) === k ? x : null;
+}
+/* per un giorno: di ogni persona, a quali pasti c'e */
+function presenze(g, gente, slots){
+  return gente.map(p => slots.map(s => {
+    const m = g.pasti.find(x => x.slot === s);
+    if(!m || m.off) return false;
+    return p.id ? tavolaVera(g, m).some(x => x.id === p.id) : ospitiDelPasto(g, m) > 0 || tavolaVera(g, m).some(x => !S.profili.some(y => y.id === x.id));
+  }));
+}
+/* Le righe di un giorno. prima / dopo: i giorni accanto, se la riga puo
+   continuare (nel mese). Con una persona sola non c'e niente da dire. */
+function righePresenza(g, prima, dopo, gente, slots, mappa){
+  gente = gente || personeNelPiano();
+  if(gente.length < 2) return '';
+  slots = slots || pastiDelPiano(); mappa = mappa || mappaColori();
+  const n = slots.length, ora = presenze(g, gente, slots), ieri = prima && presenze(prima, gente, slots), domani = dopo && presenze(dopo, gente, slots);
+  return '<span class="righe-p" aria-hidden="true">' + gente.map((p, k) => {
+    let h = '';
+    for(let i = 0; i < n; i++){
+      if(!ora[k][i]) continue;
+      let j = i; while(j + 1 < n && ora[k][j + 1]) j++;
+      const daIeri = i === 0 && ieri && ieri[k][n - 1], aDomani = j === n - 1 && domani && domani[k][0];
+      h += `<i class="${daIeri ? 'da ' : ''}${aDomani ? 'a' : ''}" style="left:${(i / n * 100).toFixed(2)}%;right:${((n - 1 - j) / n * 100).toFixed(2)}%"></i>`;
+      i = j;
+    }
+    return `<span style="--pc:${p.id ? colorePersona(p, mappa) : GRIGIO_OSPITI}">${h}</span>`;
+  }).join('') + '</span>';
+}
+/* le stesse cose a parole, per chi ascolta lo schermo */
+function frasePresenze(g, gente, slots){
+  gente = gente || personeNelPiano();
+  if(gente.length < 2) return '';
+  slots = slots || pastiDelPiano();
+  const ora = presenze(g, gente, slots);
+  return gente.map((p, k) => {
+    const si = slots.filter((s, i) => ora[k][i]);
+    return p.nome + (si.length === slots.length ? ' tutto il giorno' : si.length ? ' ' + unisci(si.map(s => AL_PASTO_DI[s])) : ' no');
+  }).join('; ');
+}
+function legendaPersone(gente, mappa){
+  gente = gente || personeNelPiano();
+  if(gente.length < 2) return '';
+  return '<div class="ag-leg">' + gente.map(p => `<span><i style="--pc:${p.id ? colorePersona(p, mappa) : GRIGIO_OSPITI}"></i>${esc(p.nome)}</span>`).join('') +
+    '</div><p class="ag-come">Ogni riga va dalla colazione alla cena.</p>';
+}
+
+/* ---------- SCEGLIERLO (profiloedit.js) ---------- */
+function coloriPresi(menoId){
+  const m = mappaColori(), out = {};
+  S.profili.forEach(p => { if(p.id !== menoId) out[m[p.id]] = p; });
+  return out;
+}
+function coloreLibero(){ const presi = coloriPresi(null); return Object.keys(coloriPersona()).find(k => !presi[k]) || 'verde'; }
+/* quello della scheda aperta, che puo non essere ancora salvata */
+function coloreBozza(p){ return coloriPersona()[p.colore] ? p.colore : mappaColori()[p.id] || coloreLibero(); }
+function corpoColore(p){
+  const col = coloriPersona(), presi = coloriPresi(p.id), mio = coloreBozza(p), ini = (p.nome || '?').trim().charAt(0).toUpperCase() || '?';
+  return '<div class="col-g">' + Object.keys(col).map(k => {
+    const di = k !== mio && presi[k];
+    return `<button class="col-1${k === mio ? ' on' : ''}" ${di ? 'disabled' : `onclick="scegliColore('${k}')"`} aria-pressed="${k === mio}" aria-label="${col[k][1]}${di ? ', lo usa ' + esc(di.nome) : ''}">
+      <span class="tondo-p on" style="--pc:${col[k][0]};--pi:${inchiostroSu(col[k][0])}">${inizialeNelCerchio(di ? (di.nome || '?').trim().charAt(0).toUpperCase() : ini)}</span>
+      <span class="col-n">${di ? 'di ' + esc(di.nome) : col[k][1]}</span></button>`;
+  }).join('') + '</div>';
+}
+function scegliColore(k){ if(!BOZZA) return; BOZZA.colore = k; BOZZA.coloreDal = Date.now(); apriCampo('colore'); }
+/* prima di togliere una persona: gli altri tengono il colore che avevano */
+function fissaColori(){ const m = mappaColori(); S.profili.forEach(p => { if(!p.colore) p.colore = m[p.id]; }); }
 
 /* ==========================================================
    ANNULLA E STORICO (8 dicembre 2026)
@@ -8444,7 +8629,7 @@ function righeIngredienti(r, kUnico, serviti, persone, fc, d){
         (mostraG || scritte.some(q => /\d,\d/.test(q || '') || !/\d/.test(q || '')));
       gente.forEach((c, n)=>{
         const q = inGrammi ? grammiLeggibili((i.grammi || 0) * kk[n]) : (scritte[n] || 'q.b.');
-        h += `<tr class="ing-chi"><td>${esc(c.nome)}</td><td>${esc(q)}</td></tr>`;
+        h += `<tr class="ing-chi"><td>${puntoPersona(c)}${esc(c.nome)}</td><td>${esc(q)}</td></tr>`;
       });
     }
     /* la spartizione fra i pasti di una cucinata, sotto la riga */
@@ -10020,7 +10205,7 @@ function apriContornoGiorno(gi, mi){
     const q = eQb ? 'q.b.' : (gTot >= 5 ? grammiLeggibili(gTot) : scalaQta(i.qta, k));
     h += '<tr' + (gente.length > 1 ? ' class="ing-tot"' : '') + '><td>' + esc(i.nome) + '</td><td>' + esc(q || 'q.b.') + '</td></tr>';
     if(gente.length > 1 && !eQb && gTot >= 5)
-      gente.forEach(p => { h += '<tr class="ing-chi"><td>' + esc(p.nome) + '</td><td>' +
+      gente.forEach(p => { h += '<tr class="ing-chi"><td>' + puntoPersona(p) + esc(p.nome) + '</td><td>' +
         esc(grammiLeggibili(grammiContornoDi(i, c, p.K, m))) + '</td></tr>'; });
   });
   const dentro = paneRicetta('ingredienti', schedaIngredienti(h) + '<button class="btn full ghost" onclick="chiudi();apriRicetta(\'' + c.id + '\')">La ricetta del libro</button>') +
@@ -10503,6 +10688,7 @@ function htmlAgenda(parte){
   const vuoti = (primo.getDay() + 6) % 7;          /* la settimana parte da lunedi */
   const oggi = oggiISO();
   const aperto = (GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) ? gg[GIORNO_APERTO].data : null;
+  const gente = personeNelPiano(), slots = pastiDelPiano(), mappa = mappaColori();
 
   let h = '<div class="ag-card">' +
     '<div class="ag-testa">' +
@@ -10511,33 +10697,28 @@ function htmlAgenda(parte){
     '<button class="ag-fre" onclick="agendaSposta(1)" aria-label="Mese dopo">' + SG.dx + '</button></div>' +
     '<div class="ag-griglia">';
   AG_SETTIMANA.forEach(l => { h += '<div class="ag-sett">' + l + '</div>'; });
-  for(let i = 0; i < vuoti; i++) h += '<div></div>';
-  for(let d = 1; d <= giorniMese; d++){
-    const iso = a + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+  /* La prima e l'ultima settimana si finiscono coi giorni del mese accanto:
+     un piano dal 28 dicembre al 3 gennaio si vede tutto di fila. */
+  const fine = Math.ceil((vuoti + giorniMese) / 7) * 7 - vuoti;
+  for(let n = 1 - vuoti; n <= fine; n++){
+    const dd = new Date(a, m - 1, n, 12), d = dd.getDate(), iso = isoDi(dd);
     const x = perData[iso];
     let cls = 'ag-g';
     if(x) cls += ' nel-piano';
+    if(n < 1 || n > giorniMese) cls += ' altro-mese';
     if(iso === oggi) cls += ' oggi';
     if(iso === aperto) cls += ' aperto';
-    let punti = '';
-    if(x){
-      /* Una barretta per pasto. Bassa: mangi solo tu. Alta: a quel pasto
-         ci sono anche altri. Il colore dice se si cucina, se e un avanzo
-         o se sei fuori. */
-      punti = '<span class="ag-punti">' + x.g.pasti.map(p =>
-        '<i class="' + agendaStato(p) + (agendaInsieme(x.g, p) ? ' insieme' : '') +
-        '"></i>').join('') + '</span>';
-    }
+    /* CHI C'E (28 dicembre): una riga per persona, nel suo colore. Se
+       continua nel giorno accanto (nella stessa settimana) non si spezza. */
+    const accanto = k => { const c = (vuoti + n - 1) % 7 + k; return c < 0 || c > 6 ? null : giornoAccanto(gg, x.gi, k); };
+    const detto = x ? frasePresenze(x.g, gente, slots) : '';
     h += x
       ? '<button class="' + cls + '" onclick="agendaApri(' + x.gi + ')" title="' +
-        esc(etichettaData(iso)) + '"><span>' + d + '</span>' + punti + '</button>'
+        esc(etichettaData(iso)) + (detto ? ': ' + esc(detto) : '') + '" aria-label="' + esc(etichettaData(iso)) + (detto ? ': ' + esc(detto) : '') + '"><span>' + d + '</span>' +
+        righePresenza(x.g, accanto(-1), accanto(1), gente, slots, mappa) + '</button>'
       : '<div class="' + cls + '"><span>' + d + '</span></div>';
   }
-  h += '</div>' +
-    '<div class="ag-leg"><span><i class="cucino"></i>solo tu</span>' +
-    '<span><i class="cucino insieme"></i>anche altri</span>' +
-    '<span><i class="avanzo"></i>avanzo</span><span><i class="fuori"></i>fuori</span></div>' +
-    '</div>';
+  h += '</div>' + legendaPersone(gente, mappa) + '</div>';
   if(parte === 'mese') return h;
   if(parte === 'giorno') h = '';
 
@@ -10623,6 +10804,7 @@ function renderFlottanti(){
   const n = io ? (io.nome || '?').trim() : '';
   b.innerHTML = n ? inizialeNelCerchio(n.charAt(0).toUpperCase()) : '';
   b.classList.toggle('vuoto', !n);
+  if(n){ b.style.setProperty('--pc', colorePersona(io)); b.style.setProperty('--pi', inchiostroSu(colorePersona(io))); }
   b.setAttribute('aria-label', n ? 'Profilo di ' + n : 'Profilo');
   b.classList.toggle('on', VISTA === 'profilo');
   /* la settimana in verticale: l'icona del calendario apre il mese (con
@@ -10633,7 +10815,8 @@ function renderFlottanti(){
     const gg = (S.piano && S.piano.giorni) || [];
     const ap = (GIORNO_APERTO >= 0 && gg[GIORNO_APERTO]) ? GIORNO_APERTO : 0;
     const da = Math.floor(ap / 7) * 7;
-    const oggi = oggiISO();
+    const oggi = oggiISO(), gente = personeNelPiano(), slots = pastiDelPiano(), mappa = mappaColori();
+    ws.classList.toggle('in-piu', gente.length > 1); ws.classList.toggle('tanti', gente.length > 4);
     let h = '<button class="fl-cal" aria-label="Il mese e le cose da guardare" onclick="apriFoglioAgenda(\'mese\')">' +
       '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">' +
       '<rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/>' +
@@ -10653,7 +10836,7 @@ function renderFlottanti(){
         }
         h += '<button class="fl-g' + (gi === GIORNO_APERTO && VISTA === 'piano' ? ' on' : '') +
           (g.data === oggi ? ' oggi' : '') + '" onclick="flGiorno(' + gi + ')" aria-label="' +
-          esc(dataLeggibile(g.data)) + '"><i>' + lettera + '</i><span>' + d.getDate() + '</span></button>';
+          esc(dataLeggibile(g.data)) + (gente.length > 1 ? ': ' + esc(frasePresenze(g, gente, slots)) : '') + '"><i>' + lettera + '</i><span>' + d.getDate() + '</span>' + righePresenza(g, null, null, gente, slots, mappa) + '</button>';
       }
       if(gg.length > da + 7) h += '<button class="fl-su giu" aria-label="Settimana dopo" onclick="flGiorno(' + (da + 7) + ')">' +
         '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button>';
@@ -10729,6 +10912,7 @@ function apriGuida(){
     '<li><b>Il cappello da cuoco</b> accanto al nome del pasto apre tutto il resto: un altro pasto già ' +
     'completo, uno che componi tu, il contorno, lo stesso piatto anche domani, la tua porzione, mangio fuori.</li>' +
     '<li><b>I cerchi</b> sotto i piatti dicono chi mangia: toccali per cambiare solo quel pasto, chi c\'è e quanti ospiti.</li>' +
+    '<li><b>I colori</b>: ognuno ha il suo, e si sceglie nel Profilo. Nel calendario e nella striscia dei giorni c\'è una riga per persona, dalla colazione alla cena: dove c\'è la riga, quella persona mangia con te.</li>' +
     '<li><b>La giornata</b>, in fondo al piano, dice se i gruppi ci sono tutti. Toccandola vedi numeri e nutrienti, e la completi se manca qualcosa.</li>' +
     '<li><b>Meal prep</b>: dal pulsante con la lavagnetta, giorno per giorno, le parti delle ' +
     'ricette che puoi preparare in anticipo — sughi, pesto, legumi, verdure tagliate — e ' +
@@ -13064,7 +13248,7 @@ function htmlChiMangia(){
       <button class="btn sm ghost" onclick="apriProfilo(null)">Aggiungi una persona</button>`;
   altri.forEach(p => {
     const on = dentro.indexOf(p.id) >= 0;
-    h += `<button class="opz opz-riga${on ? ' on' : ''}" aria-pressed="${on}" onclick="metteInsieme('${p.id}',${!on});salva();render()">
+    h += `<button class="opz opz-riga opz-pers${on ? ' on' : ''}"${stilePersona(p)} aria-pressed="${on}" onclick="metteInsieme('${p.id}',${!on});salva();render()">
       <span class="opz-sp">${on ? SG.si : ''}</span><span class="opz-t">${esc(p.nome)}</span></button>`;
     if(!on) return;
     detto.push(p.nome + ', ' + descriviInsieme(p.id));
@@ -13080,7 +13264,7 @@ function htmlChiMangia(){
   return {h, risp: detto.join('; ')};
 }
 function htmlSettimana(pid){
-  let h = '<div class="cal cal-fitta"><div class="cal-r cal-cap"><div class="cal-g"></div>' +
+  let h = '<div class="cal cal-fitta cal-pers"' + stilePersona(pid) + '><div class="cal-r cal-cap"><div class="cal-g"></div>' +
     SLOT_TUTTI.map(s => '<div class="cal-c">' + esc(s.l.slice(0, 3)) + '</div>').join('') + '</div>';
   [1, 2, 3, 4, 5, 6, 0].forEach(d => {
     h += `<div class="cal-r"><button class="cal-g" onclick="event.stopPropagation();settimanaInsieme('${pid}',${d});salva();render()">${esc(GIORNI[d])}</button>` +
@@ -15622,6 +15806,7 @@ function righeProfilo(p){
   const esc_ = (p.escludi || []).map(k=>ESCLUSIONI[k]).filter(Boolean);
   return [
     ['nome',     p.nome || '—',                      'Modifica nome'],
+    ['colore',   coloriPersona()[coloreBozza(p)][1],  'Modifica colore'],
     ['eta',      p.eta ? p.eta + ' anni' : '—',       'Modifica data di nascita'],
     ['sesso',    p.sesso === 'M' ? 'Maschio' : 'Femmina', 'Modifica sesso'],
     ['altezza',  p.altezza ? p.altezza + ' cm' : '—', 'Modifica altezza'],
@@ -15639,6 +15824,7 @@ function apriProfilo(id){
   const base = id ? S.profili.find(x=>x.id===id) : nuovoProfilo('');
   if(!base) return;
   BOZZA = JSON.parse(JSON.stringify(base));
+  if(!id) BOZZA.colore = coloreLibero();
   BOZZA_ID = id || null;
   mostraProfilo();
 }
@@ -15661,7 +15847,7 @@ function mostraProfilo(){
   h += `<div class="card" style="padding:4px 18px">`;
   righeProfilo(p).forEach(([campo, valore, etichetta])=>{
     h += `<button class="pr-riga" onclick="apriCampo('${campo}')">
-      <span class="pr-testo"><span class="pr-v">${esc(valore)}</span>
+      <span class="pr-testo"><span class="pr-v">${campo === 'colore' ? `<i class="pt-p" style="--pc:${coloriPersona()[coloreBozza(p)][0]}"></i>` : ''}${esc(valore)}</span>
         <span class="pr-l">${esc(etichetta)}</span></span>
       <svg class="pr-ch" viewBox="0 0 24 24" fill="none" stroke="currentColor"
         stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"
@@ -15829,6 +16015,11 @@ const CAMPI_PROFILO = {
     corpo: p => `<input type="text" id="c-nome" value="${esc(p.nome || '')}"
       placeholder="Nome" autocomplete="off">`,
     conferma: "scegliCampo('nome', ($('#c-nome').value||'').trim())"
+  },
+  colore: {
+    testata: 'Modifica colore', domanda: 'Qual è il tuo colore?',
+    spiega: 'È quello del tuo cerchio. Nel piano e nel calendario dice a tutti a quali pasti ci sei.',
+    corpo: p => corpoColore(p)
   },
   /* LA DATA DI NASCITA, NON GLI ANNI.
      Gli anni scritti a mano invecchiano male: restano quelli del giorno
@@ -17849,7 +18040,7 @@ function partiDelPiatto(gi, mi){
   const eCapo = cat.capo.gi === gi && cat.capo.mi === mi;
   const parti = [];
   commensaliPasto(gi, mi).filter(c => c.fc).forEach(c =>
-    parti.push({nome: c.nome, fc: c.fc, K: c.kcal, persona: true}));
+    parti.push({nome: c.nome, id: c.id, fc: c.fc, K: c.kcal, persona: true}));
   /* si cucina qui anche per dopo: quei pasti sono spicchi da conservare */
   if(eCapo || primoSerie){
     const d = primoSerie ? fattoreDosiSerie(serie.membri) : fattoreDosi(gi, mi);
@@ -17955,7 +18146,7 @@ function apriImpiatta(gi, mi){
   if(!x){ toast('Qui c\'è un piatto solo: niente da dividere'); return; }
   const {r, m, parti} = x;
   let ip = 0;
-  const colori = parti.map(p => p.persona ? IMP_COLORI[ip++ % IMP_COLORI.length] : IMP_DA_PARTE);
+  const colori = parti.map(p => p.persona ? (p.id ? colorePersona(p) : IMP_COLORI[1 + ip++ % (IMP_COLORI.length - 1)]) : IMP_DA_PARTE);
   const comps = componentiImpiatto(r);
   /* il contorno si cucina a parte, solo per chi e a tavola */
   const cont = typeof contornoDi === 'function' ? contornoDi(m) : null;
@@ -18134,7 +18325,7 @@ function spostaGiorno(d){
    prima per sapere quale giornata guardare bisognava aprirle a una a
    una, o leggere le strisce in fondo alla pagina. */
 function strisciaGiorni(aperto){
-  const gg = S.piano.giorni;
+  const gg = S.piano.giorni, gente = personeNelPiano(), slots = pastiDelPiano(), mappa = mappaColori();
   const oggi = new Date(); oggi.setHours(0, 0, 0, 0);
   let h = '<div class="gstrip">' +
     '<button class="gs-fre" onclick="spostaGiorno(-1)" aria-label="Giorno precedente"' +
@@ -18144,14 +18335,13 @@ function strisciaGiorni(aperto){
     '<div class="gs-dd">';
   gg.forEach((g, gi)=>{
     const d = new Date(g.data + 'T00:00:00');
-    const scoperto = gruppiMancantiGiorno(g).length > 0;
     h += '<button class="gs-d' + (gi === aperto ? ' on' : '') +
       (d.getTime() === oggi.getTime() ? ' oggi' : '') +
       '" onclick="vaiAlGiorno(' + gi + ')" aria-label="' +
-      esc(dataLeggibile(g.data)) + '">' +
+      esc(dataLeggibile(g.data)) + (gente.length > 1 ? ': ' + esc(frasePresenze(g, gente, slots)) : '') + '">' +
       '<span class="gs-l">' + INIZIALE_GIORNO[d.getDay()] + '</span>' +
       '<span class="gs-n">' + d.getDate() + '</span>' +
-      '<span class="gs-pt' + (scoperto ? '' : ' pieno') + '"></span></button>';
+      righePresenza(g, giornoAccanto(gg, gi, -1), giornoAccanto(gg, gi, 1), gente, slots, mappa) + '</button>';
   });
   /* la settimana intera, come Planter: con un piano di tre giorni gli
      altri quattro ci sono, spenti, invece di lasciare un buco */
@@ -19371,10 +19561,28 @@ function nvFondi(locali, remote, base){
       Object.keys(l || {}).forEach(x => { if(!u[x] || (l[x].t || 0) > (u[x].t || 0)) u[x] = l[x]; });
       fuse[k] = u; return;
     }
+    /* due persone che si scelgono il colore nello stesso momento: vale, per
+       ognuno, l'ultima scelta (28 dicembre) */
+    if(k === 'comune' && l && r && nvUnisciColori(l, r)){
+      const [l2, r2] = nvUnisciColori(l, r);
+      fuse[k] = r2; if(nvImpronta(l2) !== nvImpronta(r2)) conflitto = true;
+      return;
+    }
     if(r !== undefined) fuse[k] = r; else fuse[k] = l;            /* tutte e due: vince online */
     conflitto = true;
   });
   return {fuse, conflitto};
+}
+
+function nvUnisciColori(l, r){
+  const l2 = copia(l), r2 = copia(r); let toccati = false;
+  (l2.profili || []).forEach(a => {
+    const b = (r2.profili || []).find(x => x.id === a.id);
+    if(!b || (a.coloreDal || 0) === (b.coloreDal || 0)) return;
+    const [da, su] = (a.coloreDal || 0) > (b.coloreDal || 0) ? [a, b] : [b, a];
+    su.colore = da.colore; su.coloreDal = da.coloreDal; toccati = true;
+  });
+  return toccati ? [l2, r2] : null;
 }
 
 function nvRicordaBase(parti){
@@ -20025,7 +20233,7 @@ function paginaCibi(gi, mi, svg, nome, voci, gruppi, tasti, extra, riga){
   const comm = commensaliPasto(gi, mi), righe = voci.map(v => {
     const q = comm.map(c => v.quanto(c)), tot = q.reduce((a, x) => a + x, 0);
     return `<tr${comm.length > 1 ? ' class="ing-tot"' : ''}><td>${esc((F_BY_ID[v.foodId] || {}).n || '')}</td><td>${esc(grammiLeggibili(tot))}</td></tr>` +
-      (comm.length > 1 ? comm.map((c, i) => `<tr class="ing-chi"><td>${esc(c.nome)}</td><td>${esc(grammiLeggibili(q[i]))}</td></tr>`).join('') : '');
+      (comm.length > 1 ? comm.map((c, i) => `<tr class="ing-chi"><td>${puntoPersona(c)}${esc(c.nome)}</td><td>${esc(grammiLeggibili(q[i]))}</td></tr>`).join('') : '');
   }).join('');
   apriPagina(paginaPiatto({svg, nome, riga: riga || 'Niente da cucinare', piano: pianoPer3(gi, mi), gruppi, tasti, dentro: schedaIngredienti(righe) + (extra || '')}));
 }
@@ -20151,8 +20359,8 @@ function vgApri(id, el){
 /* i cerchi delle persone, uno sopra l'altro quasi per meta; la lettera sta
    nella parte che resta scoperta */
 function cerchiPersone(gente){
-  const ini = inizialiDi(gente);
-  return '<span class="tondi sopra">' + gente.map((p, k) => '<span class="tondo-p on t' + (k % 2) + '">' + inizialeNelCerchio(ini[k]) + '</span>').join('') + '</span>';
+  const ini = inizialiDi(gente), mappa = mappaColori();
+  return '<span class="tondi sopra">' + gente.map((p, k) => '<span class="tondo-p on"' + stilePersona(p, mappa) + '>' + inizialeNelCerchio(ini[k]) + '</span>').join('') + '</span>';
 }
 /* i gruppi di un piatto in piccolo: solo i disegni, il nome lo legge chi
    non li vede */
@@ -20206,7 +20414,7 @@ function apriChiMangia(gi, mi, resta){
   const righe = elenco.map((p, k) => {
     const mio = p.id === io.id, on = mio || qui.has(p.id), tocca = !mio && S.profili.some(x => x.id === p.id);
     return `<${tocca ? 'button' : 'div'} class="vg-r chi-r${on ? ' on' : ''}"${tocca ? ` aria-pressed="${on}" onclick="cambiaInsieme('${g.data}','${m.slot}','${p.id}');apriChiMangia(${gi},${mi},true)"` : ''}>
-      <span class="tondo-p on t${k % 2}">${inizialeNelCerchio(inizialiDi(elenco)[k])}</span><span class="vg-n"><b>${esc(p.nome || 'Tu')}</b>${mio && elenco.length > 1 ? '<i>il piano è tuo</i>' : ''}</span>
+      <span class="tondo-p on"${stilePersona(p)}>${inizialeNelCerchio(inizialiDi(elenco)[k])}</span><span class="vg-n"><b>${esc(p.nome || 'Tu')}</b>${mio && elenco.length > 1 ? '<i>il piano è tuo</i>' : ''}</span>
       <span class="chi-si">${on ? SG.si : ''}</span></${tocca ? 'button' : 'div'}>`;
   });
   righe.push(`<div class="vg-r vg-dose"><span class="vg-i">${VI.persone}</span><span class="vg-n"><b>Ospiti</b><i>contano come un adulto medio</i></span><span class="porz-grp">
@@ -20970,7 +21178,7 @@ function renderProfilo(){
       funziona, ma chiudendo la scheda perdi tutto. Esporta i dati su file prima di chiudere.</p></div>`;
   h += vgLista('Chi c’è', visibili.map((p, k) => {
     const pl = piano(p), att = p.id === (profiloAttivo() || {}).id;
-    return vgRiga({id: 'p:' + p.id, ico: `<span class="prof-tondo${att ? ' on' : ''}">${inizialeNelCerchio((p.nome || '?').trim().charAt(0).toUpperCase())}</span>`, t: esc(p.nome),
+    return vgRiga({id: 'p:' + p.id, ico: `<span class="prof-tondo"${stilePersona(p)}>${inizialeNelCerchio((p.nome || '?').trim().charAt(0).toUpperCase())}</span>`, t: esc(p.nome),
       d: att ? 'il piano è suo' : descriviInsieme(p.id) ? 'mangia con te ' + esc(descriviInsieme(p.id)) : '',
       dentro: `<p class="small muted prof-dati">${p.sesso === 'M' ? 'Uomo' : 'Donna'} · ${mask(p.eta, ' anni')} · ${mask(p.peso, ' kg')} · ${mask(p.altezza, ' cm')}<br>${esc((PAL.find(x => x.id === p.pal) || {}).l)} · ${esc(pl.e.goal)}</p>
         ${bloccoIndicatori(p)}${S.discreto ? '' : pl.e.avvisi.map(a => `<div class="note warn small" style="margin-top:11px">${esc(a)}</div>`).join('')}
@@ -21036,7 +21244,7 @@ function eliminaProfilo(id){
     <button class="btn ghost full" data-close>Annulla</button>`);
 }
 function confermaElimina(id){
-  lasciaTavola(id);
+  lasciaTavola(id); fissaColori();
   S.profili = S.profili.filter(p=>p.id!==id);
   if(S.attivo === id){
     const altro = profiliVisibili()[0];
