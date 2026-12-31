@@ -1548,6 +1548,7 @@ text.an-sg{font-family:inherit}
 .pg-t{font-size:16px;font-weight:750;letter-spacing:-.01em;margin:24px 0 11px}
 .pg .in-piano{border-radius:18px;padding:14px 4px;margin:0}
 .pg .in-piano .ip-g{grid-template-columns:1fr auto 1fr}
+.pg .in-piano.cento .ip-g{grid-template-columns:1fr 1fr 1fr}
 .pg .in-piano .ip-g > div{padding:0 14px;gap:9px}
 .pg .in-piano .ip-g b{white-space:nowrap}
 .pg-g{display:grid;grid-template-columns:1fr 1fr;gap:12px 14px}
@@ -1573,6 +1574,7 @@ text.an-sg{font-family:inherit}
 .pg .passo-t{border-radius:0;padding:14px 18px}
 .pg .passo p{margin:13px 18px 0}
 .pg .card{box-shadow:none;border-radius:20px;margin:0 0 14px;padding-inline:18px}
+.pg .ric-c{margin:0 0 10px;padding:11px}
 .pg .card h3{font-size:16px;font-weight:750;letter-spacing:-.01em;margin:4px 0 8px}
 .pg .card table.ing tr:last-child td{border-bottom:0}
 .pg table.ing tr.ing-tot + tr.ing-tot td{border-top:1px solid var(--bordo)}
@@ -1777,12 +1779,28 @@ body.vista-spesa #fl-cosa:not([hidden]){display:flex}
 @media (min-width:1280px){ #fl-cosa{right:336px} }
 .sp-lista .list-item{display:block;background:var(--carta);border:0;border-radius:16px;box-shadow:var(--ombra-l);padding:0 16px;margin:0 0 9px;cursor:pointer}
 .sp-r{display:flex;align-items:center;gap:15px;min-height:54px;padding:8px 0}
+/* il disegno dell'ingrediente, chiaro, dietro la riga: si riconosce al volo
+   e non disturba. Sempre alla stessa altezza, prima della quantita */
+.sp-r{position:relative}
+.sp-r > :not(.sp-f){position:relative}
+.sp-f{position:absolute;top:0;bottom:0;right:54px;width:87px;overflow:hidden;opacity:.42;pointer-events:none}
+.sp-f > *{width:100%;height:100%;object-fit:cover;display:block}
+.sp-lista .li-name i{color:#55565c}
+@media (max-width:719.98px){ .sp-f.sotto{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%)} }
+@media (max-width:389.98px){ .sp-f{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%)} }
+/* la riga scorre a sinistra e scopre "Vedi in quale ricetta" (spesa.js) */
+.sp-lista .list-item{position:relative;touch-action:pan-y;transition:transform .22s cubic-bezier(.32,.72,0,1)}
+body.vista-spesa main{overflow-x:clip}
+.sp-vedi{--ac-c:#d97a14;--ac-f:#5a9a45;position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:144px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;border:0;border-radius:16px;background:#fde7cd;color:inherit;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
+.sp-vedi .acosa{width:28px;height:28px;flex:none}
+.sp-vedi:active{background:#fbdcb8}
+body.riga-scoperta #fl-cosa{opacity:0;pointer-events:none}
 .sp-lista .chk{width:22px;height:22px;border:2px solid #55565c;display:flex;align-items:center;justify-content:center;flex:none}
 .sp-lista .chk .sg{width:13px;height:13px;display:none}
 .sp-lista .chk.on{background:var(--pl-arancio);border-color:var(--pl-arancio)}
 .sp-lista .chk.on .sg{display:block;color:#fff}
 .sp-lista .li-name{font-size:14px;font-weight:600;line-height:1.3}
-.sp-lista .li-qty{font-size:14px;font-weight:400;color:var(--pl-grigio);text-align:right}
+.sp-lista .li-qty{font-size:14px;font-weight:400;color:var(--inchiostro);text-align:right}
 .disp-g{display:flex;align-items:center;gap:5px;color:var(--pl-grigio)}
 .disp-g input{width:74px;border:0;background:var(--pl-fondo);border-radius:10px;padding:8px 10px;text-align:right;font:inherit;font-size:16px}
 /* a cosa serve: i piatti, disegnati */
@@ -2868,7 +2886,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '8a5b538841';
+const VERSIONE = 'a9375926c5';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -8995,7 +9013,11 @@ function renderAlimenti(){
 }
 function setACat(c){ aCat = c; renderAlimenti(); }
 
-/* ---------- scheda di un alimento ---------- */
+/* ---------- LA PAGINA DI UN ALIMENTO ----------
+   Dal 31 dicembre e una pagina come quella dei piatti ("vorrei che anche loro,
+   se clicco, fanno quell'effetto li"): nasce dalla sua miniatura, col disegno
+   grande, e sotto due linguette, i valori e le ricette che lo usano. Prima
+   saliva un foglio dal basso. */
 function apriAlimento(id){
   const f = F_BY_ID[id]; if(!f) return;
   const pezzo = PESO_PEZZO[id];
@@ -9007,11 +9029,7 @@ function apriAlimento(id){
   const p = profiloAttivo();
   const pl = p ? piano(p) : null;
 
-  let h = `<div class="modal-h"><div><h2>${esc(f.n)}</h2>
-    <div class="small muted">${esc(f.c)}</div></div>
-    <button class="icon-btn" data-close>✕</button></div>`;
-
-  h += `<div class="card">
+  let h = `<div class="card">
     <div class="row between" style="margin-bottom:11px">
       <h3>Energia e macronutrienti</h3></div>
     <table class="ing">
@@ -9065,26 +9083,26 @@ function apriAlimento(id){
     h += `</div>`;
   }
 
-  /* dove compare nel ricettario */
-  const dove = RECIPES.filter(r=>r.ingredienti.some(i=>i.foodId === id));
-  if(dove.length){
-    h += `<div class="card"><h3 style="margin-bottom:6px">Nelle ricette</h3>
-      <div class="xsmall muted" style="margin-bottom:8px">${dove.length} ricett${dove.length>1?'e':'a'} lo usano</div>`;
-    dove.slice(0, 8).forEach(r=>{
-      h += `<div class="list-item" onclick="event.stopPropagation();apriRicetta('${r.id}')">
-        <div class="li-name small">${esc(r.nome)}</div>
-        <span class="xsmall muted">${Math.round(nutrPorzione(r).kcal)} kcal</span></div>`;
-    });
-    if(dove.length > 8)
-      h += `<div class="xsmall muted" style="margin-top:8px">e altre ${dove.length - 8}.</div>`;
-    h += `</div>`;
-  }
-
   h += `<button class="btn full" onclick="aggiungiADispensa('${id}')">Ho questo in casa</button>`;
   h += `<div class="xsmall muted" style="text-align:center;padding:12px 6px 0">
     Valori di riferimento CREA e USDA per 100 g di parte edibile.
     I pesi a pezzo sono medie: la bilancia resta più precisa.</div>`;
-  modale(h);
+  const quante = RECIPES.filter(r => r.ingredienti.some(i => i.foodId === id)).length, gruppo = f.vps > 0 && COLORE_GRUPPO[f.vp] ? [f.vp] : [];
+  const cento = (l, v) => `<div><span>${l}</span><b>${num(v)} g</b></div>`, pane = (k, dentro) => `<div class="ric-pane" data-pane="${k}"${k === 'valori' ? '' : ' hidden'}>${dentro}</div>`;
+  apriPagina(paginaPiatto({svg: fotoAlimento(f), nome: f.n, sotto: (gruppo.length ? '' : f.c + ' · ') + Math.round(f.kcal) + ' kcal ogni 100 g', gruppi: gruppo,
+    piano: `<h3 class="pg-t">In 100 grammi</h3><div class="in-piano cento"><div class="ip-g">${cento('Proteine', f.pro)}${cento('Carboidrati', f.cho)}${cento('Grassi', f.fat)}</div></div>`,
+    linguette: `<div class="ric-tabs"><button class="on" onclick="mostraPane('valori')">Valori</button>${quante ? `<button onclick="ricetteCon('${id}');mostraPane('ricette')">Nelle ricette</button>` : ''}</div>`,
+    dentro: pane('valori', h) + (quante ? pane('ricette', '') : '')}));
+}
+/* le ricette che lo usano: si disegnano quando si guarda la linguetta, che
+   per l'olio sono piu di cento. Prima quelle che vanno bene a chi e a tavola.
+   Si aprono sopra, e tornando indietro si ritrova l'alimento. */
+function ricetteCon(id){
+  const el = document.querySelector('#modal .ric-pane[data-pane="ricette"]');
+  if(!el || el.firstChild) return;
+  const v = vincoliTavola(), l = RECIPES.filter(r => r.ingredienti.some(i => i.foodId === id)).map(r => [r, ricettaOk(r, v)]);
+  el.innerHTML = `<div class="conta-r">${l.length} ${l.length === 1 ? 'ricetta' : 'ricette'}</div>` +
+    l.filter(x => x[1]).concat(l.filter(x => !x[1])).map(([r, ok]) => cartaRicetta(r, ok, `apriRicetta('${r.id}',false,true)`)).join('');
 }
 
 function aggiungiADispensa(id){
@@ -9092,7 +9110,7 @@ function aggiungiADispensa(id){
   const attuale = Number(S.dispensa[id] || 0);
   const quanto = PESO_PEZZO[id] ? Math.round(PESO_PEZZO[id] * 4) : (PORZIONE_RIF[f.c] || 100) * 3;
   S.dispensa[id] = attuale + quanto;
-  salva(); chiudi();
+  salva(); via();
   toast(f.n + ': ' + (attuale ? 'aggiunti' : 'messi') + ' ' + quanto + ' g in dispensa');
 }
 
@@ -11370,6 +11388,10 @@ function schedeRicetta(){
 }
 function cambiaSchedaRicetta(id){
   RIC_TAB = id;
+  mostraPane(id);
+}
+/* la stessa cosa per tutte le pagine con le linguette */
+function mostraPane(id){
   document.querySelectorAll('#modal .ric-tabs button').forEach(b =>
     b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + id + "'") >= 0));
   document.querySelectorAll('#modal .ric-pane').forEach(p => { p.hidden = p.dataset.pane !== id; p.classList.add('cambia'); });
@@ -18098,7 +18120,7 @@ function ftAlimento(n, vp){
   const frutto = FT_FRUTTI.find(q => q[0].test(n)); if(frutto) return frutto[1]();
   if(/frutti di bosco/.test(n)) return ftCiotola('#f1e8ec', 'bianco') + ftSu('mirtillo16 fragola7', 32, null, null, {k: 1.35});
   if(vp === 'frutta' || /frutta/.test(n)) return FT_FRUTTI[1][1]();
-  if(/tonno/.test(n)) return ftScatoletta(FX, FY, 2.6); if(/pesto/.test(n)) return ftVasetto(FTS.pesto); if(/maiones/.test(n)) return ftVasetto(FTS.crema); if(/senape/.test(n)) return ftVasetto(FTS.formaggio); if(/ketchup|passata|sriracha/.test(n)) return ftVasetto(FTS.pomodoro); if(/rag/.test(n)) return ftVasetto(FTS.ragu); if(/mozzarell/.test(n)) return ftPiatto('verde') + ftSu('mozz6', 20, null, null, {k: 2}) + ftBas(3);
+  if(/tonno/.test(n)) return ftScatoletta(FX, FY, 2.6); if(/pesto/.test(n)) return ftVasetto(FTS.pesto); if(/maiones/.test(n)) return ftVasetto(FTS.crema); if(/senape/.test(n)) return ftVasetto(FTS.formaggio); if(/ketchup|passata|sriracha/.test(n)) return ftVasetto(FTS.pomodoro); if(/\brag[uù]/.test(n)) return ftVasetto(FTS.ragu); if(/mozzarell/.test(n)) return ftPiatto('verde') + ftSu('mozz6', 20, null, null, {k: 2}) + ftBas(3);
   if(/gallett/.test(n)) return ftGalletta(null, '', 48, 48, 1.3) + ftGalletta(null, '', 98, 62, 1.3);
   if(/crackers|grissin|cracker/.test(n)) return ftPiatto() + [[52, 44, -12], [92, 42, 8], [72, 72, -3]].map(p => ftG(p[0], p[1], p[2], 1.1, ftRettangolo(-17, -13, 34, 26, ['#f3cf8d', '#bd8a40'], 3) + [-9, 0, 9].map(x => [-6, 1, 8].map(y => ftC(x, y - 1, 1.1, '#bd8a40')).join('')).join(''))).join('');
   if(/pan[ei]|fette|friselle|piadin|tortill|pita/.test(n)) return ftToast(/segale|nero/.test(n) ? 'segale' : /integral/.test(n) ? 'integrale' : 'bianco');
@@ -18161,8 +18183,9 @@ function fotoPiatto(r){
        secondo in piccolo nell'angolo */
     const v = ((r.libero && r.libero.voci) || []).map(x => F_BY_ID[x.foodId]).filter(Boolean);
     const t = String(typeof r.libero === 'string' ? r.libero : (r.libero.nome || '')).toLowerCase();
+    if(v.length === 1 && FT_CIBI[v[0].id]) return fotoAlimento(v[0]);
     if(v.length > 1){
-      const d = f => { const n = (f.n || '').toLowerCase(); return ftAlimento(n, f.vp) || disegnoDalNome(n, null); }, k = v.map(f => f.id).join('+');
+      const d = f => { const n = (f.n || '').toLowerCase(); return FT_CIBI[f.id] ? FT_CIBI[f.id]() : ftAlimento(n, f.vp) || disegnoDalNome(n, null); }, k = v.map(f => f.id).join('+');
       return fotoSvg('v:' + k, k, () => { const uno = d(v[0]), due = d(v[1]); if(!uno || !due) return uno || due; ftVicino = false;
         return ftG(-7, -6, 0, 1, uno) + ftG(107 - FX * .44, 79 - FY * .44, 0, .44, due); });
     }
@@ -18177,7 +18200,7 @@ const ftAlimentoPrima = t => /piadin|tortill/.test(t) ? '' : t.trim().split(/\s+
 /* il disegno di un alimento messo accanto (frutta, semi, pane, bevanda) */
 function fotoAlimento(f){
   const n = ((f && f.n) || '').toLowerCase(), id = (f && f.id) || n;
-  return fotoSvg('a:' + id, id, () => ftAlimento(n, f && f.vp) || disegnoDalNome(n, null));
+  return fotoSvg('a:' + id, id, () => FT_CIBI[id] ? FT_CIBI[id]() : ftAlimento(n, f && f.vp) || disegnoDalNome(n, null));
 }
 
 /* nella pagina il disegno entra come immagine: il browser lo prepara una
@@ -18195,6 +18218,169 @@ if(typeof document !== 'undefined') document.addEventListener('error', e => {
   const t = e.target, svg = t && t.tagName === 'IMG' && /^blob:/.test(t.src) && Object.keys(FT_URL).find(k => FT_URL[k] === t.src);
   if(svg) t.outerHTML = svg;
 }, true);
+
+/* ==========================================================
+   GLI ALIMENTI CHE NON AVEVANO UN DISEGNO (31 dicembre 2026)
+   Farine, spezie, erbe, condimenti e pochi altri: 68 su 289 mostravano il
+   piatto vuoto. In miniatura passava; da quando si aprono a tutta pagina no.
+   Uno per foodId, con gli stessi pezzi e gli stessi colori degli altri. In
+   fondo quelli che il nome portava fuori strada: "asparagi" conteneva "rag"
+   ed era un vasetto di ragu, "cavolo nero" dei fagioli neri.
+   ========================================================== */
+/* una polvere: la ciotola colma, col mucchio piu chiaro in mezzo */
+const fcPolvere = (c, piatto, sopra) => ftCiotola(c[0], piatto || 'bianco', c[1]) + ftMacchia(FX - 1, FY - 1, 29, ftMix(c[0], c[2], .5), null, .07, 12) + ftMacchia(FX - 4, FY - 5, 17, c[2], null, .1, 11) +
+  ftSpargi(Array(26).fill(ftC(0, 0, .9, c[1])), 37) + (sopra || '');
+/* semi e grani: la ciotola piena di pezzi tutti uguali */
+const fcGrani = (fondo, pezzo, n, piatto, sopra) => ftCiotola(fondo, piatto || 'bianco') + ftSpargi(Array(n).fill(pezzo), 37) + (sopra || '');
+/* una bottiglia: c = [vetro, bordo, luce], tappo, etichetta */
+const fcBottiglia = (c, tappo, eti, x, k, largo) => { const w = largo || 15; return ftG(x == null ? FX : x, FY, 0, k || 1, ftE(2, 41, w + 5, 4.4, 'rgba(70,45,20,.16)') +
+  ftP('M-4.6 -34V-20C-4.6 -13 ' + -w + ' -13 ' + -w + ' -3V37Q' + -w + ' 41 ' + (4 - w) + ' 41H' + (w - 4) + 'Q' + w + ' 41 ' + w + ' 37V-3C' + w + ' -13 4.6 -13 4.6 -20V-34z', c[0], c[1], 1.4) +
+  ftRettangolo(-6, -42, 12, 10, tappo, 2.4) + ftRettangolo(1 - w, 6, w * 2 - 2, 22, eti || ['#fdf6e6', '#d9c9a4'], 2) + ftL('M' + (5 - w) + ' -1V3M' + (5 - w) + ' 32V35', '#ffffff', 2.4, .6)); };
+/* un rametto lungo con le foglie ai lati */
+const fcRametto = (foglia, n, L, gambo) => ftL('M0 ' + L + 'Q2 0 0 ' + -L, gambo || '#6d8a45', 2) + Array.from({length: n}, (_, i) => { const y = L * .72 - i * (L * 1.6 / (n - 1)), q = 1 - i / n * .35; return ftG(-1, y, 205, q, foglia) + ftG(1, y - 2, -25, q, foglia); }).join('') + ftG(0, -L, -90, .8, foglia);
+const fcFoglia = (c, c2, L, l) => ftP('M0 0C' + f1(L * .2) + ' ' + -l + ' ' + f1(L * .8) + ' ' + -l + ' ' + L + ' 0C' + f1(L * .8) + ' ' + l + ' ' + f1(L * .2) + ' ' + l + ' 0 0z', c, c2, 1) + ftL('M1 0H' + f1(L * .82), c2, .9);
+/* le conchiglie, chiuse e aperte */
+const fcCozza = (a, k, aperta) => ftG(0, 0, a, k || 1, ftP('M-16 6C-18 -4 -4 -13 8 -11C17 -9 19 0 14 6C6 14 -13 14 -16 6z', '#2f3f5c', '#182338', 1.3) + (aperta ? ftP('M-12 5C-13 -2 -2 -9 7 -8C13 -6 15 0 11 4C5 10 -10 10 -12 5z', '#c9d3e2') + ftP('M-8 4C-8 -2 0 -5 6 -4.6C10 -3 10 1 7 3.4C2 6.6 -7 7 -8 4z', '#f2a04a', '#c97320', .9) : ftL('M-12 3C-11 -4 -1 -9 8 -8M-11 7C-6 2 3 -3 13 -3', '#5f7396', 1.3)));
+const fcVongola = (a, k, c, aperta) => ftG(0, 0, a, k || 1, ftP('M0 11C-14 11 -17 1 -13 -5C-9 -11 9 -11 13 -5C17 1 14 11 0 11z', c[0], c[1], 1.2) + (aperta ? ftP('M0 8C-10 8 -12 1 -9 -3C-6 -7 6 -7 9 -3C12 1 10 8 0 8z', '#fffaf0') + ftP('M0 6C-6 6 -7 1 -5 -1C-2 -4 3 -4 5 -1C7 1 6 6 0 6z', '#f3c79a', '#d59b63', .9) : ftL('M-11 -1Q0 -9 11 -1M-12 3Q0 -5 12 3M-8 7Q0 1 8 7', c[1], 1.1)));
+const fcVentaglio = (c, c2) => ftP('M0 18L-6 15C-22 10 -24 -4 -17 -12C-12 -19 12 -19 17 -12C24 -4 22 10 6 15z', c, c2, 1.4) + [-15, -8, 0, 8, 15].map(x => ftL('M0 15L' + x + ' ' + f1(-15 + Math.abs(x) * .28), c2, 1.2)).join('') + ftRettangolo(-7, 14, 14, 5, [c, c2], 2);
+const fcOstrica = a => ftG(0, 0, a, 1, ftMacchia(0, 0, 19, '#9a948c', '#6b665f', .12, 12, .8) + ftMacchia(0, 0, 14.6, '#eef0f2', '#c9ccd2', .08, 11, .78) + ftMacchia(-1, 1, 9.6, '#d8d3c6', '#b3ab98', .12, 10, .7) + ftC(5, -3, 3, '#ffffff', '#d7dade', .8));
+/* una bistecca, un filetto */
+const fcTrancio = (c, righe) => ftMacchia(FX + 1.5, FY + 3, 32, 'rgba(60,30,10,.16)', null, .05, 12, .68) + ftMacchia(FX, FY, 32, c[0], c[1], .05, 12, .68) + ftMacchia(FX, FY, 26, c[2], null, .06, 12, .62) + (righe || '');
+const fcFilettoPesce = (c, linee) => ftG(FX, FY, -10, 1, ftP('M-33 9C-35 -9 -16 -16 2 -15C22 -14 35 -5 34 3C33 12 14 16 -6 16C-20 16 -32 15 -33 9z', 'rgba(60,30,10,.15)').replace('<path', '<path transform="translate(1.5 3)"') + ftP('M-33 9C-35 -9 -16 -16 2 -15C22 -14 35 -5 34 3C33 12 14 16 -6 16C-20 16 -32 15 -33 9z', c[0], c[1], 1.4) + [-22, -11, 0, 11, 22].map(x => ftL('M' + x + ' ' + f1(-10 + Math.abs(x) * .16) + 'Q' + (x + 7) + ' 1 ' + x + ' ' + f1(12 - Math.abs(x) * .06), linee, 1.8)).join(''));
+const fcCartone = (tinta, sopra) => ftG(FX - 13, FY, 0, 1, ftE(3, 40, 25, 4.4, 'rgba(70,45,20,.15)') + ftP('M-20 -20L-12 -34H12L20 -20V38Q20 40 18 40H-18Q-20 40 -20 38z', '#ffffff', '#cfd4d8', 1.4) + ftRettangolo(-13, -41, 26, 8, [tinta[0], tinta[1]], 2) + ftP('M-20 -4Q-6 -12 4 -4T20 -6V38Q20 40 18 40H-18Q-20 40 -20 38z', tinta[0], tinta[1], 1) + ftL('M-20 -20H20', '#cfd4d8', 1.2) + (sopra || ''));
+const fcZolle = (c, posti) => posti.map(p => ftG(p[0], p[1], p[2], 1, ftP('M-9 -4L1 -9L11 -5V6L1 11L-9 7z', c[1], c[1], 1) + ftP('M-9 -4L1 -9L11 -5L1 0z', c[2], c[1], .9) + ftP('M-9 -4L1 0V11L-9 7z', c[0], c[1], .9))).join('');
+/* un po' piu piccolo, coi piedi allo stesso posto */
+const fcCorto = d => ftG(FX * .13, 94 * .13, 0, .87, d);
+const FC = {farina: ['#fbf4e4', '#e0cfa9', '#ffffff'], integrale: ['#e8d0a6', '#bf9a62', '#f5e6c9'], zucchero: ['#ffffff', '#dfe3e6', '#ffffff'], canna: ['#c98d4c', '#94602a', '#e6b67c'], sale: ['#f7f9fa', '#ced6da', '#ffffff'],
+  cacao: ['#6d422b', '#43240f', '#95644a'], curcuma: ['#eba51f', '#b87708', '#f9c95c'], paprika: ['#cf4522', '#8f2a0f', '#ea7a52'], fumo: ['#a83a24', '#6d1f10', '#cb6a4c'], cumino: ['#b98a4c', '#7d5626', '#d9b37d'], aglio: ['#f3e4bd', '#cdb27a', '#fcf3da'],
+  lievito: ['#f5cf63', '#cc9a24', '#fbe59c'], erba: ['#7f9455', '#566a32', '#a5b87e'], beige: ['#ecdcba', '#c4aa77', '#f8eed8']};
+const fcSpigolo = (c, c2) => ftP('M0 -3L3 2L-3 2z', c, c2, .8);
+const fcErbe = () => ftSpargi(Array(90).fill(0).map((_, i) => ftL('M-1.8 0L1.8 .6', ['#566a32', '#7f9455', '#94a868'][i % 3], 1.5)), 37);
+
+const FT_CIBI = {
+  /* --- cereali, farine, legumi secchi --- */
+  soia_secca: () => fcGrani('#dcc08a', ftE(0, 0, 4.4, 3.8, '#f0dba6', '#c5a15a', .9) + ftL('M-1 1.6H1', '#8a6a34', 1), 74, 'verde'),
+  grano_saraceno: () => fcGrani('#8d6f4d', fcSpigolo('#b8946a', '#6f5234'), 150, 'crema'),
+  miglio: () => fcGrani('#e3b849', ftC(0, 0, 1.9, '#f7d774', '#c9992a', .7), 230, 'blu'),
+  farina_00: () => fcPolvere(FC.farina, 'blu'), farina_0: () => fcPolvere(FC.farina, 'terra'), farina_integrale: () => fcPolvere(FC.integrale, 'bianco', ftSu('grano6', 30)),
+  pangrattato: () => fcGrani('#dba75a', ftC(0, 0, 2.2, '#f0c581', '#bd8436', .7), 190, 'bianco'),
+  granulare_soia: () => fcGrani('#a87a4a', ftMacchia(0, 0, 3.6, '#cfa06b', '#8d6034', .2, 7), 95, 'verde'),
+  savoiardi: () => ftPiatto('blu') + [[52, 46, -24], [70, 52, -20], [88, 58, -16]].map(p => ftG(p[0], p[1], p[2] - 40, 1, ftRettangolo(-26, -7.4, 52, 15, ['#eebf73', '#bd8436'], 7.5) + ftL('M-20 -2.6H18', '#fbe2b0', 2.4) + ftSpargi(Array(16).fill(ftC(0, 0, .9, '#fffaf0')), 19, 0, 1, {ry: .24}))).join(''),
+  affettato_vegetale: () => ftPiatto('verde') + [[56, 44, -20], [88, 42, 30], [60, 68, 10], [90, 68, -30]].map(p => ftG(p[0], p[1], p[2], 1, ftC(0, 0, 15.6, '#efa79c', '#c9776b', 1.2) + ftC(0, 0, 12.8, '#f6c0b6') + ftP('M-15 2Q-4 -8 6 -14Q15 -6 15 4Q2 -2 -15 2z', '#f9d3cb', '#c9776b', .9) + ftSu('pepe5', 9, 0, 5))).join('') + ftCiuffo('prezz', 3, 74, 55, 1.5),
+  wurstel_vegetale: () => ftPiatto('crema') + [[69, 46, -14], [77, 66, -14]].map(p => ftG(p[0], p[1], p[2], 1, ftRettangolo(-31, -6, 64, 15, ['rgba(60,30,10,.15)', 'none'], 7.5) + ftRettangolo(-32, -8, 64, 15.6, ['#d9784f', '#a24a26'], 7.8) + ftL('M-25 -4.4H20', '#f0a783', 2.2) + [-18, -6, 6, 18].map(x => ftL('M' + x + ' -6.4L' + (x - 4) + ' 6', '#8f3d1c', 2)).join(''))).join('') + ftSalsina(108, 82, '#f0c23a', '#c4931b', 10),
+  /* --- verdure --- */
+  aglio: () => ftOmbra(56, 88, 27) + ftP('M56 20C53 32 52 36 44 41C26 50 28 86 56 87C84 86 86 50 68 41C60 36 59 32 57 20z', '#fdf6ea', '#d0bfa4', 1.5) + ftL('M53 41C42 54 42 74 51 86M59 41C70 54 70 74 61 86M56 38V87', '#d9c3cf', 1.6) + ftL('M38 56Q36 64 39 72', '#ffffff', 3) + [[100, 58, 20], [110, 80, -28]].map(p => ftG(p[0], p[1], p[2], 1, ftP('M0 -15C9 -8 13 4 8 12Q0 17 -8 12C-12 4 -6 -8 0 -15z', '#fbf0dc', '#d0b98f', 1.3) + ftL('M-3.6 -3Q-6 4 -4 9', '#ffffff', 2.4))).join(''),
+  cavolini_bruxelles: () => ftPiatto('blu') + ftSu('cavolino19', 29, null, null, {k: 1.35}),
+  sedano: () => ftOmbra(FX, 94, 24) + [[-12, -7, '#b4d57e'], [12, 7, '#b4d57e'], [0, 0, '#c9e39a']].map(q => ftG(FX + q[0], 58, q[1], 1, ftP('M-7 34C-8 10 -6 -8 -5 -22H5C6 -8 8 10 7 34Q0 38 -7 34z', q[2], '#7ba548', 1.3) + ftL('M-2.6 30V-18M2.6 30V-18', '#8fba5a', 1.2) + [[-9, -30, 215], [9, -30, -35], [0, -34, -90]].map(p => ftG(p[0] * .3, -20, p[2], 1, ftP('M0 0C4 -9 9 -8 12 -11C13 -7 19 -7 20 -2C24 0 22 4 18 4C17 9 11 8 9 6C6 9 2 6 0 0z', '#6cab49', '#437a27', 1) + ftL('M1 0H15', '#437a27', 1))).join(''))).join(''),
+  porro: () => ftOmbra(FX, 82, 46) + ftG(FX, 56, -14, 1, ftP('M-50 -8C-54 -4 -54 6 -50 9L4 11V-10z', '#fdfbf0', '#c9cfa8', 1.4) + ftP('M-6 -9.6H4L4 11H-6z', '#e2eebf') + ftP('M2 -10C20 -14 36 -28 52 -30C48 -18 38 -12 32 -8C42 -8 50 -4 56 0C48 4 40 4 32 5C40 10 46 18 48 26C32 22 18 13 2 11z', '#6fae4c', '#437a27', 1.4) + ftL('M6 -5C20 -8 32 -16 42 -23M6 0H44M6 6C18 8 32 14 40 20M-44 -3H-2M-44 3H-2', '#a9cf82', 1.4) + ftL('M-51 -4L-58 -8M-52 0H-61M-51 5L-58 9', '#bfa66a', 1.6)),
+  capperi: () => fcGrani('#a9b56d', FTP.capperi(), 90, 'bianco') + ftSu('capperi30', 34, null, null, {k: 1.35}),
+  zenzero_fresco: () => ftOmbra(56, 82, 34) + ftP('M22 62C18 52 28 46 36 50C36 38 34 28 44 27C54 26 53 38 54 46C62 40 64 30 74 31C86 33 82 46 76 52C86 54 92 62 86 70C78 78 66 70 58 72C50 84 40 82 38 72C32 74 24 70 22 62z', '#dcb57a', '#a47b3e', 1.5) + ftL('M38 52Q44 56 52 52M58 48Q64 54 72 50M40 70Q48 64 56 70M42 36Q46 38 51 36M66 40Q71 42 78 41M28 60Q32 62 36 60', '#b58c4e', 1.4) + ftL('M28 55Q32 52 35 54', '#f1d9ac', 2.4) + [[104, 48, 10], [112, 74, -20]].map(p => ftG(p[0], p[1], p[2], 1, ftMacchia(0, 0, 12.6, '#dcb57a', '#a47b3e', .06, 10, .84) + ftMacchia(0, 0, 10.4, '#f8e39c', null, .06, 10, .84) + ftL('M-6 0Q0 -4 6 0M-4 4Q0 1 4 4', '#dcbf62', 1.2))).join(''),
+  alga_nori_secca: () => [[78, 60, 10], [70, 54, -5]].map((p, i) => ftG(p[0], p[1], p[2], 1, ftRettangolo(-33, -30, 68, 62, ['rgba(40,40,20,.16)', 'none'], 3) + ftRettangolo(-35, -32, 68, 62, [i ? '#2f4f3b' : '#28442f', '#1b3022'], 3) + (i ? [-22, -9, 4, 17].map(x => ftL('M' + x + ' -29V27', '#41674c', 1.2)).join('') + ftSpargi(Array(30).fill(ftC(0, 0, 1, '#4d7759')), 28, -1, -1) : ''))).join(''),
+  alga_wakame_secca: () => ftCiotola('#cfdcc2', 'bianco') + ftSpargi(Array(26).fill(0).map((_, i) => ftP('M-10 2Q-7 -6 -3 -2Q0 -8 4 -3Q8 -7 11 1Q8 6 4 3Q0 8 -4 4Q-8 7 -10 2z', ['#2f5a3c', '#3d6d48'][i % 2], '#1d3c27', 1) + ftL('M-7 1Q0 -2 8 0', '#6b9a70', 1)), 32),
+  /* --- erbe e spezie --- */
+  prezzemolo: () => ftOmbra(FX, 92, 26) + [[-22, -30], [22, 30], [-9, -12], [9, 12]].map(q => ftG(FX, 92, q[1], 1, ftL('M0 0V-52', '#6d9a45', 2.2) + [[0, -58, 3], [-9, -46, 2.3], [9, -46, 2.3]].map(p => ftG(p[0], p[1], 0, p[2], FTP.prezz())).join('') + ftL('M0 -34L-8 -44M0 -34L8 -44', '#6d9a45', 1.6))).join(''),
+  basilico: () => fcCorto(ftOmbra(FX, 94, 14) + ftL('M73 94Q71 70 73 46', '#6d9a45', 2.6) + [[73, 72, 200, 1.7], [73, 72, -20, 1.7], [73, 54, 215, 2.5], [73, 54, -35, 2.5], [73, 46, 250, 2.6], [73, 46, -70, 2.6], [73, 44, -90, 1.8]].map(p => ftG(p[0], p[1], p[2], p[3], ftG(7.4, 0, 0, 1, FTP.basilico()))).join('')),
+  rosmarino: () => fcCorto(ftOmbra(FX, 94, 26) + [[56, 58, -20], [74, 54, 2], [92, 59, 22]].map(p => ftG(p[0], p[1], p[2], 1, fcRametto(ftL('M0 0H12', '#3f6f3a', 3) + ftL('M1 -.6H10', '#7fa877', 1), 11, 36, '#7a6a3a'))).join('')),
+  timo: () => fcCorto(ftOmbra(FX, 94, 24) + [[54, 58, -24], [73, 54, 0], [92, 58, 24]].map(p => ftG(p[0], p[1], p[2], 1, fcRametto(ftE(5, 0, 4.4, 2.7, '#7fa85e', '#54793a', .8), 9, 35, '#8a7446'))).join('')),
+  salvia: () => fcCorto(ftOmbra(FX, 94, 22) + ftL('M73 94Q71 66 74 34', '#7d9068', 2.4) + [[73, 78, 205, 30], [73, 74, -25, 31], [73, 58, 212, 33], [73, 54, -32, 33], [74, 38, 235, 28], [74, 36, -55, 28], [74, 34, -90, 24]].map(p => ftG(p[0], p[1], p[2], 1, fcFoglia('#a5bb95', '#6d875c', p[3], 8.4))).join('')),
+  alloro: () => fcCorto(ftOmbra(FX, 94, 22) + ftL('M73 94Q75 62 73 32', '#7a6a3a', 2.4) + [[73, 78, 210, 36], [73, 72, -30, 36], [74, 54, 214, 36], [74, 48, -34, 36], [73, 34, -90, 30]].map(p => ftG(p[0], p[1], p[2], 1, fcFoglia('#5f8a45', '#3a5f26', p[3], 8.6))).join('')),
+  origano: () => ftCiotola('#75894b', 'terra') + fcErbe() + ftG(98, 36, -40, 2, FTP.timo()),
+  paprika: () => fcPolvere(FC.paprika, 'bianco'), paprika_affumicata: () => fcPolvere(FC.fumo, 'crema'), aglio_polvere: () => fcPolvere(FC.aglio, 'verde', ftSu('aglio3', 14, null, null, {k: 2.2})),
+  curcuma_x: () => fcPolvere(FC.curcuma, 'blu'), cannella_x: () => ftPiatto() + [[60, 50, -38], [74, 56, -34], [88, 62, -30]].map(p => ftG(p[0], p[1], p[2], 1, ftRettangolo(-30, -5, 62, 13, ['rgba(60,30,10,.16)', 'none'], 5) + ftRettangolo(-31, -7, 62, 13, ['#b56f3c', '#7a4319'], 5) + ftL('M-26 -2.4H26M-26 2.4H20', '#d59a68', 1.4) + ftE(30, -.6, 3.6, 6, '#8f5226', '#7a4319', 1) + ftC(30, -1.6, 1.8, '#d59a68'))).join(''),
+  pepe: () => ftCiotola('#cfc4b4', 'bianco') + ftSpargi(Array(88).fill(0).map((_, i) => ftC(0, 0, 3, ['#4a4038', '#5f5248', '#3a312b'][i % 3], '#241d18', .8) + ftC(-.9, -.9, .8, '#9a8b7c')), 37),
+  vaniglia: () => ftPiatto('crema') + [[62, 50, -34, 1], [74, 56, -26, -1], [84, 62, -38, 1]].map(p => ftG(p[0], p[1], p[2], 1, ftL('M-32 ' + 5 * p[3] + 'Q0 ' + -7 * p[3] + ' 32 ' + 3 * p[3], '#2f1a10', 5) + ftL('M-30 ' + 4 * p[3] + 'Q0 ' + -7.6 * p[3] + ' 29 ' + 2 * p[3], '#7a553c', 1.3))).join('') + ftSu('pepe14', 22),
+  zafferano: () => ftCiotola('#f7ead4', 'blu') + ftSpargi(Array(64).fill(ftL('M-6 1Q-1 -3 6 0', '#a8240f', 2) + ftL('M-5 .4Q-1 -2.8 2 -1.6', '#ec6a2c', 1)), 31),
+  /* --- condimenti --- */
+  aceto_balsamico: () => fcBottiglia(['#4a2430', '#2a1019', '#7d4a58'], ['#caa15c', '#93683a'], null, FX, 1, 17),
+  salsa_soia: () => fcBottiglia(['#4b2a1c', '#2b140a', '#7d5642'], ['#c4392c', '#8f2119'], ['#f7e3c0', '#c9a76a'], 62, .95, 15) + ftSalsina(105, 80, '#6b3a1c', '#43200c', 14),
+  olio_sesamo: () => fcBottiglia(['#c98a35', '#93601a', '#eec07a'], ['#6b6f78', '#4a4d55'], null, 62, .95, 14) + ftSpargi(Array(22).fill('sesamo'), 14, 106, 84, {ry: .5, k: 1.6}),
+  vino_rosso: () => fcBottiglia(['#3f5a3a', '#243a22', '#7a9a72'], ['#8f2233', '#5f1220'], null, 55, .98, 13) + ftG(101, 55, 0, 1, ftE(1, 40, 14, 3.4, 'rgba(70,45,20,.15)') + ftL('M0 8V38M-10 39H10', '#c9d3d8', 2.6) + ftP('M-14 -24H14C17 -6 12 10 0 10C-12 10 -17 -6 -14 -24z', '#ffffff', '#c9d3d8', 1.4) + ftP('M-15 -11H15C15 2 9 8 0 8C-9 8 -15 2 -15 -11z', '#8f2233') + ftE(0, -11, 15, 2.8, '#b8475a')),
+  vino_bianco: () => fcBottiglia(['#9fb56a', '#6f8540', '#d2e0a6'], ['#d9b24a', '#a07f22'], null, 55, .98, 13) + ftG(101, 55, 0, 1, ftE(1, 40, 14, 3.4, 'rgba(70,45,20,.15)') + ftL('M0 8V38M-10 39H10', '#c9d3d8', 2.6) + ftP('M-14 -24H14C17 -6 12 10 0 10C-12 10 -17 -6 -14 -24z', '#ffffff', '#c9d3d8', 1.4) + ftP('M-15 -11H15C15 2 9 8 0 8C-9 8 -15 2 -15 -11z', '#f3dc84') + ftE(0, -11, 15, 2.8, '#fbeeb8')),
+  acqua: () => ftBicchiere(['#cfe6f2', '#9cc4da', '#eaf5fa'], FX, 1.02),
+  sale: () => fcPolvere(FC.sale, 'terra'), sale_iodato: () => fcPolvere(FC.sale, 'blu'),
+  /* --- dolci e lieviti --- */
+  cacao_amaro: () => fcPolvere(FC.cacao, 'bianco'), sciroppo_acero: () => fcBottiglia(['#b5651f', '#7d3f0c', '#e6a35e'], ['#7a4a24', '#4f2c10'], ['#f7e3c0', '#c9a76a'], FX, 1, 19), sciroppo_agave: () => fcBottiglia(['#e3a63a', '#ad7413', '#f7d38c'], ['#6aa845', '#437a27'], null, FX, 1, 16),
+  zucchero: () => ftPiatto('blu') + fcZolle(['#f3f5f6', '#cdd4d8', '#ffffff'], [[54, 48, -8], [90, 44, 10], [70, 40, 4], [62, 68, 6], [86, 66, -10]]), zucchero_canna: () => ftPiatto('bianco') + fcZolle(['#c98d4c', '#94602a', '#e0ac6e'], [[54, 48, -8], [90, 44, 10], [70, 40, 4], [62, 68, 6], [86, 66, -10]]),
+  lievito_alim_fort: () => fcGrani('#dcae3a', ftMacchia(0, 0, 3.4, '#fbdc7c', '#cc9a24', .22, 7, .7), 120, 'verde'),
+  lievito_birra: () => ftPiatto() + ftG(66, 50, -8, 1, ftP('M-24 -8L-4 -18L24 -12V12L4 23L-24 16z', '#c9ae80', '#a48956', 1.3) + ftP('M-24 -8L-4 -18L24 -12L4 -1z', '#f3e4c6', '#a48956', 1.1) + ftP('M-24 -8L4 -1V23L-24 16z', '#e3cda2', '#a48956', 1.1)) + ftSpargi(Array(9).fill(() => ftMacchia(0, 0, 3.4, '#e9d6b0', '#a48956', .2, 7)), 11, 98, 74, {ry: .7}),
+  lievito_dolci: () => fcPolvere(FC.farina, 'crema') + ftG(96, 36, 18, 1, ftRettangolo(-15, -19, 30, 38, ['#e98f7c', '#b85f4d'], 2.4) + ftRettangolo(-10, -8, 20, 15, ['#fdf6ea', '#e3c9b8'], 2) + ftL('M-15 -14H15M-15 14H15', '#f7c6ba', 1.4)),
+  alga_schizochytrium: () => ftPiatto('verde') + ftSpargi(Array(11).fill(ftRettangolo(-9, -5, 18, 10.4, ['#ee9f2c', '#b86d0c'], 5.2) + ftL('M-5 -2H3', '#fbd894', 2)), 27, null, null, {k: 1.1}),
+  panna_vegetale: () => fcCartone(['#f0d9a8', '#cfae6a']) + ftSalsina(107, 82, '#fffaf0', '#e2d4b4', 14), panna_soia: () => fcCartone(['#c3d9a4', '#8fae64']) + ftSalsina(107, 82, '#fffaf0', '#e2d4b4', 14), panna_montare: () => fcCartone(['#a9c6dc', '#7399b5']) + ftG(107, 80, 0, 1, ftE(1, 13, 16, 4, 'rgba(70,45,20,.15)') + ftP('M-16 10C-19 0 -8 -1 -9 -7C-7 -13 -1 -11 1 -18C4 -11 9 -11 9 -6C9 0 19 0 16 10Q0 16 -16 10z', '#fffdf6', '#dccfae', 1.3) + ftL('M-9 6Q0 10 9 5M-5 -3Q0 0 5 -4', '#dccfae', 1.3)),
+  /* --- il resto della tabella --- */
+  vongole: () => ftPiatto('blu') + [[52, 44, -20, 1], [80, 38, 15, 0], [100, 56, 40, 1], [66, 62, 10, 0], [88, 76, -15, 1], [54, 78, 30, 0]].map(p => ftG(p[0], p[1], 0, 1, fcVongola(p[2], 1, ['#e3cfa8', '#a98d5e'], p[3]))).join('') + ftSu('prezz5', 26),
+  telline: () => ftPiatto() + ftSpargi(Array(15).fill(0).map((_, i) => fcVongola(0, .66, [['#e6c9d2', '#ab7f8f'], ['#e9dcc0', '#b39a6c']][i % 2], i % 3 === 0)), 29) + ftSu('prezz4', 26),
+  cozze: () => ftPiatto() + [[52, 42, -25, 1], [82, 38, 20, 0], [100, 60, 60, 1], [66, 62, -5, 0], [84, 78, 15, 1], [52, 80, -40, 0]].map(p => ftG(p[0], p[1], 0, 1, fcCozza(p[2], 1, p[3]))).join('') + ftSu('prezz5', 26),
+  ostriche: () => ftPiatto('blu') + [[52, 44, -20], [92, 42, 25], [56, 76, 15], [92, 76, -10]].map(p => ftG(p[0], p[1], 0, 1, fcOstrica(p[2]))).join('') + ftG(73, 58, 0, 1, FTP.limone()),
+  capesante: () => ftPiatto('verde') + ftG(56, 46, -14, 1, fcVentaglio('#f3d3b8', '#c4906a')) + ftG(92, 44, 12, 1, fcVentaglio('#eebfa6', '#bd7f5c')) + ftG(74, 78, 0, 1, ftC(0, 1.6, 13, 'rgba(60,30,10,.15)') + ftC(0, 0, 13, '#fdf4e0', '#d9c08f', 1.3) + ftC(0, 0, 9, '#fbe3b4') + ftL('M-5 -3Q0 -6 5 -3', '#ffffff', 2)),
+  parmigiano: () => ftOmbra(FX, 86, 44) + ftP('M28 60L100 34L118 54V76L30 84z', '#f0cf7c', '#b98d2e', 1.4) + ftP('M28 60L100 34L118 54z', '#fbe6ae', '#b98d2e', 1.3) + ftP('M100 34L118 54V76L112 77V50L98 35z', '#c4872f', '#8d5c15', 1.2) + ftSpargi(Array(20).fill(ftL('M-2 0H2', '#dcb457', 1.4)), 24, 66, 72, {ry: .26}),
+  uovo: () => ftOmbra(50, 86, 23) + ftP('M50 26C64 26 74 48 74 62C74 78 64 87 50 87C36 87 26 78 26 62C26 48 36 26 50 26z', '#e9b98d', '#b98356', 1.4) + ftLuce(48, 58, 22) + ftOmbra(101, 86, 20) + ftP('M101 36C113 36 122 54 122 66C122 79 113 87 101 87C89 87 80 79 80 66C80 54 89 36 101 36z', '#fffdf6', '#d9cfba', 1.4) + ftC(101, 66, 11, '#f7b52c', '#d58d10', 1.2) + ftL('M95 62Q97 59 101 58.6', '#fde3a0', 2),
+  pollo_petto: () => ftPiatto('verde') + fcTrancio(['#eec39a', '#bf8a57', '#f7d9ba'], ftL('M52 50L62 62M64 46L76 62M78 44L90 60', '#a9682f', 3)) + ftG(98, 80, 20, 1.4, FTP.rosmarino()),
+  manzo_magro: () => ftPiatto() + fcTrancio(['#f3d9cf', '#b98a7c', '#b8443c'], ftL('M56 54Q66 46 76 54T94 50M62 64Q70 60 80 64', '#dd8a80', 2)) + ftG(56, 82, -10, 1.4, FTP.rosmarino()),
+  salmone: () => ftPiatto('blu') + fcFilettoPesce(['#f58a5c', '#c95f34'], '#fbc3a4') + ftG(102, 82, 0, 1.1, FTP.limone()) + ftSu('prezz4', 24),
+  merluzzo: () => ftPiatto('terra') + fcFilettoPesce(['#fbf6ec', '#cfc3ab'], '#e6dcc8') + ftG(102, 82, 0, 1.1, FTP.limone()) + ftSu('prezz4', 24),
+  /* --- quelli che il nome portava fuori strada --- */
+  cumino: () => fcPolvere(FC.cumino, 'verde'), cumino_semi: () => fcGrani('#8f6632', ftE(0, 0, 4, 1.5, '#c99a5c', '#7d5626', .8) + ftL('M-2.6 0H2.6', '#7d5626', .6), 120, 'bianco'),
+  coriandolo: () => fcPolvere(['#cfb27a', '#9a7b41', '#e8d3a4'], 'terra', ''), semi_coriandolo: () => fcGrani('#b08d52', ftC(0, 0, 3.2, '#dcbd82', '#9a7b41', .8) + ftL('M-1.6 -1.6Q0 0 -1.6 1.8M1.2 -2Q2.2 0 1.2 2', '#9a7b41', .6), 88, 'verde'),
+  olio_evo: () => fcBottiglia(['#8fa03c', '#5f6d1f', '#c6d27c'], ['#6b6f78', '#4a4d55'], null, 60, .97, 14) + ftG(107, 78, 0, 1, ftE(1, 9, 18, 4, 'rgba(70,45,20,.15)') + ftG(-7, 0, 20, 1, ftE(0, 0, 8.4, 6.6, '#8a9a3c', '#5f6d1f', 1.2) + ftL('M-4 -2Q-1 -4.4 2 -3.6', '#cfda8e', 1.6)) + ftG(8, 2, -24, 1, ftE(0, 0, 8.4, 6.6, '#5b4a6a', '#382b45', 1.2) + ftL('M-4 -2Q-1 -4.4 2 -3.6', '#a493b5', 1.6)) + ftG(-2, -9, -28, 1.7, ftFoglia('#7f9f5b', '#567238', 7, 2.6))),
+  olio_lino: () => fcBottiglia(['#d3a03a', '#96701a', '#f2d083'], ['#8a5a34', '#5c3a1e'], null, 62, .95, 14) + ftSpargi(Array(18).fill(ftE(0, 0, 4, 2.2, '#a4602e', '#6f3c17', .8) + ftL('M-2 -.6H1', '#d79a68', .7)), 14, 106, 84, {ry: .5}),
+  olio_girasole: () => fcBottiglia(['#f1c93f', '#bd9618', '#fbe79a'], ['#e0a11c', '#a87410'], null, 60, .97, 14) + ftG(107, 68, 0, 1, Array.from({length: 14}, (_, i) => '<g transform="rotate(' + f1(i * 25.7) + ')">' + ftE(0, -13, 3.4, 7, '#f7c62f', '#cf9612', .9) + '</g>').join('') + ftC(0, 0, 8.6, '#7a4a22', '#4f2d10', 1.1) + ftSpargi(Array(14).fill(ftC(0, 0, .9, '#b98146')), 7, 0, 0)),
+  aceto_riso: () => fcBottiglia(['#f0e6c0', '#cbbb84', '#fffbe8'], ['#c4392c', '#8f2119'], null, 60, .97, 14) + ftSpargi(Array(26).fill(ftE(0, 0, 3.4, 1.5, '#fffdf5', '#d8cfb4', .7)), 14, 106, 84, {ry: .5}),
+  noce_moscata: () => ftPiatto('crema') + [[58, 48, -20], [84, 44, 30]].map(p => ftG(p[0], p[1], p[2], 1, ftE(1.4, 2.4, 14, 11, 'rgba(60,30,10,.16)') + ftE(0, 0, 14, 11, '#b58454', '#7c5228', 1.4) + ftL('M-9 -3Q0 -8 9 -3M-11 1.6Q0 -2 11 1.6M-8 6Q0 3 8 6', '#8f6234', 1.1) + ftL('M-7 -6Q-3 -8.6 1 -8.4', '#e0b98c', 1.8))).join('') + ftG(76, 71, 0, 1, ftC(1, 2, 12.6, 'rgba(60,30,10,.16)') + ftC(0, 0, 12.6, '#a47345', '#7c5228', 1.4) + ftC(0, 0, 10.2, '#ecd2a8') + ftL('M0 0Q-4 -6 -7 -5M0 0Q5 -5 7 -3M0 0Q6 4 5 8M0 0Q-3 6 -7 5M0 0Q1 -6 0 -9', '#8f5a2e', 1.6)),
+  peperoncino_fiocchi: () => fcGrani('#b8321c', ftP('M-3 -1.6L1.6 -2.4L3 .8L-1 2.2z', '#e0482a', '#8f1f0e', .7), 105, 'bianco', ftSpargi(Array(16).fill(ftC(0, 0, 1.3, '#f6d489', '#c99c4a', .5)), 34)),
+  cipolla_polvere: () => fcPolvere(['#f0e0c8', '#cbb08a', '#fbf2e2'], 'blu', ftSu('cip_bianca3', 13, null, null, {k: 1.9})), curry_polvere: () => fcPolvere(['#d99a26', '#9c6a0e', '#f0be5c'], 'bianco'), pasta_curry: () => ftVasetto(['#d0702a', '#94460f', '#eca066']), senape_polvere: () => fcPolvere(['#e3bb3e', '#ab8716', '#f4d980'], 'terra'),
+  burro_vegetale: () => ftPiatto('blu') + ftG(FX, 56, -10, 1, ftRettangolo(-31, -5, 64, 25, ['rgba(60,30,10,.16)', 'none'], 3) + ftP('M-32 -8L-22 -20H32L24 -8z', '#fdf0bd', '#d3b45e', 1.3) + ftP('M-32 -8H24V14H-32z', '#f9e08e', '#d3b45e', 1.3) + ftP('M24 -8L32 -20V3L24 14z', '#ebc862', '#d3b45e', 1.3) + ftL('M10 -8V14M10 -8L18 -20', '#d3b45e', 1.3) + ftL('M-27 -3H-4', '#fff8dc', 2.2)),
+  farina_ceci: () => fcPolvere(['#f2d58c', '#c9a24c', '#fae9bd'], 'verde', ftSu('ceci5', 34)), farina_mandorle: () => fcPolvere(['#f0dfc0', '#c9ab7a', '#fbf2e0'], 'verde', ftSu('mandorla4', 24, null, null, {k: 1.4})), mais_polenta: () => fcPolvere(['#f5cb4a', '#cb9a1c', '#fbe18e'], 'terra'), farina_mais_precotta: () => fcPolvere(['#f8d978', '#cfa93c', '#fdedb8'], 'blu', ftSu('mais9', 33, null, null, {k: 1.2})), amido_mais: () => fcPolvere(['#fdfbf2', '#ddd6bd', '#ffffff'], 'verde', ftSu('mais7', 33, null, null, {k: 1.2})),
+  riso_integrale: () => ftCiotola('#c99f66', 'blu') + ftRisoSu(FX, FY, 38, ['#dfbd8a', '#a67c42', '#efd9b4']),
+  pasta_sfoglia: () => ftG(FX, FY, -10, 1, ftRettangolo(-42, -24, 88, 56, ['rgba(60,40,10,.14)', 'none'], 4) + ftRettangolo(-44, -28, 76, 56, ['#fbeccb', '#d3b57c'], 3) + ftL('M-36 -20H18M-38 -10H20M-36 0H18M-38 10H20M-36 20H18', '#efdcb2', 1.4) + ftRettangolo(28, -30, 16, 60, ['#f6dfb2', '#d3b57c'], 8) + ftE(36, -26, 6, 3.4, '#fdf3dc', '#d3b57c', 1) + ftL('M33.6 -26Q36 -28 38.4 -26Q37 -24.6 35.6 -25.6', '#d3b57c', 1) + ftL('M32 -16V20', '#fffaf0', 2.2)),
+  carta_riso: () => ftOmbra(FX, 92, 40) + [[86, 56], [73, 54], [60, 52]].map((p, i) => ftC(p[0], p[1], 35, i === 2 ? '#fbfaf4' : '#f3f1e8', '#d5d1c0', 1.3)).join('') + ftL('M34 36Q56 48 84 34M30 54Q58 64 91 52M36 72Q60 80 86 68M46 26Q58 52 44 80M72 24Q80 52 74 82', '#e4e0d0', 1.3) + ftL('M36 38Q42 27 52 23', '#ffffff', 3),
+  cavolo_nero: () => ftPiatto('crema') + ftSu('cavolo_nero24', 29, null, null, {k: 1.22}), cavolfiore: () => ftPiatto('blu') + ftSpargi(Array(13).fill('cavolfiore'), 28, null, null, {fermi: true, k: 1.35}), radicchio: () => ftPiatto('blu') + ftSu('radicchio18', 28, null, null, {k: 1.3}),
+  asparagi: () => FOTO_PIATTI.c032(), peperoni: () => ftPiatto('blu') + ftSu('peperone28', 29, null, null, {k: 1.35}), peperoni_gialli: () => ftPiatto('blu') + ftSu('peperone_g28', 29, null, null, {k: 1.35}), cipollotto: () => ftPiatto('crema') + ftSu('cipollotto60', 30, null, null, {k: 1.5}), cipolla: () => ftPiatto('verde') + ftSu('cip_bianca30', 29, null, null, {k: 1.5}),
+  cavolo_cappuccio: () => ftPiatto('bianco') + ftSu('cappuccio_s40', 30, null, null, {k: 1.35}), verza: () => ftPiatto('verde') + ftSu('verza_s40', 30, null, null, {k: 1.4}), pomodori_secchi: () => ftPiatto('crema') + ftSu('pom_secco22', 28, null, null, {k: 1.6}), funghi_porcini: () => ftPiatto('verde') + ftSu('porcino18', 28, null, null, {k: 1.25}),
+  polpa_pomodoro: () => ftCiotola(FTS.pomodoro[0], 'blu', FTS.pomodoro[1]) + ftSu('dado_pomodoro42', 35, null, null, {k: 1.3}), concentrato_pomodoro: () => ftVasetto(['#b8291b', '#7e150b', '#d9584a']), panna_avena: () => fcCartone(['#ead09a', '#c9a55c']) + ftSpargi(Array(9).fill('avena'), 13, 107, 84, {ry: .5, k: 1.4})
+};
+FT_CIBI.pepe_nero = FT_CIBI.pepe; FT_CIBI.prezzemolo_x = FT_CIBI.prezzemolo;
+/* tonde e sottili, impilate, una piegata davanti */
+FT_CIBI.piadina = FT_CIBI.tortilla_frumento = () => ftOmbra(FX, 92, 42) + ftSpiana(66, 56, 38) + ftG(96, 66, 18, 1, ftP('M-26 8C-26 -16 -2 -28 20 -20Q26 -4 12 14Q-6 22 -26 8z', '#f6ddb0', '#c79c5a', 1.4) + ftSpargi(Array(7).fill(() => ftMacchia(0, 0, 2.8, '#d9a65e', null, .3, 6)), 13, -2, -3) + ftL('M-24 8Q-8 14 10 12', '#fbeccf', 2));
+function ftSpiana(x, y, r){ return ftC(x + 2, y + 4, r, 'rgba(70,45,20,.14)') + ftC(x, y, r, '#ecca90', '#c79c5a', 1.4) + ftC(x, y - 1.4, r - 2.4, '#f8e2ba') + ftSpargi(Array(17).fill(() => ftMacchia(0, 0, 3.4, '#d9a65e', null, .3, 7)), r - 8, x, y - 1); }
+
+/* ---------- IN LISTA DELLA SPESA ----------
+   Li le cose hanno il nome di quello che si compra (nomispesa.js), che non
+   sempre e l'alimento usato per i conti: la pita e "pane bianco", la menta
+   "basilico", gli spaghetti "pasta di semola". Il disegno segue il nome. */
+const fcMenta = () => fcCorto(ftOmbra(FX, 94, 16) + ftL('M73 94Q71 66 73 34', '#5f9a4a', 2.6) + [[73, 78, 200, 25], [73, 74, -20, 25], [73, 59, 208, 26], [73, 55, -28, 26], [73, 40, 222, 21], [73, 38, -42, 21], [73, 36, -90, 17]].map(p => ftG(p[0], p[1], p[2], 1, ftP('M0 0C2 -6 5 -8 8 -7L10 -9L14 -7L17 -8L20 -5L25 0L20 5L17 8L14 7L10 9L8 7C5 8 2 6 0 0z', '#74bd6a', '#418a3c', 1.1) + ftL('M1 0H20M7 0L11 -4M12 0L16 -4M7 0L11 4M12 0L16 4', '#418a3c', .9))).join(''));
+const fcPanini = (c, taglio) => ftPiatto('blu') + [[54, 46, -24], [90, 50, 18], [68, 74, -4]].map(p => ftG(p[0], p[1], p[2], 1, ftE(1.4, 3, 19, 13, 'rgba(60,35,10,.16)') + ftE(0, 0, 19, 13, c[0], c[1], 1.4) + ftL('M-13 -5Q-6 -10 4 -9', c[2], 2.6) + (taglio || ftL('M-9 1Q0 -4 9 0', c[1], 1.5)))).join('');
+const fcCorta = (forma, piatto) => () => ftCorta(forma, null, {piatto: piatto || 'blu'}), fcLunga = (tipo, piatto) => () => ftLunga(tipo, null, {piatto: piatto || 'blu', q: 0});
+const FT_VOCI = {
+  'Pita': () => ftPiatto('verde') + [[60, 46, -10], [84, 64, 14]].map(p => ftG(p[0], p[1], p[2], 1, ftSpiana(0, 0, 23))).join(''),
+  'Bun per burger': () => ftPiatto('blu') + ftG(54, 56, -6, 1, ftC(1.6, 3, 21, 'rgba(60,35,10,.16)') + ftC(0, 0, 21, '#dc9a4c', '#a9682a', 1.5) + ftC(-1, -1.4, 17, '#e8b06a') + ftSu('sesamo16', 14, 0, 0)) + ftG(95, 58, 8, 1, ftC(1.6, 3, 19, 'rgba(60,35,10,.16)') + ftC(0, 0, 19, '#dc9a4c', '#a9682a', 1.5) + ftC(0, 0, 15.6, '#fbeac8') + ftSpargi(Array(9).fill(ftC(0, 0, 1.1, '#e2c692')), 12, 0, 0)),
+  'Panini': () => fcPanini(['#e3b066', '#a9722f', '#f5d6a0']),
+  'Fette biscottate': () => ftPiatto('verde') + [[54, 48, -14], [90, 46, 12], [72, 72, -2]].map(p => ftG(p[0], p[1], p[2], 1, ftRettangolo(-15, -11, 32, 25, ['rgba(60,35,10,.16)', 'none'], 5) + ftRettangolo(-16, -13, 32, 25, ['#c98a3e', '#935c1e'], 5.5) + ftRettangolo(-13, -10, 26, 19, ['#f0c581', '#dba75a'], 4) + ftSpargi(Array(12).fill(ftC(0, 0, 1.1, '#cf9a4c')), 10, 0, 0, {ry: .7}))).join(''),
+  'Caffè': () => ftTazza(['#5b3522', '#3a1f11', '#8f6044']), 'Mix di spezie Southern': () => fcPolvere(['#bd5a2c', '#84360f', '#dd8a5c'], 'blu'), 'Garam masala': () => fcPolvere(['#a8733c', '#734819', '#cb9c66'], 'blu'),
+  'Menta fresca': fcMenta, 'Aneto o menta fresca': fcMenta, 'Prezzemolo o erba cipollina': () => FT_CIBI.prezzemolo(), 'Erbe fresche': () => FT_CIBI.prezzemolo(), 'Prezzemolo secco': () => ftCiotola('#75894b', 'crema') + fcErbe(),
+  'Erba cipollina': () => ftOmbra(FX, 92, 20) + [-15, -10, -5, 0, 5, 10, 15].map((a, i) => ftG(FX + a * .3, 92, a, 1, ftL('M0 0Q' + (a * .3) + ' -36 0 ' + [-64, -72, -68, -76, -70, -73, -62][i], '#3f7f33', 4) + ftL('M-.6 -2Q' + f1(a * .3 - .6) + ' -36 -.6 ' + [-62, -70, -66, -74, -68, -71, -60][i], '#7fbd5c', 1.7))).join('') + ftRettangolo(64, 74, 18, 5, ['#e8c9a0', '#b58f5c'], 2),
+  'Zenzero in polvere': () => fcPolvere(['#e6c98d', '#b8934f', '#f6e4bb'], 'verde'), 'Pepe bianco': () => ftCiotola('#dccfb4', 'blu') + ftSpargi(Array(88).fill(ftC(0, 0, 3, '#f3e8cf', '#bfa878', .8)), 37), 'Sale kala namak': () => fcPolvere(['#ecd3cf', '#bd938d', '#fbeeec'], 'grigio'),
+  'Olio di peperoncino': () => fcBottiglia(['#cf4522', '#8f2a0f', '#f08a62'], ['#6b6f78', '#4a4d55'], null, 62, .97, 14) + ftG(106, 78, -30, 1, ftP('M-16 -2Q-2 -8 10 -3Q15 0 12 3Q0 7 -16 -2z', '#d8321f', '#8f1f0e', 1.2) + ftL('M12 0Q17 -2 18 -7', '#5a8a3a', 2.6) + ftL('M-8 -2.4Q0 -5 7 -2.6', '#f5907c', 1.4)),
+  'Aceto di mele': () => fcBottiglia(['#e9b04c', '#b27a1a', '#f9d995'], ['#6aa845', '#437a27'], null, 60, .97, 14) + ftG(106, 76, -10, 1.9, FTP.mela()), 'Salsa Worcester vegana': () => fcBottiglia(['#5a3018', '#331808', '#8a5a3c'], ['#e08a2c', '#a85c10'], ['#f7e3c0', '#c9a76a'], FX, 1, 13),
+  'Maionese alla sriracha': () => ftVasetto(['#f2a078', '#c96c42', '#fbcdb3']), 'Formaggio vegano da grattugiare': () => FT_CIBI.parmigiano(), 'Burro d’arachidi': () => ftVasetto(FTS.arachidi), 'Burro di mandorle': () => ftVasetto(['#c99a66', '#946636', '#e5c39b']),
+  'Marmellata di mirtilli': () => ftVasetto(['#5a4a8a', '#372a60', '#9486c0']), 'Marmellata di pere': () => ftVasetto(['#e0c25a', '#ad8e24', '#f3e2a0']), 'Farina di avena': () => fcPolvere(['#ecdcba', '#c4aa77', '#f8eed8'], 'blu', ftSu('avena6', 33, null, null, {k: 1.2})),
+  'Lievito di birra secco': () => FT_CIBI.lievito_dolci(), 'Lievito istantaneo per salati': () => FT_CIBI.lievito_dolci(), 'Zucchero a velo': () => fcPolvere(['#fdfdfd', '#dfe3e6', '#ffffff'], 'blu'), 'Peperoni verdi lunghi': () => ftPiatto('crema') + ftSu('peperone_v28', 29, null, null, {k: 1.35}),
+  'Bucatini': fcLunga('bucatini'), 'Spaghetti': fcLunga('spaghetti'), 'Tagliatelle': fcLunga('tagliatelle', 'crema'), 'Pappardelle': fcLunga('pappardelle', 'verde'),
+  'Conchiglioni': fcCorta('conchiglia'), 'Farfalle': fcCorta('farfalla'), 'Fusilli': fcCorta('fusillo'), 'Cavatappi': fcCorta('maccherone'), 'Maccheroni': fcCorta('maccherone'), 'Mezze maniche': fcCorta('mezza'), 'Mezze penne': fcCorta('penna'), 'Penne rigate': fcCorta('penna'), 'Orecchiette': fcCorta('orecchietta'), 'Rigatoni': fcCorta('rigatone'), 'Trofie': fcCorta('trofia', 'verde'),
+  'Lasagne secche': () => ftPiatto('blu') + [[66, 50, -12], [80, 60, 6]].map(p => ftG(p[0], p[1], p[2], 1, ftRettangolo(-24, -17, 50, 37, ['rgba(60,35,10,.15)', 'none'], 3) + ftRettangolo(-25, -19, 50, 37, ['#f6d489', '#c79a45'], 3) + ftL('M-19 -13H19M-19 -5H19M-19 3H19M-19 11H19', '#e4b85f', 1.6))).join(''),
+  'Fregula sarda': () => fcGrani('#cf9b4c', ftC(0, 0, 3.4, '#f0c77e', '#b98236', .8), 110, 'terra'), 'Risoni': () => fcGrani('#dcb468', ftE(0, 0, 4, 1.7, '#f8dc9c', '#c79a45', .8), 120, 'blu')
+};
+FT_VOCI['Panini turchi o pita'] = FT_VOCI['Pane piatto (flatbread)'] = FT_VOCI['Pita'];
+/* il disegno di una voce della lista; in lista sta dietro la riga, chiaro e
+   senza il tavolo colorato (sfondoVoce) */
+function fotoVoce(x){
+  const d = FT_VOCI[x.nome];
+  return d ? fotoSvg('s:' + x.nome, x.nome, d) : fotoAlimento(Object.assign({id: x.id}, F_BY_ID[x.id]));
+}
+function sfondoVoce(x){
+  /* dove la scritta ci arriva sopra, il disegno sfuma da quella parte */
+  const lunga = x.nome.length > 21 || (x.anche || '').length > 25;
+  return '<span class="sp-f' + (lunga ? ' sotto' : '') + '" aria-hidden="true">' + ftImmagine(fotoVoce(x).replace(/<rect x="0" y="0" width="146" height="110"[^>]*>/, '')) + '</span>';
+}
 
 /* ==========================================================
    COME IMPIATTARE (8 dicembre 2026, idea di Giuseppe)
@@ -20697,7 +20883,7 @@ function gruppiPagina(gruppi){
   return `<h3 class="pg-t">Gruppi alimentari</h3><div class="pg-g">${gruppi.map(k =>
     `<div class="g-${k}">${anelloGruppo(1, 1, COLORE_GRUPPO[k], 40, 3.5, k)}<span>${esc(GRUPPI[k] || k)}</span></div>`).join('')}</div>`;
 }
-/* o: svg, nome, riga (tempo e sezione), piano, gruppi, tasti (a destra in
+/* o: svg, nome, riga (tempo e sezione), sotto (una riga senza orologio), piano, gruppi, tasti (a destra in
    cima), linguette (o un titolo), dentro */
 function paginaPiatto(o){
   const indietro = `<button class="pg-tondo" onclick="indietroPagina()" aria-label="Indietro">${SG.sx}</button>`;
@@ -20705,7 +20891,7 @@ function paginaPiatto(o){
       <div class="pg-foto" style="background:${tintaFoto(o.svg)}"><div class="pg-img" aria-hidden="true">${ftImmagine(fotoGrande(o.svg))}</div>
         <div class="pg-tasti">${indietro}<span></span>${o.tasti || ''}</div></div>
       <div class="pg-su"><h2>${esc(o.nome)}</h2>
-        ${o.riga ? `<div class="pg-ora">${SG_ORA}<span>${esc(o.riga)}</span></div>` : ''}
+        ${o.riga ? `<div class="pg-ora">${SG_ORA}<span>${esc(o.riga)}</span></div>` : ''}${o.sotto ? `<div class="pg-ora"><span>${esc(o.sotto)}</span></div>` : ''}
         ${o.piano || ''}${gruppiPagina(o.gruppi)}</div></div>
     <div class="pg-corpo"><div class="pg-barra"><span class="pg-ind">${indietro}</span>${o.linguette || `<div class="ric-tabs"><b>Ingredienti</b></div>`}</div>
       <div class="pg-dentro">${o.dentro}</div></div></div>`;
@@ -20713,7 +20899,7 @@ function paginaPiatto(o){
 
 /* ---------- APRIRE, TORNARE INDIETRO, CHIUDERE ---------- */
 /* l'andirivieni e il dito stanno in gesti.js */
-function apriPagina(html, resta){ modale(html, !!resta, true); guardaPagina(); }
+function apriPagina(html, resta, sopra){ modale(html, !!resta, true, !!sopra); guardaPagina(); }
 function indietroPagina(){ via(); }
 /* Dove si e. Arrivati alle linguette il tasto indietro passa dalla foto alla
    barra, e la calamita si spegne (.libera): sotto si scorre liberi. Lasciata
@@ -21099,9 +21285,11 @@ function nomeInLista(f, da, ho){
    LA LISTA DELLA SPESA (rifatta il 28 dicembre 2026)
 
    Una scheda bianca per cosa: il cerchio, il nome, quanto comprarne, in
-   grammi (vedi quantoComprare). Il pulsante "A cosa serve" mostra sotto ogni
+   grammi (vedi quantoComprare), e dietro, in chiaro, il suo disegno (31
+   dicembre). Il pulsante "A cosa serve" mostra sotto ogni
    cosa i piatti in cui finisce, col loro disegno: dal 30 dicembre sta in
-   basso a destra (#fl-cosa), cosi non si torna in cima ogni volta.
+   basso a destra (#fl-cosa), cosi non si torna in cima ogni volta. Per una
+   cosa sola si scorre la sua riga verso sinistra (31 dicembre).
    In alto a destra si sceglie per quali giorni comprare.
    ========================================================== */
 let SPESA_TAB = 'insieme', SPESA_GIORNI = 'tutti', SPESA_VISTA = null;
@@ -21190,9 +21378,94 @@ function bloccoPerche(x){
 function toggleSpesaPerche(){
   const quale = () => [...document.querySelectorAll('#v-spesa .list-item')], f = altoPagina() * 0.3;
   const k = quale().findIndex(x => cimaDi(x) >= f - 60), prima = k > 0 ? cimaDi(quale()[k]) : null;
-  S.spesaPerche = !S.spesaPerche; salva(); renderSpesa();
+  S.spesaPerche = !S.spesaPerche; SPESA_UNO.clear(); salva(); renderSpesa();
   if(prima !== null) scorriDi(cimaDi(quale()[k]) - prima);
 }
+/* ---------- DI UNA COSA SOLA ----------
+   "Se scorro da destra verso sinistra il singolo ingrediente mi compare il
+   pulsante vedi in quale ricetta e. Non aggiungere un altro pulsante, se no
+   l'interfaccia e troppo piena" (31 dicembre). La riga scorre e scopre il suo
+   pulsante, come in Mail; toccandolo i piatti compaiono sotto quella riga e
+   basta. Il pulsante si crea solo quando serve.
+   SPESA_UNO: le righe messe al contrario di come dice il tasto in basso. */
+const SPESA_UNO = new Set(), LARGO_VEDI = 144, STACCO_VEDI = 8;
+let SPESA_SCOPERTA = null;
+function percheAperto(id){ return !!S.spesaPerche !== SPESA_UNO.has(id); }
+function copriRiga(){
+  const el = SPESA_SCOPERTA; SPESA_SCOPERTA = null;
+  document.body.classList.remove('riga-scoperta');
+  if(!el || !el.isConnected) return;
+  el.style.transition = ''; el.style.transform = '';
+  setTimeout(() => { const b = el.querySelector('.sp-vedi'); if(b && el !== SPESA_SCOPERTA && !el.style.transform) b.remove(); }, 230);
+}
+function scopriRiga(el){
+  if(SPESA_SCOPERTA && SPESA_SCOPERTA !== el) copriRiga();
+  SPESA_SCOPERTA = el; document.body.classList.add('riga-scoperta');
+  el.style.transition = ''; el.style.transform = 'translateX(' + -(LARGO_VEDI + STACCO_VEDI) + 'px)';
+}
+function preparaVedi(el){
+  if(el.querySelector('.sp-vedi')) return;
+  const b = document.createElement('button'), id = el.dataset.id;
+  b.className = 'sp-vedi'; b.innerHTML = SVG_ACOSA + '<span>' + (percheAperto(id) ? 'Nascondi<br>le ricette' : 'Vedi in<br>quale ricetta') + '</span>';
+  b.addEventListener('click', e => { e.stopPropagation(); mostraPerche(el, id); });
+  el.append(b);
+}
+function mostraPerche(el, id){
+  const x = (SPESA_VISTA || []).find(o => o.id === id);
+  if(SPESA_UNO.has(id)) SPESA_UNO.delete(id); else SPESA_UNO.add(id);
+  copriRiga();
+  const c = el.querySelector('.perche'), muovi = (e, da, a) => senzaMoto() || !e.animate ? null : e.animate([da, a], {duration: 200, easing: CURVA});
+  if(c){
+    const via = muovi(c, {height: c.offsetHeight + 'px', opacity: 1}, {height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0});
+    c.style.overflow = 'hidden'; if(via) via.onfinish = () => c.remove(); else c.remove();
+  } else if(x){
+    el.querySelector('.sp-r').insertAdjacentHTML('afterend', bloccoPerche(x));
+    const n = el.querySelector('.perche');
+    if(n){ n.style.animation = 'none'; n.style.overflow = 'hidden'; const a = muovi(n, {height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0}, {height: n.offsetHeight + 'px', opacity: 1}); if(a) a.onfinish = () => { n.style.overflow = ''; }; }
+  }
+}
+(function(){
+  const v = typeof document !== 'undefined' && document.getElementById('v-spesa');
+  if(!v) return;
+  const W = LARGO_VEDI + STACCO_VEDI;
+  let g = null, zitto = 0;
+  v.addEventListener('touchstart', e => {
+    g = null; zitto = 0;
+    const el = e.target.closest('.sp-lista .list-item');
+    if(e.target.closest('.sp-vedi') || e.touches.length !== 1) return;
+    /* con una riga scoperta il primo tocco la ricopre, e non spunta niente */
+    if(SPESA_SCOPERTA){ zitto = Infinity; if(SPESA_SCOPERTA !== el) copriRiga(); }
+    if(!el) return;
+    const t = ditoQui(e.touches[0]);
+    g = {el, x: t.x, y: t.y, da: SPESA_SCOPERTA === el ? -W : 0, preso: false, d: 0, storia: []};
+  }, {passive: true});
+  /* la direzione si decide al primo movimento, come per le pagine */
+  v.addEventListener('touchmove', e => {
+    if(!g) return;
+    const t = ditoQui(e.touches[0]), dx = t.x - g.x, dy = Math.abs(t.y - g.y);
+    if(!g.preso){
+      if(!dx && !dy) return;
+      if(Math.abs(dx) <= dy || (dx > 0 && !g.da) || !e.cancelable || !((SPESA_VISTA || []).find(o => o.id === g.el.dataset.id) || {da: []}).da.length){
+        if(Math.abs(dx) + dy > 3){ if(g.da) copriRiga(); g = null; } return; }
+      g.preso = true; preparaVedi(g.el); g.el.style.transition = 'none';
+    }
+    if(e.cancelable) e.preventDefault();
+    const d = Math.min(0, g.da + dx); g.d = d < -W ? -W + (d + W) * 0.22 : d;
+    g.storia.push([e.timeStamp, g.d]); if(g.storia.length > 5) g.storia.shift();
+    g.el.style.transform = 'translateX(' + g.d.toFixed(1) + 'px)';
+  }, {passive: false});
+  const molla = e => {
+    const q = g; g = null;
+    if(!q) return;
+    if(!q.preso){ if(q.da && e.type === 'touchend') copriRiga(); return; }
+    zitto = Date.now() + 400;
+    const [t0, d0] = q.storia[0], va = e.timeStamp > t0 ? (q.d - d0) / (e.timeStamp - t0) : 0;
+    if(e.type === 'touchend' && (va < -0.3 || (va < 0.3 && q.d < -W * 0.3))) scopriRiga(q.el); else { SPESA_SCOPERTA = q.el; copriRiga(); }
+  };
+  v.addEventListener('touchend', molla); v.addEventListener('touchcancel', molla);
+  v.addEventListener('click', e => { if(zitto > Date.now() && !e.target.closest('.sp-vedi')){ e.stopPropagation(); e.preventDefault(); } zitto = 0; }, true);
+})();
+
 /* acceso = pieno, spento = chiaro, come le voci in basso */
 function tastoCosa(si){
   const b = document.getElementById('fl-cosa');
@@ -21244,7 +21517,7 @@ function segnaInsieme(lid, id){
 /* ---------- LA PAGINA ---------- */
 function renderSpesa(){
   const el = $('#v-spesa');
-  tastoCosa(false);
+  tastoCosa(false); copriRiga();
   if(!S.piano){ el.innerHTML = `<div class="empty"><h2>Nessun piano</h2>
     <p class="small">Genera prima un piano: la lista nasce da lì, già porzionata e al netto della dispensa.</p>
     <button class="btn" onclick="vai('piano')">Vai al piano</button></div>`; return; }
@@ -21273,11 +21546,15 @@ function renderSpesa(){
   lista.forEach(x=>{
     if(x.cat !== cat){ cat = x.cat; h += `<div class="cat-h">${esc(cat)}</div>`; }
     const on = fatta(x);
-    h += `<div class="list-item${on ? ' done' : ''}" onclick="${comune ? `segnaInsieme('${esc(lid)}','${x.id}')` : `segnaSpesa('${x.id}')`}">
-      <div class="sp-r"><div class="chk${on ? ' on' : ''}">${SG.si}</div><div class="li-name">${esc(x.nome)}${x.anche ? `<i>${esc(x.anche)}</i>` : ''}</div><div class="li-qty">${esc(quantoComprare(x))}</div></div>
-      ${S.spesaPerche ? bloccoPerche(x) : ''}</div>`;
+    h += `<div class="list-item${on ? ' done' : ''}" data-id="${esc(x.id)}" onclick="${comune ? `segnaInsieme('${esc(lid)}','${x.id}')` : `segnaSpesa('${x.id}')`}">
+      <div class="sp-r">${sfondoVoce(x)}<div class="chk${on ? ' on' : ''}">${SG.si}</div><div class="li-name">${esc(x.nome)}${x.anche ? `<i>${esc(x.anche)}</i>` : ''}</div><div class="li-qty">${esc(quantoComprare(x))}</div></div>
+      ${percheAperto(x.id) ? bloccoPerche(x) : ''}</div>`;
   });
+  /* spuntando una cosa la lista si riscrive tutta: i disegni gia pronti si
+     rimettono al loro posto, se no lampeggiano */
+  const chi = e => e.dataset.id + '|' + e.querySelector('.li-name').textContent, pronti = new Map([...el.querySelectorAll('.sp-lista .list-item')].map(e => [chi(e), e.querySelector('.sp-f')]));
   el.innerHTML = h + `</div>`;
+  if(pronti.size) el.querySelectorAll('.sp-lista .list-item').forEach(e => { const f = pronti.get(chi(e)); if(f) e.querySelector('.sp-f').replaceWith(f); });
 }
 /* si copia la lista che si sta guardando: insieme o da solo, e per i giorni
    scelti. Prima usciva sempre quella dei pasti da solo. */
@@ -21526,11 +21803,11 @@ function titoloVista(){
    mentre scrivi nella ricerca, o quando aggiusti i grammi di un alimento:
    lì riportare in cima a ogni tocco sarebbe peggio del male. Chi ridisegna
    chiede di restare dov'è. */
-function modale(html, restaDovEri, pagina){
+function modale(html, restaDovEri, pagina, sopra){
   if(VOLO) VOLO.taglia();
   /* un foglio aperto da un piatto (o un piatto da un elenco) non cancella
      quello che c'era: lo mette dietro, e chiudendo ci si torna (gesti.js) */
-  const m = $('#modal'), aperta = m.classList.contains('on'), cambia = m.classList.contains('pagina') !== !!pagina;
+  const m = $('#modal'), aperta = m.classList.contains('on'), cambia = sopra || m.classList.contains('pagina') !== !!pagina; /* sopra: una pagina aperta da un'altra pagina */
   if(!restaDovEri) lasciaTastiera();
   if(aperta && cambia && !restaDovEri) mettiDietro();
   m.classList.toggle('pagina', !!pagina);
@@ -21846,6 +22123,11 @@ function haGruppo(r, k){
     : RICCA_DI[k] ? porzioniRicetta(r)[k] >= RICCA_DI[k] : (r.gruppi || []).includes(k);
 }
 function etichetteScheda(r){ return gruppiRicetta(r).concat(fGrp && !GRUPPI_PASTO.includes(fGrp) && haGruppo(r, fGrp) ? [fGrp] : []); }
+/* una ricetta in elenco: il disegno, il nome, il tempo, i gruppi */
+function cartaRicetta(r, ok, apri){
+  return `<button class="card ric-c${ok ? '' : ' no'}" onclick="${apri || `apriRicetta('${r.id}')`}">${miniatura(r)}
+      <span class="ric-n"><b>${esc(r.nome)}</b>${r.tempo ? `<i>${SG_ORA}${esc(tempoLeggibile(r))}</i>` : ''}${ok ? segniGruppi(etichetteScheda(r)) : '<em>Non va bene per chi è a tavola</em>'}</span></button>`;
+}
 function renderRicette(){
   const sezioni = [...new Set(RECIPES.map(r=>r.sezione))];
   const v = vincoliTavola();
@@ -21865,11 +22147,7 @@ function renderRicette(){
   let h = vistaSelettore('ricette') + campoCerca('q-ric', 'Cerca una ricetta', fQ, `apriFiltriRicette()`, !!(fSez || fGrp));
   if(fSez || fGrp) h += `<div class="filtri-su">${fSez ? `<button onclick="setSez('')">${esc(fSez)}${SG.x}</button>` : ''}${fGrp ? `<button onclick="setGrp('')">${iconaGruppo(fGrp, 17)}<span>${esc(GRUPPI[fGrp])}</span>${SG.x}</button>` : ''}</div>`;
   h += `<div class="conta-r">${lista.length} ${lista.length === 1 ? 'ricetta' : 'ricette'}</div><div class="ric-l">`;
-  lista.forEach(r=>{
-    const ok = ricettaOk(r, v);
-    h += `<button class="card ric-c${ok ? '' : ' no'}" onclick="apriRicetta('${r.id}')">${miniatura(r)}
-      <span class="ric-n"><b>${esc(r.nome)}</b>${r.tempo ? `<i>${SG_ORA}${esc(tempoLeggibile(r))}</i>` : ''}${ok ? segniGruppi(etichetteScheda(r)) : '<em>Non va bene per chi è a tavola</em>'}</span></button>`;
-  });
+  lista.forEach(r => { h += cartaRicetta(r, ricettaOk(r, v)); });
   $('#v-ricette').innerHTML = h + '</div>';
   const q = $('#q-ric');
   if(q){ q.addEventListener('input', e=>{ fQ = e.target.value; renderRicette();
@@ -21891,7 +22169,7 @@ function apriFiltriRicette(resta){
     <button class="btn full" data-close style="margin-top:22px">${n === 1 ? 'Vedi la ricetta' : 'Vedi ' + n + ' ricette'}</button>`, !!resta);
 }
 
-function apriRicetta(id, resta){
+function apriRicetta(id, resta, sopra){
   const r = R_BY_ID[id]; if(!r) return;
   preparoPer(id);
   const n = nutrPorzione(r);
@@ -21912,7 +22190,7 @@ function apriRicetta(id, resta){
   if(r.pagina) h += `<div class="pg-fine">Vegian · pagina ${r.pagina}</div>`;
   apriPagina(paginaPiatto({svg: fotoPiatto(r), nome: r.nome, riga: [r.tempo ? tempoLeggibile(r, true) : '', (r.sezione || '').toLowerCase(),
       numeroLeggibile(porzioniDi(r)) + (porzioniDi(r) === 1 ? ' porzione' : ' porzioni')].filter(Boolean).join(' · '),
-    gruppi: gruppiRicetta(r), linguette: schedeRicetta(), dentro: h}), resta);
+    gruppi: gruppiRicetta(r), linguette: schedeRicetta(), dentro: h}), resta, sopra);
 }
 
 /* ==========================================================
