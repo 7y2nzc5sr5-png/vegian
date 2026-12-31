@@ -1355,8 +1355,7 @@ table.ing tr:last-child td{border-bottom:0}
   .solo-largo{display:none}
   #flottanti > *{pointer-events:auto}
   .fl-pillola{display:flex;flex-direction:column;align-items:center;gap:2px;padding:4px;
-    border-radius:999px;background:rgba(255,255,255,.72);
-    -webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);
+    border-radius:999px;background:rgba(255,255,255,.95); /* senza sfocato: dietro non c'e niente da sfocare, e quattro vetri in movimento pesavano */
     box-shadow:0 4px 18px rgba(0,0,0,.12), inset 0 0 0 .5px rgba(0,0,0,.08)}
   .fl-pillola button{width:44px;height:44px;border-radius:999px;border:0;background:transparent;
     color:var(--inchiostro);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer}
@@ -1563,7 +1562,7 @@ text.an-sg{font-family:inherit}
 .pg-barra .ric-tabs{flex:1;min-width:0;margin:0;padding:0;border:0;gap:4px}
 .pg-barra .ric-tabs button{font-size:16px;padding-inline:14px;transition:background .2s,color .2s}
 .pg-barra .ric-tabs > b{font-size:16px;font-weight:750;padding-left:6px}
-.pg-ind{display:block;width:0;opacity:0;visibility:hidden;overflow:hidden;flex:none;transition:width .2s cubic-bezier(.32,.72,0,1),opacity .14s,visibility .2s}
+.pg-ind{display:block;width:0;opacity:0;visibility:hidden;overflow:hidden;flex:none;transition:width .22s cubic-bezier(.33,.12,.3,1),opacity .16s,visibility .22s}
 .pg-ind .pg-tondo{width:38px;height:42px;box-shadow:none;background:none}
 .pg.giu .pg-ind{width:42px;opacity:1;visibility:visible}
 .pg-dentro{padding:18px 16px 0}
@@ -1596,7 +1595,7 @@ text.an-sg{font-family:inherit}
 .pg-sw input{position:absolute;right:0;top:0;width:50px;height:30px;margin:0;opacity:0;cursor:pointer}
 .pg-sw i{flex:none;width:50px;height:30px;border-radius:999px;background:#d5d6db;position:relative;transition:background .22s}
 .pg-sw i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .18s cubic-bezier(.32,.72,0,1)}
+  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .2s cubic-bezier(.33,.12,.3,1)}
 .pg-sw input:checked + i{background:var(--pl-arancio)}
 .pg-sw input:checked + i::after{transform:translateX(20px)}
 .pg-sw input:focus-visible + i{outline:2px solid var(--accento);outline-offset:2px}
@@ -1625,14 +1624,17 @@ text.an-sg{font-family:inherit}
 @media (max-width:719.98px), (max-width:979px) and (max-height:540px){
   .modal.pagina .modal-box{top:0;max-height:none;border-radius:0;box-shadow:0 0 34px rgba(20,20,40,.16);touch-action:pan-y}
   .modal .modal-box{overscroll-behavior:contain;will-change:transform}
-  .modal.sale .modal-box{animation:fgSale .28s cubic-bezier(.32,.72,0,1)}
+  .modal.sale .modal-box{animation:fgSale .32s cubic-bezier(.33,.12,.3,1)}
   .modal.sale .modal-bg{animation:pgVelo .2s}
   body.dietro > :is(header.top,main,nav.tabs,#flottanti,#fl-cosa),body.dietro #dietro .strato .modal-box{scale:calc(1 - var(--dietro,0) * .06)}
   body.dietro.dietro-fermo > :is(header.top,main,nav.tabs,#flottanti,#fl-cosa){scale:none}
   .modal.pagina .modal-bg{background:rgba(28,30,44,.16);backdrop-filter:none}
   /* mentre vola (volo.js) */
   .modal-box.in-volo,.volo-f,.copia-vista,.copia-d{transform-origin:0 0;will-change:transform}
-  .modal.pagina .modal-box.in-volo{box-shadow:none;scroll-snap-type:none}
+  /* il colore di fondo passa al contenuto: la finestra resta solo un taglio, e
+     ritoccarne gli angoli non costa un ridisegno */
+  .modal.pagina .modal-box.in-volo{box-shadow:none;scroll-snap-type:none;background:transparent}
+  .modal.pagina .modal-box.in-volo > #modal-content{background:var(--carta)}
 }
 @media (min-width:980px), (min-width:720px) and (min-height:540.02px){
   /* col mouse una calamita obbligata terrebbe fermi sulla cima */
@@ -1656,7 +1658,7 @@ text.an-sg{font-family:inherit}
 .solo-voce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* gli interruttori, uguali dappertutto */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:50px !important;height:30px !important;margin:0;border:0;border-radius:999px;background:#d5d6db;position:relative;cursor:pointer;transition:background .22s}
-input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .18s cubic-bezier(.32,.72,0,1)}
+input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .2s cubic-bezier(.33,.12,.3,1)}
 input[type=checkbox]:checked{background:var(--pl-arancio)}
 input[type=checkbox]:checked::after{transform:translateX(20px)}
 .seg button.on,.tag-sel button.on,.scroll-x button.on{background:var(--pl-arancio);border-color:var(--pl-arancio);color:#fff}
@@ -1710,7 +1712,7 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .vg-n i{display:block;font-style:normal;font-size:12px;color:var(--pl-grigio);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
 .vg-ch{width:17px;height:17px;flex:none;color:#b7b7bf;transition:transform .18s}
 .vg-a.su > .vg-r .vg-ch{transform:rotate(90deg)}
-.vg-c{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .2s cubic-bezier(.32,.72,0,1),visibility .2s}
+.vg-c{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .24s cubic-bezier(.33,.12,.3,1),visibility .24s}
 .vg-a.su > .vg-c{grid-template-rows:1fr;visibility:visible}
 .vg-c > div{min-height:0;overflow:hidden}
 .vg-c > div::after{content:"";display:block;height:18px}
@@ -1777,19 +1779,19 @@ body.vista-spesa #fl-cosa:not([hidden]){display:flex}
 @media (min-width:980px){ #fl-cosa{right:28px;bottom:28px} }
 /* col mese a destra sta fra la lista e il mese, senza coprire ne l'una ne l'altro */
 @media (min-width:1280px){ #fl-cosa{right:336px} }
-.sp-lista .list-item{display:block;background:var(--carta);border:0;border-radius:16px;box-shadow:var(--ombra-l);padding:0 16px;margin:0 0 9px;cursor:pointer}
-.sp-r{display:flex;align-items:center;gap:15px;min-height:54px;padding:8px 0}
+.sp-lista .list-item{display:block;border:0;border-radius:16px;box-shadow:var(--ombra-l);padding:0;margin:0 0 9px;cursor:pointer}
+.sp-r{display:flex;align-items:center;gap:15px;min-height:54px;padding:8px 16px;background:var(--carta);border-radius:16px;z-index:1}
 /* il disegno dell'ingrediente, chiaro, dietro la riga: si riconosce al volo
    e non disturba. Sempre alla stessa altezza, prima della quantita */
 .sp-r{position:relative}
 .sp-r > :not(.sp-f){position:relative}
-.sp-f{position:absolute;top:0;bottom:0;right:54px;width:87px;overflow:hidden;opacity:.42;pointer-events:none}
+.sp-f{position:absolute;top:0;bottom:0;right:70px;width:87px;overflow:hidden;opacity:.42;pointer-events:none}
 .sp-f > *{width:100%;height:100%;object-fit:cover;display:block}
 .sp-lista .li-name i{color:#55565c}
 @media (max-width:719.98px){ .sp-f.sotto{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%)} }
 @media (max-width:389.98px){ .sp-f{-webkit-mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%);mask-image:linear-gradient(90deg,rgba(0,0,0,.3),#000 90%)} }
 /* la riga scorre a sinistra e scopre "Vedi in quale ricetta" (spesa.js) */
-.sp-lista .list-item{position:relative;touch-action:pan-y;transition:transform .22s cubic-bezier(.32,.72,0,1)}
+.sp-lista .list-item{position:relative;touch-action:pan-y;transition:transform .26s cubic-bezier(.2,.55,.3,1),opacity .18s}
 body.vista-spesa main{overflow-x:clip}
 .sp-vedi{--ac-c:#d97a14;--ac-f:#5a9a45;position:absolute;left:calc(100% + 8px);top:0;bottom:0;width:144px;display:flex;align-items:center;justify-content:center;gap:9px;padding:0 12px;border:0;border-radius:16px;background:#fde7cd;color:inherit;font:inherit;font-size:13px;font-weight:600;line-height:1.2;text-align:left;cursor:pointer}
 .sp-vedi .acosa{width:28px;height:28px;flex:none}
@@ -1804,7 +1806,13 @@ body.riga-scoperta #fl-cosa{opacity:0;pointer-events:none}
 .disp-g{display:flex;align-items:center;gap:5px;color:var(--pl-grigio)}
 .disp-g input{width:74px;border:0;background:var(--pl-fondo);border-radius:10px;padding:8px 10px;text-align:right;font:inherit;font-size:16px}
 /* a cosa serve: i piatti, disegnati */
-.perche{border-top:1px solid var(--pl-riga);margin:0;padding:11px 0 13px;font-size:14px;color:inherit;animation:pgDiss .16s ease-out}
+/* i piatti di un ingrediente: un cassetto che esce da sotto la sua riga. La
+   scatola taglia, il cassetto scivola: si sposta e basta, senza rifare i conti
+   della pagina a ogni fotogramma (apriChiudi in spesa.js) */
+.perche{margin:-16px 0 0;overflow:hidden;border-radius:0 0 16px 16px;font-size:14px;color:inherit}
+.perche.esce{position:absolute;left:0;right:0;margin:0;pointer-events:none}
+.perche-s{background:var(--carta);border-radius:0 0 16px 16px;padding:16px 16px 13px}
+.perche-s::before{content:"";display:block;height:1px;background:var(--pl-riga);margin-bottom:11px}
 .pq{display:flex;align-items:center;gap:12px;padding:4px 0}
 .pq .mini{width:52px;height:39px;border-radius:8px}
 .pq-t{flex:1;min-width:0;line-height:1.25}
@@ -2886,7 +2894,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = 'a9375926c5';
+const VERSIONE = '50309e514a';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -18682,8 +18690,9 @@ function vaiAlGiorno(gi){
   render();
 }
 /* dalla settimana verticale del telefono: da qualunque vista si torna al piano */
+let SOLO_GIORNO = false, AVVISI_PRONTI = null;
 function flGiorno(gi){
-  const fai = () => { if(VISTA !== 'piano') vai('piano'); vaiAlGiorno(gi); inCima(); }, da = TOCCO && TOCCO.o; TOCCO = null;
+  const fai = () => { if(VISTA !== 'piano') vai('piano'); SOLO_GIORNO = true; try{ vaiAlGiorno(gi); } finally { SOLO_GIORNO = false; } inCima(); }, da = TOCCO && TOCCO.o; TOCCO = null;
   /* il giorno nuovo si stende sopra quello di prima (volo.js) */
   if(gi === GIORNO_APERTO || VISTA !== 'piano' || !S.piano.giorni[gi] || !giornoSopra(da, fai)) fai();
 }
@@ -19209,7 +19218,10 @@ function renderPiano(){
   /* Su telefono "il resto della settimana" e "Da guardare" stanno nel
      foglio del mese (pulsante del calendario a destra), non qui sotto:
      .solo-largo li nasconde sotto i 980 punti. */
-  h += '<div class="solo-largo">' + schedaAvvisi(true) + '</div>' + rigaB12();
+  /* cambiando giorno la settimana e la stessa: gli avvisi sono la meta del
+     lavoro, e il giorno nuovo partiva in ritardo */
+  if(!SOLO_GIORNO || !AVVISI_PRONTI || AVVISI_PRONTI.piano !== S.piano) AVVISI_PRONTI = {piano: S.piano, html: schedaAvvisi(true)};
+  h += '<div class="solo-largo">' + AVVISI_PRONTI.html + '</div>' + rigaB12();
   h += '</div>';                         /* chiude il foglio */
 
   el.innerHTML = h;
@@ -20358,7 +20370,7 @@ function posa(v, z){
   const T = Math.min(A - alta, (v.T || 0) * (1 - liscio(0.05, 0.8, s)));
   return {fuori: 'translate(' + (z.cx - z.w / 2).toFixed(2) + 'px,' + (z.cy - z.h / 2).toFixed(2) + 'px) scale(' + k.toFixed(5) + ',' + (z.h / A).toFixed(5) + ')',
     dentro: 'scale(1,' + (A / alta).toFixed(5) + ') translateY(' + (-T).toFixed(2) + 'px)',
-    tondo: (z.r / k).toFixed(2) + 'px / ' + (z.r * A / Math.max(1, z.h)).toFixed(2) + 'px', velo: 1 - liscio(v.mini ? 0.1 : 0.04, v.mini ? 0.38 : 0.24, s),
+    velo: 1 - liscio(v.mini ? 0.1 : 0.04, v.mini ? 0.38 : 0.24, s),
     vede: q ? (v.velo ? 1 : liscio(0, 0.16, s)) : liscio(0.05, 0.6, s), s};
 }
 const liscio = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
@@ -20366,7 +20378,7 @@ const avanza = (v, z) => Math.max(0, Math.min(1, (z.h - v.da.h) / (v.A - v.da.h 
 
 /* ---------- IL MOTORE ---------- */
 let VOLO = null;
-const forma = (q, r) => ({cx: q.x + q.w / 2, cy: q.y + q.h / 2, w: q.w, h: q.h, r: r});
+const forma = q => ({cx: q.x + q.w / 2, cy: q.y + q.h / 2, w: q.w, h: q.h});
 /* gli angoli della finestra intera: quelli dello schermo */
 let TONDO_ = 0;
 function tondo(){
@@ -20381,29 +20393,41 @@ const SFOCA = typeof document !== 'undefined' && 'backdropFilter' in document.do
    prima di stringersi. Da ferma parte piano: la meta si allontana in un
    attimo invece di saltare. */
 const PASSO = 25 / 3;
-/* quanto va piu in fretta di iOS: "vorrei le animazioni piu veloci" (31
-   dicembre). Da 600 a 400 millesimi. Per cambiarla basta questo numero. */
-const RITMO = 1.5;
+/* quanto durano, in millesimi (fino a un quarto in piu per chi viene da
+   lontano): per farle piu svelte o piu lente bastano questi due numeri. La curva e in curva(): parte morbida, non si ferma di colpo */
+const DURA = {apre: 330, torna: 320}, MOTO = 'cubic-bezier(.33,.12,.3,1)';
+const TAB_MOTO = (() => { const t = new Float64Array(513), X = s => 3 * (1 - s) * (1 - s) * s * 0.33 + 3 * (1 - s) * s * s * 0.3 + s * s * s, Y = s => 3 * (1 - s) * (1 - s) * s * 0.12 + 3 * (1 - s) * s * s + s * s * s;
+  for(let i = 0; i <= 512; i++){ let a = 0, b = 1; for(let k = 0; k < 30; k++){ const m = (a + b) / 2; if(X(m) < i / 512) a = m; else b = m; } t[i] = Y((a + b) / 2); } return t; })();
+function curva(x){ const q = x * 512, i = Math.min(511, Math.floor(q)); return TAB_MOTO[i] + (TAB_MOTO[i + 1] - TAB_MOTO[i]) * (q - i); }
 function traiettoria(v, z, vz, meta, o){
-  const M = o.apre ? {w: [20.5, 1], h: [19, 1], r: [19, 1], cx: [20, 0.96], cy: [20, 0.96]} : {w: [18.5, 1], h: [23, 1], r: [18.5, 1], cx: [16.5, 0.82], cy: [16.5, 0.82]};
-  const via = Object.assign({}, z), quadri = [], n = 5, h = PASSO * RITMO / 1000 / n;
-  let fondo = o.fondo === undefined ? (o.apre ? 0 : 1) : o.fondo;
-  /* dentro il conto il tempo corre a RITMO: le velocita vere si traducono */
-  vz = Object.fromEntries(Object.keys(vz).map(c => [c, vz[c] / RITMO]));
-  for(let k = 0; k < 120; k++){
-    quadri.push({z: Object.assign({}, z), vz: Object.fromEntries(Object.keys(vz).map(c => [c, vz[c] * RITMO])), fondo});
-    if(Object.keys(M).every(c => Math.abs(meta[c] - z[c]) < 0.5 && Math.abs(vz[c]) < 12) && (o.apre ? fondo > 0.97 : fondo < 0.03)) break;
-    for(let i = 0; i < n; i++){
-      const t = (k + i / n) * PASSO * RITMO / 1000, lascia = o.z ? 1 : 1 - Math.exp(-t / 0.028);
-      for(const c in M){ const [w, f] = M[c], m = via[c] + (meta[c] - via[c]) * lascia; vz[c] += (w * w * (m - z[c]) - 2 * f * w * vz[c]) * h; z[c] += vz[c] * h; }
+  const quadri = [], via = Object.assign({}, z), C = Object.keys(meta);
+  if(!o.z){
+    /* da fermo: una curva dolce. La molla faceva tre quarti di strada nei primi
+       100 millesimi, 70 punti a fotogramma: accorciandola si vedeva a scatti
+       (31 dicembre, video). Cosi il salto piu grande e 45, e finisce prima.
+       Chiudendo l'altezza arriva un attimo prima, sulla miniatura */
+    /* chi fa piu strada (dal fondo dello schermo) ci mette un po' di piu */
+    const strada = Math.max(Math.abs(meta.cy - meta.h / 2 - via.cy + via.h / 2), Math.abs(meta.cy + meta.h / 2 - via.cy - via.h / 2)), n = Math.round((o.apre ? DURA.apre : DURA.torna) * Math.max(1, Math.min(1.25, strada / 520)) / PASSO), p = (k, c) => curva(Math.max(0, Math.min(1, k / n * (!o.apre && c === 'h' ? 1.06 : 1))));
+    for(let k = 0; k <= n; k++){
+      const q = {z: {}, vz: {}, fondo: o.apre ? liscio(0, 0.85, curva(k / n)) : 1 - liscio(0.15, 1, k / n)};
+      C.forEach(c => { const d = meta[c] - via[c]; q.z[c] = k === n ? meta[c] : via[c] + d * p(k, c); q.vz[c] = k === n ? 0 : d * (p(k + 0.5, c) - p(k - 0.5, c)) / PASSO * 1000; });
+      quadri.push(q);
     }
-    /* aprendo lo sfondo si sfoca prima che la finestra sia grande; chiudendo
-       torna a fuoco per ultimo */
+    return quadri;
+  }
+  /* lasciata dal dito, o ripresa a meta: una molla, che parte dalla velocita
+     che ha */
+  const M = o.apre ? {w: 24, h: 24, cx: 24, cy: 24} : {w: 22, h: 27, cx: 21, cy: 21}, f = o.apre ? 1 : 0.9, n = 5, h = PASSO / 1000 / n;
+  let fondo = o.fondo === undefined ? (o.apre ? 0 : 1) : o.fondo;
+  for(let k = 0; k < 90; k++){
+    quadri.push({z: Object.assign({}, z), vz: Object.assign({}, vz), fondo});
+    if(C.every(c => Math.abs(meta[c] - z[c]) < 0.5 && Math.abs(vz[c]) < 18) && (o.apre ? fondo > 0.97 : fondo < 0.03)) break;
+    for(let i = 0; i < n; i++) for(const c in M){ const w = M[c]; vz[c] += (w * w * (meta[c] - z[c]) - 2 * f * w * vz[c]) * h; z[c] += vz[c] * h; }
     const meta2 = o.apre ? Math.min(1, avanza(v, z) * 1.7) : 0;
-    fondo += (meta2 - fondo) * (1 - Math.exp(-PASSO * RITMO / 1000 * (o.apre ? 26 : 10)));
+    fondo += (meta2 - fondo) * (1 - Math.exp(-PASSO / 1000 * (o.apre ? 32 : 14)));
   }
   /* l'ultimo quadro e esatto: quello che resta dopo e identico */
-  quadri.push({z: Object.assign({}, meta), vz: {cx: 0, cy: 0, w: 0, h: 0, r: 0}, fondo: o.apre ? 1 : 0});
+  quadri.push({z: Object.assign({}, meta), vz: {cx: 0, cy: 0, w: 0, h: 0}, fondo: o.apre ? 1 : 0});
   return quadri;
 }
 /* o: {el: la finestra, dentro: il suo contenuto, L, A: le sue misure,
@@ -20412,10 +20436,10 @@ function traiettoria(v, z, vz, meta, o){
        come resta alla fine, fine} */
 function vola(o){
   if(VOLO) VOLO.taglia();
-  const pieno = forma({x: 0, y: 0, w: o.L, h: o.A}, o.tondo || tondo()), q = o.da && o.da.q;
-  const piccolo = q ? forma({x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}, o.da.r) : forma({x: o.L * 0.2, y: o.A * 0.2, w: o.L * 0.6, h: o.A * 0.6}, tondo());
-  const v = {L: o.L, A: o.A, da: piccolo, q: q && {x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}, T: o.T || 0, mini: !!(o.da && o.da.mini), velo: o.da && o.da.velo}, su = o.el.scrollTop;
-  const quadri = traiettoria(v, Object.assign({}, o.z || (o.apre ? piccolo : pieno)), Object.assign({cx: 0, cy: 0, w: 0, h: 0, r: 0}, o.vz), o.apre ? pieno : piccolo, o);
+  const pieno = forma({x: 0, y: 0, w: o.L, h: o.A}), q = o.da && o.da.q;
+  const piccolo = q ? forma({x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}) : forma({x: o.L * 0.2, y: o.A * 0.2, w: o.L * 0.6, h: o.A * 0.6});
+  const v = {L: o.L, A: o.A, da: piccolo, q: q && {x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}, T: o.T || 0, r0: q ? o.da.r : tondo(), r1: tondo(), mini: !!(o.da && o.da.mini), velo: o.da && o.da.velo}, su = o.el.scrollTop;
+  const quadri = traiettoria(v, Object.assign({}, o.z || (o.apre ? piccolo : pieno)), Object.assign({cx: 0, cy: 0, w: 0, h: 0}, o.vz), o.apre ? pieno : piccolo, o);
   const pose = quadri.map(x => posa(v, x.z)), durata = (quadri.length - 1) * PASSO, anime = [], pronti = [];
   const anima = animaDa(anime, durata);
   let foglio = null;
@@ -20428,7 +20452,14 @@ function vola(o){
     anima(foglio, {transform: pose.map(p => p.dentro)}); anima(v.velo, {opacity: pose.map(p => p.velo)});
   }
   o.el.classList.add('in-volo'); o.dentro.style.transformOrigin = '0 ' + su + 'px'; o.dentro.style.willChange = 'transform';
-  anima(o.dentro, {transform: pose.map(p => p.dentro)}); anima(o.el, {borderRadius: pose.map(p => p.tondo)});
+  anima(o.dentro, {transform: pose.map(p => p.dentro)});
+  /* gli angoli non sono fra le animazioni: l'iPhone non sa farli fare alla
+     parte grafica, e con loro tornava in mano al programma tutta la finestra.
+     Li ritocca il programma mentre lei vola; se e occupato, aspettano loro */
+  let ang = null;
+  const angoli = ms => { const x = quadri[Math.max(0, Math.min(quadri.length - 1, Math.round(ms / PASSO)))].z, k = Math.max(0.01, x.w / o.L), r = v.r0 + (v.r1 - v.r0) * Math.max(0, Math.min(1, avanza(v, x)));
+    const n = [r / k, r * o.A / Math.max(1, x.h)]; if(ang && Math.abs(n[0] - ang[0]) * k < 0.6 && Math.abs(n[1] - ang[1]) * x.h / o.A < 0.6) return; ang = n; o.el.style.borderRadius = n[0].toFixed(1) + 'px / ' + n[1].toFixed(1) + 'px'; };
+  angoli(0);
   o.strati.forEach(x => {
     const tutti = quadri.map(k => x.css(k.fondo)), css = {}; Object.keys(tutti[0]).forEach(c => { css[c] = tutti.map(t => String(t[c])); });
     x.el.style.willChange = Object.keys(css).map(c => c === 'scale' ? 'transform' : c.replace(/^webkit/, '-webkit').replace(/[A-Z]/g, m => '-' + m.toLowerCase())).join(); pronti.push(x.el); anima(x.el, css);
@@ -20437,7 +20468,7 @@ function vola(o){
     if(foglio) foglio.remove(); pronti.forEach(e => { e.style.willChange = ''; });
     ['transform', 'borderRadius', 'opacity'].forEach(c => { o.el.style[c] = ''; }); ['transform', 'transformOrigin', 'willChange'].forEach(c => { o.dentro.style[c] = ''; }); o.el.classList.remove('in-volo');
   };
-  return corri({o, anime, durata, quadri, togli, subito: o.subito, libera(){ if(o.da) o.da.el.style.visibility = ''; },
+  return corri({o, anime, durata, quadri, togli, ogni: angoli, subito: o.subito, libera(){ if(o.da) o.da.el.style.visibility = ''; },
     /* aprendo si lascia tutto come resta e poi si tolgono le animazioni;
        chiudendo prima sparisce la finestra: cosi non si vede nessuno scambio */
     fine(via){ if(o.apre){ if(o.ferma) o.ferma(1); via(); if(o.fine) o.fine(); } else { if(o.fine) o.fine(); if(o.ferma) o.ferma(0); via(); } }});
@@ -20452,10 +20483,12 @@ function animaDa(anime, durata){
 function corri(c){
   let finito = false, giro = 0, orologio = 0;
   const {anime, durata, quadri} = c, guida = anime[0];
-  const ferma = () => { cancelAnimationFrame(giro); clearTimeout(orologio); }, via = () => { anime.forEach(a => a.cancel()); c.togli(); };
+  /* c.ogni(ms): quello che il programma ritocca mentre si vola */
+  let passo = 0; const segue = () => { passo = requestAnimationFrame(segue); c.ogni(guida.currentTime || 0); };
+  const ferma = () => { cancelAnimationFrame(giro); cancelAnimationFrame(passo); clearTimeout(orologio); }, via = () => { anime.forEach(a => a.cancel()); c.togli(); };
   const smonta = () => { ferma(); finito = true; if(VOLO === io) VOLO = null; if(c.libera) c.libera(); };
   const chiude = () => { if(finito) return; smonta(); c.fine(via); };
-  const parte = () => { giro = 0; const t = document.timeline.currentTime; anime.forEach(a => { a.startTime = t; }); orologio = setTimeout(chiude, durata + 250); };
+  const parte = () => { giro = 0; const t = document.timeline.currentTime; anime.forEach(a => { a.startTime = t; }); orologio = setTimeout(chiude, durata + 250); if(c.ogni) passo = requestAnimationFrame(segue); };
   const io = {o: c.o, durata, anime, taglia: chiude,
     /* quanto ne ha gia fatto, da 0 a 1 */
     get fatto(){ return (guida.currentTime || 0) / durata; },
@@ -20464,7 +20497,7 @@ function corri(c){
     /* finisce per conto suo, e a togliere tutto ci pensa chi gli va sopra */
     lascia(){ if(giro){ ferma(); parte(); } smonta(); return via; },
     /* per le prove: fermo a tanti millesimi dall'inizio */
-    vai(ms){ ferma(); giro = 0; if(ms >= durata) return chiude(); anime.forEach(a => { a.pause(); a.currentTime = ms; }); }};
+    vai(ms){ ferma(); giro = 0; if(ms >= durata) return chiude(); anime.forEach(a => { a.pause(); a.currentTime = ms; }); if(c.ogni) c.ogni(ms); }};
   guida.onfinish = chiude; VOLO = io;
   /* un quadro per disegnare tutto da fermo, e si parte da quello dopo; chi
      e gia in volo invece non aspetta */
@@ -20526,7 +20559,7 @@ function apreDalTocco(){
 const FERMA_T = ['padding', 'margin', 'font-size', 'font-weight', 'line-height', 'display'], FERMA_C = FERMA_T.concat(['background-color', 'box-shadow', 'width', 'height', 'flex-direction', 'justify-content', 'align-items', 'gap', 'border', 'border-radius', 'opacity', 'position']);
 function copiaVista(quali, y){
   const c = document.createElement('div'), d = document.createElement('div'); c.className = 'copia-vista'; d.className = 'copia-d'; c.setAttribute('aria-hidden', 'true'); c.inert = true;
-  c.style.backgroundColor = getComputedStyle(document.body).backgroundColor; c.append(d);
+  d.style.backgroundColor = getComputedStyle(document.body).backgroundColor; c.style.backgroundColor = 'transparent'; c.append(d);
   quali.forEach(s => { const e = document.querySelector(s); if(!e || !e.getClientRects().length) return;
     const q = riquadro(e), k = e.cloneNode(true), dentro = s === '#flottanti' ? '*' : '.titolo-vista,.titolo-vista *,.top-azioni,.top-row', nn = [e, ...e.querySelectorAll(dentro)], kk = [k, ...k.querySelectorAll(dentro)];
     /* cambiando schermata cambiano le regole (e vai() spegne tutte le viste):
@@ -20561,6 +20594,14 @@ function cambiaVolando(da, cambia, quali, piano){
    sopra. Si muove una pagina sola, dritta, tutta insieme: e il volo piu
    leggero. */
 const NASCE = 0.6;
+/* quello che si vede sopra il foglio, e i suoi due angoli: disegnati, che
+   copiare tutta la pagina per 40 punti costava quanto il resto */
+function fasciaBianca(foglio, h){
+  const f = document.createElement('div'), d = document.createElement('div'), st = getComputedStyle(foglio), q = riquadro(foglio); f.className = 'copia-vista'; d.className = 'copia-d';
+  f.style.cssText = 'bottom:auto;height:' + (h + 24) + 'px;background:' + getComputedStyle(document.body).backgroundColor;
+  d.style.cssText = 'inset:auto;top:' + h + 'px;left:' + q.x + 'px;width:' + q.w + 'px;height:60px;border-radius:' + st.borderTopLeftRadius + ' ' + st.borderTopRightRadius + ' 0 0;background:' + st.backgroundColor;
+  f.append(d); return f;
+}
 let GIORNI_SU = null;
 function giornoSopra(da, cambia){
   if(!siVola() || !da) return false;
@@ -20568,16 +20609,16 @@ function giornoSopra(da, cambia){
      il suo giro per conto suo, e il nuovo gli passa sopra */
   let sotto = null;
   if(VOLO && VOLO.o.giorno){ sotto = GIORNI_SU; sotto.via.push(VOLO.lascia()); } else if(VOLO) VOLO.taglia();
-  const sc = sotto ? null : copiaVista(['header.top', 'main']);
+  const sc = sotto ? null : copiaVista(['main']);
   cambia();
   /* la pagina che vola e il foglio grigio, coi suoi angoli tondi; la fascia
      bianca sopra il foglio cambia per ultima */
-  const cima = Math.max(0, riquadro(document.querySelector('main')).y), y = Math.max(cima, riquadro(document.querySelector('#v-piano .foglio') || document.querySelector('main')).y), L = largoPagina(), A = altoPagina() - y, fi = copiaVista(['main'], y);
-  const fascia = copiaVista(['main'], cima), buio = document.createElement('div'), ombra = document.createElement('div'); buio.className = 'giorno-buio'; ombra.className = 'giorno-ombra'; fi.classList.add('giorno-su');
-  [buio, ombra, fi].forEach(n => { n.style.top = y + 'px'; n.style.height = A + 'px'; }); fascia.style.top = cima + 'px'; fascia.style.bottom = 'auto'; fascia.style.height = y - cima + 24 + 'px';
+  const cima = Math.max(0, riquadro(document.querySelector('main')).y), foglio = document.querySelector('#v-piano .foglio') || document.querySelector('main'), y = Math.max(cima, riquadro(foglio).y), L = largoPagina(), A = altoPagina() - y, fi = copiaVista(['main'], y);
+  const fascia = fasciaBianca(foglio, y - cima), buio = document.createElement('div'), ombra = document.createElement('div'); buio.className = 'giorno-buio'; ombra.className = 'giorno-ombra'; fi.classList.add('giorno-su');
+  [buio, ombra, fi].forEach(n => { n.style.top = y + 'px'; n.style.height = A + 'px'; }); fascia.style.top = cima + 'px';
   const nodi = [sc, buio, fascia, ombra, fi].filter(Boolean); nodi.forEach(n => { n.style.zIndex = 30; document.body.append(n); });
-  const pieno = forma({x: 0, y: 0, w: L, h: A}, 0), k0 = NASCE, piccolo = {cx: L + L * k0 / 2, cy: Math.max(A * k0 / 2, da.q.y + da.q.h / 2 - y), w: L * k0, h: A * k0, r: 0}, v = {A, da: piccolo};
-  const quadri = traiettoria(v, Object.assign({}, piccolo), {cx: 0, cy: 0, w: 0, h: 0, r: 0}, pieno, {apre: true}), durata = (quadri.length - 1) * PASSO, anime = [], anima = animaDa(anime, durata);
+  const pieno = forma({x: 0, y: 0, w: L, h: A}), k0 = NASCE, piccolo = {cx: L + L * k0 / 2, cy: Math.max(A * k0 / 2, da.q.y + da.q.h / 2 - y), w: L * k0, h: A * k0}, v = {A, da: piccolo};
+  const quadri = traiettoria(v, Object.assign({}, piccolo), {cx: 0, cy: 0, w: 0, h: 0}, pieno, {apre: true}), durata = (quadri.length - 1) * PASSO, anime = [], anima = animaDa(anime, durata);
   /* a destra resta sempre attaccata al bordo, dietro la colonna */
   const pose = quadri.map(({z}) => { const k = Math.min(1, z.w / L), s = (k - k0) / (1 - k0), x = Math.max(L * (1 - k), z.cx - L * k / 2), su = Math.max(0, z.cy - A * k / 2);
     return {t: `translate(${x.toFixed(2)}px,${su.toFixed(2)}px) scale(${k.toFixed(5)})`, ombra: liscio(0, 0.12, s) * (1 - liscio(0.8, 1, s)), fascia: liscio(0.7, 1, s), buio: liscio(0, 0.4, s) * (1 - liscio(0.8, 1, s))}; });
@@ -20609,8 +20650,8 @@ function profiloStacca(){
    quanto e andato a destra (d), e la posa di prima (su) */
 function tieniFinestra(el, L, A, g, t, sfondo){
   const q = Math.min(1, g.d / L), k = 1 - 0.34 * q, y = (t.y - g.y) * Math.min(1, g.d / 90), ora = performance.now();
-  const z = {cx: g.x + g.d + (L / 2 - g.x) * k, cy: g.y + y + (A / 2 - g.y) * k, w: L * k, h: A * k, r: tondo() * Math.min(1, g.d / 26)}, fondo = 1 - 0.55 * q;
-  const c = posa({L, A, da: {h: 0}, q: null}, z); el.style.transform = c.fuori; el.style.borderRadius = c.tondo; sfondo(fondo);
+  const z = {cx: g.x + g.d + (L / 2 - g.x) * k, cy: g.y + y + (A / 2 - g.y) * k, w: L * k, h: A * k}, fondo = 1 - 0.55 * q;
+  const c = posa({L, A, da: {h: 0}, q: null}, z); el.style.transform = c.fuori; el.style.borderRadius = (tondo() * Math.min(1, g.d / 26)).toFixed(1) + 'px'; sfondo(fondo);
   const p = g.su, vy = p && ora > p.ora ? (z.cy - p.z.cy) / (ora - p.ora) * 1000 : 0;
   return {z, fondo, ora, vy: p ? p.vy * 0.5 + vy * 0.5 : 0};
 }
@@ -20648,7 +20689,9 @@ function tieniFinestra(el, L, A, g, t, sfondo){
 const SU_TELEFONO = '(max-width:719.98px), (max-width:979px) and (max-height:540px)';
 const telefono = () => typeof matchMedia === 'function' && matchMedia(SU_TELEFONO).matches;
 const senzaMoto = () => matchMedia('(prefers-reduced-motion:reduce)').matches;
-const CURVA = 'cubic-bezier(.32,.72,0,1)';
+/* quando lascia il dito il movimento c'e gia, e deve solo spegnersi; quando si
+   tocca un pulsante parte da fermo, e la curva e MOTO (volo.js) */
+const LASCIA = 'cubic-bezier(.2,.55,.3,1)';
 
 /* ---------- QUELLO CHE STA DIETRO ----------
    Gli elementi veri, non una copia: interruttori, ricerche e scorrimento
@@ -20748,7 +20791,8 @@ function via(spinta){
     }}, da.z ? {z: da.z, vz: da.vz, fondo: da.fondo, subito: true} : {}));
     return;
   }
-  box.style.transition = 'transform .19s ' + CURVA; bg.style.transition = 'opacity .19s';
+  /* lasciato dal dito va avanti da dov'e; toccando la X parte morbido */
+  box.style.transition = 'transform .25s ' + (spinta && spinta.dito ? LASCIA : MOTO); bg.style.transition = 'opacity .25s';
   box.style.transform = 'translateY(100%)'; bg.style.opacity = 0;
   setTimeout(() => {
     IN_USCITA = false;
@@ -20756,7 +20800,7 @@ function via(spinta){
     if($('#modal-content').firstChild === segno) fatto();
     puliziaGesti();
     if(m.classList.contains('on')) assestaDietro();
-  }, 195);
+  }, 255);
 }
 
 /* ---------- IL DITO ---------- */
@@ -20804,10 +20848,10 @@ function via(spinta){
       if(lascia) via(s); else voloPagina(true, Object.assign({da: null, subito: true, fine: assestaDietro}, s));
       return;
     }
-    if(lascia){ via(); return; }
-    box.style.transition = 'transform .2s ' + CURVA; bg.style.transition = 'opacity .2s';
+    if(lascia){ via({dito: true}); return; }
+    box.style.transition = 'transform .26s ' + LASCIA; bg.style.transition = 'opacity .26s';
     box.style.transform = ''; bg.style.opacity = '';
-    setTimeout(() => { if(!g && !IN_USCITA) puliziaGesti(); }, 215);
+    setTimeout(() => { if(!g && !IN_USCITA) puliziaGesti(); }, 275);
   }
   modal.addEventListener('touchstart', inizio, {passive: true});
   modal.addEventListener('touchmove', muovi, {passive: false});
@@ -20815,7 +20859,10 @@ function via(spinta){
 
   /* IL PROFILO si apre dal cerchio, sopra a quello che si guardava: stesso
      gesto per tornarci */
-  const main = document.querySelector('main');
+  /* solo sulla sua schermata: un ascoltatore che puo fermare il dito obbliga
+     l'iPhone a chiedere il permesso prima di scorrere, e stando su tutta la
+     pagina ogni scorrimento partiva in ritardo, con un salto (31 dicembre) */
+  const main = document.getElementById('v-profilo');
   let p = null;
   main.addEventListener('touchstart', e => {
     const t = ditoQui(e.touches[0]);
@@ -21364,22 +21411,44 @@ function bloccoPerche(x){
   const da = x.da || [];
   if(!da.length) return '';
   const tante = da.filter(o => o.g >= Math.max(2, x.serve * 0.08)), grosse = x.qb ? da : tante.length ? tante : da.slice(0, 1), nascoste = da.length - Math.min(4, grosse.length), f = F_BY_ID[x.id] || {};
-  return '<div class="perche">' + grosse.slice(0, 4).map(o => {
+  return '<div class="perche"><div class="perche-s">' + grosse.slice(0, 4).map(o => {
     const r = piattoDalNome(o.piatto), d = new Date(o.data + 'T12:00:00'), slot = SLOTS.find(s => s.id === o.slot);
     return '<div class="pq"><span class="mini">' + ftImmagine(r ? fotoPiatto(r) : fotoAlimento(Object.assign({id: x.id}, f))) + '</span><span class="pq-t">' +
       (r ? esc(r.nome) : 'così com’è') + '<i>' + GIORNI[d.getDay()].toLowerCase() + ', ' + esc((slot ? nomeSlotBreve(slot.id) : '').toLowerCase()) + '</i></span><b>' + quantoNe(x, o.g, o.qb) + '</b></div>';
   }).join('') + (nascoste ? '<div class="pq-altri">e un po’ in ' + (nascoste === 1 ? 'un altro piatto' : 'altri ' + nascoste + ' piatti') + '</div>' : '') +
-    (x.qb ? '' : '<div class="pq-altri">in tutto ' + quantoNe(x, x.serve) + (pezziInTutto(x) ? ', ' + esc(pezziInTutto(x)) : '') + (x.ho ? ', ne hai già ' + quantoNe(x, x.ho) : '') + '</div>') + '</div>';
+    (x.qb ? '' : '<div class="pq-altri">in tutto ' + quantoNe(x, x.serve) + (pezziInTutto(x) ? ', ' + esc(pezziInTutto(x)) : '') + (x.ho ? ', ne hai già ' + quantoNe(x, x.ho) : '') + '</div>') + '</div></div>';
 }
 /* Il tasto sta in basso a destra e si tocca a meta lista: aprendo o
    chiudendo i piatti le schede cambiano altezza, e quella che si stava
    guardando non deve scappare. Si tiene ferma la prima scheda dalla meta
    alta dello schermo. */
 function toggleSpesaPerche(){
-  const quale = () => [...document.querySelectorAll('#v-spesa .list-item')], f = altoPagina() * 0.3;
-  const k = quale().findIndex(x => cimaDi(x) >= f - 60), prima = k > 0 ? cimaDi(quale()[k]) : null;
-  S.spesaPerche = !S.spesaPerche; SPESA_UNO.clear(); salva(); renderSpesa();
-  if(prima !== null) scorriDi(cimaDi(quale()[k]) - prima);
+  const tutte = [...document.querySelectorAll('#v-spesa .sp-lista .list-item')], f = altoPagina() * 0.3, k = tutte.findIndex(x => cimaDi(x) >= f - 60), ferma = k > 0 ? tutte[k] : null, prima = ferma && cimaDi(ferma);
+  S.spesaPerche = !S.spesaPerche; SPESA_UNO.clear(); salva(); copriRiga(); tastoCosa(true);
+  apriChiudi(tutte, () => { if(ferma) scorriDi(cimaDi(ferma) - prima); });
+}
+/* Apre e chiude i piatti sotto le righe. La lista prende subito il posto nuovo;
+   poi le righe che si vedono partono da dov'erano e ci scivolano, e il
+   cassetto esce da sotto la sua. Prima si allungava la scheda e a ogni
+   fotogramma si rifacevano i conti di tutta la lista: quattro scalini. */
+function apriChiudi(righe, sistema){
+  const lista = document.querySelector('#v-spesa .sp-lista'), vivo = !!lista && !!lista.animate && !senzaMoto(), pezzi = vivo ? [...lista.children] : [], prima = pezzi.map(cimaDi), H = altoPagina();
+  pezzi.forEach(e => e.getAnimations().forEach(a => { if(a.id === 'sposta') a.cancel(); }));
+  const entra = [], esce = [];
+  righe.forEach(el => {
+    const si = percheAperto(el.dataset.id), c = el.querySelector('.perche:not(.esce)');
+    if(si && !c){ const x = (SPESA_VISTA || []).find(o => o.id === el.dataset.id), w = el.querySelector('.perche.esce'); if(w) w.remove(); if(x){ el.querySelector('.sp-r').insertAdjacentHTML('afterend', bloccoPerche(x)); entra.push(el.querySelector('.perche')); } }
+    else if(!si && c) esce.push([c, c.offsetTop, c.offsetHeight - 16]);
+  });
+  esce.forEach(([c, y]) => { if(!vivo) return c.remove(); c.style.top = y + 'px'; c.classList.add('esce'); });
+  if(sistema) sistema();
+  if(!vivo) return;
+  const dopo = pezzi.map(cimaDi), alti = entra.map(c => c ? c.offsetHeight - 16 : 0);
+  /* tante righe insieme vanno lontano: un po' di tempo in piu */
+  const strada = pezzi.reduce((m, e, i) => (prima[i] < H || dopo[i] < H) && Math.max(prima[i], dopo[i]) > 0 ? Math.max(m, Math.abs(prima[i] - dopo[i])) : m, 0), come = {duration: Math.round(Math.max(280, Math.min(380, 230 + strada * 0.35))), easing: MOTO, id: 'sposta'};
+  pezzi.forEach((e, i) => { const d = prima[i] - dopo[i]; if(Math.abs(d) > 0.5 && Math.min(prima[i], dopo[i]) < H + 80 && Math.max(prima[i], dopo[i]) > -260) e.animate([{transform: 'translateY(' + d + 'px)'}, {transform: 'translateY(0px)'}], come); });
+  entra.forEach((c, i) => { if(c) c.firstChild.animate([{transform: 'translateY(' + -alti[i] + 'px)'}, {transform: 'translateY(0px)'}], come); });
+  esce.forEach(([c, , h]) => { c.firstChild.animate([{transform: 'translateY(0px)'}, {transform: 'translateY(' + -h + 'px)'}], Object.assign({fill: 'forwards'}, come)).onfinish = () => c.remove(); });
 }
 /* ---------- DI UNA COSA SOLA ----------
    "Se scorro da destra verso sinistra il singolo ingrediente mi compare il
@@ -21396,7 +21465,7 @@ function copriRiga(){
   document.body.classList.remove('riga-scoperta');
   if(!el || !el.isConnected) return;
   el.style.transition = ''; el.style.transform = '';
-  setTimeout(() => { const b = el.querySelector('.sp-vedi'); if(b && el !== SPESA_SCOPERTA && !el.style.transform) b.remove(); }, 230);
+  setTimeout(() => { const b = el.querySelector('.sp-vedi'); if(b && el !== SPESA_SCOPERTA && !el.style.transform) b.remove(); }, 290);
 }
 function scopriRiga(el){
   if(SPESA_SCOPERTA && SPESA_SCOPERTA !== el) copriRiga();
@@ -21411,18 +21480,10 @@ function preparaVedi(el){
   el.append(b);
 }
 function mostraPerche(el, id){
-  const x = (SPESA_VISTA || []).find(o => o.id === id);
   if(SPESA_UNO.has(id)) SPESA_UNO.delete(id); else SPESA_UNO.add(id);
-  copriRiga();
-  const c = el.querySelector('.perche'), muovi = (e, da, a) => senzaMoto() || !e.animate ? null : e.animate([da, a], {duration: 200, easing: CURVA});
-  if(c){
-    const via = muovi(c, {height: c.offsetHeight + 'px', opacity: 1}, {height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0});
-    c.style.overflow = 'hidden'; if(via) via.onfinish = () => c.remove(); else c.remove();
-  } else if(x){
-    el.querySelector('.sp-r').insertAdjacentHTML('afterend', bloccoPerche(x));
-    const n = el.querySelector('.perche');
-    if(n){ n.style.animation = 'none'; n.style.overflow = 'hidden'; const a = muovi(n, {height: 0, paddingTop: 0, paddingBottom: 0, opacity: 0}, {height: n.offsetHeight + 'px', opacity: 1}); if(a) a.onfinish = () => { n.style.overflow = ''; }; }
-  }
+  /* il pulsante se ne va alto com'era, anche se la riga si allunga */
+  const b = el.querySelector('.sp-vedi'); if(b){ b.style.height = b.offsetHeight + 'px'; b.style.bottom = 'auto'; }
+  copriRiga(); apriChiudi([el]);
 }
 (function(){
   const v = typeof document !== 'undefined' && document.getElementById('v-spesa');
@@ -21479,7 +21540,7 @@ function segnaSpesa(id){
   const k = chiaviSpunta(id), era = k.some(y => S.spesaFatta[y]);
   k.forEach(y => { delete S.spesaFatta[y]; });
   if(!era) S.spesaFatta[k[0]] = true;
-  salva(); renderSpesa();
+  salva(); ritoccaSpunte();
 }
 
 /* ---------- LA LISTA INSIEME ----------
@@ -21511,7 +21572,16 @@ function segnaInsieme(lid, id){
   /* le spunte delle settimane passate non servono piu */
   Object.keys(S.spunteInsieme).forEach(x => { if(x.split('|')[0] < lid && x.split('|')[0] !== 'insieme') delete S.spunteInsieme[x]; });
   salva();
-  renderSpesa();
+  ritoccaSpunte();
+}
+/* spuntando non cambia la lista, cambiano le spunte: si toccano solo quelle */
+let SPESA_COM_E = null;
+function ritoccaSpunte(){
+  const righe = [...document.querySelectorAll('#v-spesa .sp-lista .list-item')], v = SPESA_COM_E;
+  if(!v || v.lista !== SPESA_VISTA || righe.length !== v.lista.length){ renderSpesa(); return; }
+  if(SPESA_SCOPERTA) copriRiga();
+  righe.forEach((e, i) => { const on = v.fatta(v.lista[i]); e.classList.toggle('done', on); e.querySelector('.chk').classList.toggle('on', on); });
+  document.querySelector('#v-spesa .sp-nota').innerHTML = v.nota();
 }
 
 /* ---------- LA PAGINA ---------- */
@@ -21527,7 +21597,7 @@ function renderSpesa(){
   const lid = comune ? idListaInsieme(quali ? listaInsieme() : lista) : '';
   SPESA_VISTA = lista;
   const fatta = x => chiaviSpunta(x.id).some(k => comune ? spuntaInsieme(lid, k) : S.spesaFatta[k]);
-  const fatti = lista.filter(fatta).length, errore = comune && typeof NV_SPUNTE_ERR !== 'undefined' && NV_SPUNTE_ERR;
+  const errore = comune && typeof NV_SPUNTE_ERR !== 'undefined' && NV_SPUNTE_ERR;
   let h = `<div class="sp-cima"><h2>Ingredienti<span>da comprare</span></h2>
     <label class="sp-gio"><span>Giorno</span><span class="sp-sel"><select onchange="cambiaGiorniSpesa(this.value)" aria-label="Per quali giorni">${
       sceltaGiorni().map(o => `<option value="${o.k}"${o.k === giorni.k ? ' selected' : ''}>${esc(o.l)}</option>`).join('')}</select><b>${esc(giorni.l)}</b>${SVG_CHEVRON}</span></label></div>`;
@@ -21539,8 +21609,10 @@ function renderSpesa(){
     return;
   }
   tastoCosa(true);
-  h += `<div class="sp-tasti"><p class="sp-nota">${fatti ? `<b>${fatti}</b> di ${lista.length} già nel carrello.` : `Probabilmente hai già qualcosa in casa: ${lista.some(x => x.ho) ? 'quello in dispensa è già tolto.' : 'segnalo in Dispensa e sparisce da qui.'}`}${
-    errore ? ' Le spunte in diretta non entrano online (errore ' + errore + '): arrivano fra pochi secondi.' : ''}</p>${tasti}</div>`;
+  const nota = () => { const n = lista.filter(fatta).length; return (n ? `<b>${n}</b> di ${lista.length} già nel carrello.` : `Probabilmente hai già qualcosa in casa: ${lista.some(x => x.ho) ? 'quello in dispensa è già tolto.' : 'segnalo in Dispensa e sparisce da qui.'}`) +
+    (errore ? ' Le spunte in diretta non entrano online (errore ' + errore + '): arrivano fra pochi secondi.' : ''); };
+  SPESA_COM_E = {lista, fatta, nota};
+  h += `<div class="sp-tasti"><p class="sp-nota">${nota()}</p>${tasti}</div>`;
   let cat = null;
   h += `<div class="sp-lista">`;
   lista.forEach(x=>{
