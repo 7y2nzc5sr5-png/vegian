@@ -1562,11 +1562,12 @@ text.an-sg{font-family:inherit}
 .pg-barra .ric-tabs{flex:1;min-width:0;margin:0;padding:0;border:0;gap:4px}
 .pg-barra .ric-tabs button{font-size:16px;padding-inline:14px;transition:background .2s,color .2s}
 .pg-barra .ric-tabs > b{font-size:16px;font-weight:750;padding-left:6px}
-.pg-ind{display:block;width:0;opacity:0;visibility:hidden;overflow:hidden;flex:none;transition:width .28s cubic-bezier(.32,.72,0,1),opacity .2s,visibility .28s}
+.pg-ind{display:block;width:0;opacity:0;visibility:hidden;overflow:hidden;flex:none;transition:width .2s cubic-bezier(.32,.72,0,1),opacity .14s,visibility .2s}
 .pg-ind .pg-tondo{width:38px;height:42px;box-shadow:none;background:none}
 .pg.giu .pg-ind{width:42px;opacity:1;visibility:visible}
 .pg-dentro{padding:18px 16px 0}
-.pg .ric-pane:not([hidden]){animation:pgDiss .24s ease-out}
+/* solo cambiando linguetta: aprendo, la pagina vola e non deve ridisegnarsi */
+.pg .ric-pane.cambia:not([hidden]){animation:pgDiss .16s ease-out}
 .pg .nota-ric{margin:0 6px 14px;font-size:14px}
 .pg .passo{background:var(--carta);border:0;border-radius:20px;overflow:hidden;margin:0 0 12px;padding:0 0 16px}
 .pg .passo-t{border-radius:0;padding:14px 18px}
@@ -1593,24 +1594,28 @@ text.an-sg{font-family:inherit}
 .pg-sw input{position:absolute;right:0;top:0;width:50px;height:30px;margin:0;opacity:0;cursor:pointer}
 .pg-sw i{flex:none;width:50px;height:30px;border-radius:999px;background:#d5d6db;position:relative;transition:background .22s}
 .pg-sw i::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;
-  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+  box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .18s cubic-bezier(.32,.72,0,1)}
 .pg-sw input:checked + i{background:var(--pl-arancio)}
 .pg-sw input:checked + i::after{transform:translateX(20px)}
 .pg-sw input:focus-visible + i{outline:2px solid var(--accento);outline-offset:2px}
-.pg .ing-card tr.ing-chi td,.pg .ing-card tr.spart td{line-height:1.45;transition:font-size .26s ease,line-height .26s ease,padding .26s ease,opacity .2s ease,visibility .26s}
+.pg .ing-card tr.ing-chi td,.pg .ing-card tr.spart td{line-height:1.45;transition:font-size .18s ease,line-height .18s ease,padding .18s ease,opacity .14s ease,visibility .18s}
 .pg .ing-card.chiusa :is(tr.ing-chi,tr.spart) :is(td,td *){font-size:0;line-height:0;padding-top:0;padding-bottom:0;opacity:0;visibility:hidden}
 @keyframes pgDiss{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
 /* si apre da dove si tocca (volo.js): la copia di quello che si e toccato,
    la schermata di prima e quella nuova */
-.volo-f{position:absolute;inset:0;pointer-events:none}
+.volo-f{position:absolute;left:0;right:0;top:0;z-index:60;pointer-events:none}
+.copia-d{position:absolute;inset:0}
 .modal.va-via{pointer-events:none}
-body > .volo-f{position:fixed}
 .velo-f{position:relative;width:100%;overflow:hidden}
 .velo-f.tinta{height:100%}
 .velo-f svg,.velo-f img{width:100%;height:100%;display:block;object-fit:cover}
 .velo-f.tinta > div{display:flex;align-items:center;justify-content:center;font-weight:600;line-height:1}
 .copia-vista{position:fixed;inset:0;overflow:hidden;background:var(--fondo);pointer-events:none;transform-origin:0 0}
 .velo-vista{position:fixed;inset:0;z-index:45;pointer-events:none}
+/* il giorno nuovo che si posa su quello di prima (giornoSopra) */
+.giorno-su{bottom:auto;border-radius:22px 22px 0 0}
+.giorno-buio{position:fixed;left:0;right:0;border-radius:22px 22px 0 0;background:rgba(28,30,44,.07);opacity:0;pointer-events:none;will-change:opacity}
+.giorno-ombra{position:fixed;left:0;right:0;border-radius:22px;box-shadow:0 0 40px rgba(20,20,40,.22);transform-origin:0 0;pointer-events:none;will-change:transform,opacity}
 #dietro .strato{z-index:99;pointer-events:none}
 .strato.pagina .mc{height:100%}
 @keyframes fgSale{from{transform:translateY(100%)}to{transform:none}}
@@ -1618,12 +1623,13 @@ body > .volo-f{position:fixed}
 @media (max-width:719.98px), (max-width:979px) and (max-height:540px){
   .modal.pagina .modal-box{top:0;max-height:none;border-radius:0;box-shadow:0 0 34px rgba(20,20,40,.16);touch-action:pan-y}
   .modal .modal-box{overscroll-behavior:contain;will-change:transform}
-  .modal.sale .modal-box{animation:fgSale .42s cubic-bezier(.32,.72,0,1)}
-  .modal.sale .modal-bg{animation:pgVelo .3s}
+  .modal.sale .modal-box{animation:fgSale .28s cubic-bezier(.32,.72,0,1)}
+  .modal.sale .modal-bg{animation:pgVelo .2s}
   body.dietro > :is(header.top,main,nav.tabs,#flottanti,#fl-cosa),body.dietro #dietro .strato .modal-box{scale:calc(1 - var(--dietro,0) * .06)}
+  body.dietro.dietro-fermo > :is(header.top,main,nav.tabs,#flottanti,#fl-cosa){scale:none}
   .modal.pagina .modal-bg{background:rgba(28,30,44,.16);backdrop-filter:none}
   /* mentre vola (volo.js) */
-  .modal-box.in-volo,.volo-f,.copia-vista{transform-origin:0 0;will-change:transform,clip-path;overflow:hidden}
+  .modal-box.in-volo,.volo-f,.copia-vista,.copia-d{transform-origin:0 0;will-change:transform}
   .modal.pagina .modal-box.in-volo{box-shadow:none;scroll-snap-type:none}
 }
 @media (min-width:980px), (min-width:720px) and (min-height:540.02px){
@@ -1648,7 +1654,7 @@ body > .volo-f{position:fixed}
 .solo-voce{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 /* gli interruttori, uguali dappertutto */
 input[type=checkbox]{-webkit-appearance:none;appearance:none;flex:none;width:50px !important;height:30px !important;margin:0;border:0;border-radius:999px;background:#d5d6db;position:relative;cursor:pointer;transition:background .22s}
-input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .26s cubic-bezier(.32,.72,0,1)}
+input[type=checkbox]::after{content:"";position:absolute;left:2px;top:2px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.18);transition:transform .18s cubic-bezier(.32,.72,0,1)}
 input[type=checkbox]:checked{background:var(--pl-arancio)}
 input[type=checkbox]:checked::after{transform:translateX(20px)}
 .seg button.on,.tag-sel button.on,.scroll-x button.on{background:var(--pl-arancio);border-color:var(--pl-arancio);color:#fff}
@@ -1700,9 +1706,9 @@ input[type=checkbox]:checked::after{transform:translateX(20px)}
 .vg-n{flex:1;min-width:0}
 .vg-n b{display:block;font-size:14px;font-weight:600;line-height:1.3}
 .vg-n i{display:block;font-style:normal;font-size:12px;color:var(--pl-grigio);line-height:1.35;margin-top:1px;overflow-wrap:anywhere}
-.vg-ch{width:17px;height:17px;flex:none;color:#b7b7bf;transition:transform .24s}
+.vg-ch{width:17px;height:17px;flex:none;color:#b7b7bf;transition:transform .18s}
 .vg-a.su > .vg-r .vg-ch{transform:rotate(90deg)}
-.vg-c{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .28s cubic-bezier(.32,.72,0,1),visibility .28s}
+.vg-c{display:grid;grid-template-rows:0fr;visibility:hidden;transition:grid-template-rows .2s cubic-bezier(.32,.72,0,1),visibility .2s}
 .vg-a.su > .vg-c{grid-template-rows:1fr;visibility:visible}
 .vg-c > div{min-height:0;overflow:hidden}
 .vg-c > div::after{content:"";display:block;height:18px}
@@ -1780,7 +1786,7 @@ body.vista-spesa #fl-cosa:not([hidden]){display:flex}
 .disp-g{display:flex;align-items:center;gap:5px;color:var(--pl-grigio)}
 .disp-g input{width:74px;border:0;background:var(--pl-fondo);border-radius:10px;padding:8px 10px;text-align:right;font:inherit;font-size:16px}
 /* a cosa serve: i piatti, disegnati */
-.perche{border-top:1px solid var(--pl-riga);margin:0;padding:11px 0 13px;font-size:14px;color:inherit;animation:pgDiss .24s ease-out}
+.perche{border-top:1px solid var(--pl-riga);margin:0;padding:11px 0 13px;font-size:14px;color:inherit;animation:pgDiss .16s ease-out}
 .pq{display:flex;align-items:center;gap:12px;padding:4px 0}
 .pq .mini{width:52px;height:39px;border-radius:8px}
 .pq-t{flex:1;min-width:0;line-height:1.25}
@@ -1833,7 +1839,7 @@ body.vista-spesa #fl-cosa:not([hidden]){display:flex}
 .pg-exb:only-child{flex-direction:row;min-height:54px;gap:10px}
 .pg-exb svg{width:26px;height:26px;display:block}
 .pg-exb.on{background:#fde7cd}
-.pg-exc:not([hidden]){animation:pgDiss .24s ease-out}
+.pg-exc:not([hidden]){animation:pgDiss .16s ease-out}
 .pg-kc > div{display:flex;justify-content:space-between;padding:9px 0;border-top:1px solid var(--pl-riga)}
 .pg-kc > div:first-of-type{border-top:0}
 .pg-kc b{font-weight:600}
@@ -1930,7 +1936,7 @@ input:not([type=checkbox]):not([type=radio]),select,textarea{font-size:16px}
    ========================================================== */
 nav.tabs button svg{width:23px;height:23px}
 nav.tabs .pieno,nav.tabs button.on svg:not(.pieno){display:none}
-nav.tabs button.on .pieno{display:block;stroke-width:1.9;animation:navPieno .26s cubic-bezier(.3,1.5,.5,1)}
+nav.tabs button.on .pieno{display:block;stroke-width:1.9;animation:navPieno .2s cubic-bezier(.3,1.5,.5,1)}
 nav.tabs button.on{color:var(--inchiostro);font-weight:700}
 nav.tabs button svg{transition:transform .16s}
 nav.tabs button:active svg{transform:scale(.86)}
@@ -2862,7 +2868,7 @@ function quotaDi(slotId, kcal, g){
   const q = quoteDelGiorno(kcal, spuntiniAssenti(g));
   return q[slotId] !== undefined ? q[slotId] : 0.2;
 }
-const VERSIONE = '063989f8fd';
+const VERSIONE = '8a5b538841';
 const GIORNI = ['Domenica','Lunedì','Martedì','Mercoledì','Giovedì','Venerdì','Sabato'];
 const MESI = ['gennaio','febbraio','marzo','aprile','maggio','giugno','luglio',
               'agosto','settembre','ottobre','novembre','dicembre'];
@@ -11366,7 +11372,7 @@ function cambiaSchedaRicetta(id){
   RIC_TAB = id;
   document.querySelectorAll('#modal .ric-tabs button').forEach(b =>
     b.classList.toggle('on', b.getAttribute('onclick').indexOf("'" + id + "'") >= 0));
-  document.querySelectorAll('#modal .ric-pane').forEach(p => p.hidden = p.dataset.pane !== id);
+  document.querySelectorAll('#modal .ric-pane').forEach(p => { p.hidden = p.dataset.pane !== id; p.classList.add('cambia'); });
   /* una linguetta toccata dalla cima porta giu; toccata a meta, riparte da capo */
   vaiAgliIngredienti();
 }
@@ -18183,6 +18189,12 @@ function ftImmagine(svg){
   if(!FT_URL[svg]) FT_URL[svg] = URL.createObjectURL(new Blob([svg], {type: 'image/svg+xml'}));
   return '<img src="' + FT_URL[svg] + '" alt="" draggable="false">';
 }
+/* l'anteprima di un file dentro altre app puo rifiutare queste immagini (31
+   dicembre, le miniature vuote nel suo video): allora entra il disegno */
+if(typeof document !== 'undefined') document.addEventListener('error', e => {
+  const t = e.target, svg = t && t.tagName === 'IMG' && /^blob:/.test(t.src) && Object.keys(FT_URL).find(k => FT_URL[k] === t.src);
+  if(svg) t.outerHTML = svg;
+}, true);
 
 /* ==========================================================
    COME IMPIATTARE (8 dicembre 2026, idea di Giuseppe)
@@ -18486,13 +18498,13 @@ function vaiAlGiorno(gi){
 /* dalla settimana verticale del telefono: da qualunque vista si torna al piano */
 function flGiorno(gi){
   const fai = () => { if(VISTA !== 'piano') vai('piano'); vaiAlGiorno(gi); inCima(); }, da = TOCCO && TOCCO.o; TOCCO = null;
-  /* il giorno nuovo si apre dal suo numero (volo.js) */
-  if(gi === GIORNO_APERTO || VISTA !== 'piano' || !S.piano.giorni[gi] || !cambiaVolando(da, fai, {scena: ['header.top', 'main'], finestra: ['main'], cima: true, tondo: 24})) fai();
+  /* il giorno nuovo si stende sopra quello di prima (volo.js) */
+  if(gi === GIORNO_APERTO || VISTA !== 'piano' || !S.piano.giorni[gi] || !giornoSopra(da, fai)) fai();
 }
 /* il profilo si apre dal cerchio con l'iniziale e, tirandolo via, ci torna */
 function apriDalCerchio(){
   const da = TOCCO && TOCCO.o; TOCCO = null;
-  if(VISTA === 'profilo' || !cambiaVolando(da, () => vai('profilo'), {scena: ['header.top', 'main', '#flottanti'], finestra: ['header.top', 'main', '#flottanti'], sopra: true})) vai('profilo');
+  if(VISTA === 'profilo' || !cambiaVolando(da, () => vai('profilo'), ['header.top', 'main', '#flottanti'])) vai('profilo');
 }
 function spostaGiorno(d){
   const n = S.piano.giorni.length;
@@ -20083,16 +20095,24 @@ function avviaAscolto(){
    Guardata fotogramma per fotogramma, nel suo video:
    - la finestra nasce dall'icona e ci torna: larga quanto l'icona, tagliata
      alla sua altezza, cogli angoli tondi in proporzione;
-   - mentre vola si piega: il lato verso l'icona resta piu stretto, come
-     versato fuori da li (matrix3d da quattro angoli);
    - il disegno dell'icona sfuma in quello della finestra nel primo terzo;
    - dietro tutto si sfoca e si rimpicciolisce appena, e torna a fuoco un
      attimo dopo che la finestra e rientrata;
    - si muove a molla, non a tempo: all'80% in un settimo di secondo, e chi
      torna passa di poco il segno. Una molla si puo prendere a meta: tornare
      indietro mentre si apre, o lasciarla andare col dito.
-   Tre usi: le PAGINE (piatto, ricetta, spuntino, contorno), i GIORNI della
-   colonna, il PROFILO dal suo cerchio. I fogli dal basso restano com'erano.
+   COME GIRA (31 dicembre: "vorrei che fosse un po' piu fluida"). Nel suo
+   video il volo teneva i 60 fotogrammi, ma il secondo saltava quasi sempre:
+   il cronometro partiva mentre l'iPhone stava ancora disegnando. E a farla
+   avanzare era il programma, che su iPhone si ferma a 60 al secondo. Ora il
+   volo si calcola tutto prima, si preparano le immagini da ferme, e poi lo
+   esegue il motore grafico (Web Animations), che puo andare a 120 e non
+   aspetta nessuno. Per questo si muovono solo transform, scale, opacity,
+   filter e backdrop-filter: niente clip-path. Il taglio lo fa la finestra
+   schiacciata, e il contenuto si allarga al contrario della stessa misura.
+   Due usi: le PAGINE (piatto, ricetta, spuntino, contorno) e il PROFILO dal
+   suo cerchio. I GIORNI della colonna si stendono sopra quello di prima, che
+   resta li nitido (giornoSopra). I fogli dal basso restano com'erano.
    Sul computer, e per chi non vuole movimento, non si anima niente.
    ========================================================== */
 
@@ -20123,8 +20143,8 @@ function fantasma(el, q, st, mini){
   const d = document.createElement('div'), L = largoPagina(), k = L / q.w;
   d.className = 'velo-f';
   if(mini){ d.innerHTML = el.innerHTML; d.style.height = q.h * k + 'px'; d.style.background = st.backgroundColor; return d; }
-  const giorno = el.classList.contains('fl-g'), pieno = !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor), testo = el.textContent.trim();
-  d.classList.add('tinta'); d.style.background = giorno ? 'var(--pl-arancio)' : pieno ? st.backgroundColor : 'var(--carta)'; d.style.color = giorno ? '#fff' : st.color;
+  const pieno = !/rgba\(0, 0, 0, 0\)|transparent/.test(st.backgroundColor), testo = el.textContent.trim();
+  d.classList.add('tinta'); d.style.background = pieno ? st.backgroundColor : 'var(--carta)'; d.style.color = st.color;
   if(el.querySelector('.ini') || testo.length < 5) d.innerHTML = '<div style="height:' + q.h * k + 'px;font-size:' + parseFloat(st.fontSize) * k + 'px">' + (el.querySelector('.ini') ? el.innerHTML : '<b>' + esc((testo.match(/\d+/) || [testo])[0]) + '</b>') + '</div>';
   return d;
 }
@@ -20140,32 +20160,20 @@ function doveTornare(o){
 }
 
 /* ---------- LA FORMA ---------- */
-/* da un rettangolo L x A ai quattro angoli (in senso orario da in alto a
-   sinistra): la matrice che ci porta. T: da che altezza della finestra
-   comincia il rettangolo */
-function piega(L, A, p, T){
-  const [x0, y0, x1, y1, x2, y2, x3, y3] = p, a1 = x1 - x2, a2 = x3 - x2, a3 = x0 - x1 + x2 - x3, b1 = y1 - y2, b2 = y3 - y2, b3 = y0 - y1 + y2 - y3, n = a1 * b2 - a2 * b1 || 1e-6;
-  const g = (a3 * b2 - a2 * b3) / n, h = (a1 * b3 - a3 * b1) / n, f = x => +x.toFixed(7);
-  const b = (x3 - x0 + h * x3) / A, e = (y3 - y0 + h * y3) / A, w = h / A;
-  return 'matrix3d(' + [(x1 - x0 + g * x1) / L, (y1 - y0 + g * y1) / L, 0, g / L, b, e, 0, w, 0, 0, 1, 0, x0 - T * b, y0 - T * e, 0, 1 - T * w].map(f).join() + ')';
-}
-/* z: centro, misure e angoli della finestra; o: l'icona; forza: quanto si piega */
-function posaFinestra(v, z, forza){
+/* Come si scrive una posa. z: centro, misure e angoli della finestra, sempre
+   dritta (il lato piu stretto verso l'icona, come in iOS, non piaceva: "e
+   l'effetto trapezio", 31 dicembre). fuori: la finestra intera schiacciata
+   nella sua forma; dentro: il contenuto riallargato, che cosi si taglia
+   invece di schiacciarsi */
+function posa(v, z){
   const {L, A, q} = v, k = Math.max(0.01, z.w / L), alta = Math.min(A, Math.max(1, z.h / k)), s = avanza(v, z);
-  let x1 = z.cx - z.w / 2, x2 = z.cx + z.w / 2, y1 = z.cy - z.h / 2, y2 = z.cy + z.h / 2, p = [x1, y1, x2, y1, x2, y2, x1, y2];
-  if(q && forza){
-    const cx = q.x + q.w / 2, cy = q.y + q.h / 2, d = 0.25 * forza * 4 * s * (1 - s) * Math.min(1, 0.35 + Math.abs(cy - A / 2) / (A * 0.35)), i = Math.max(0, Math.min(1, (cx - x1) / z.w));
-    const sx = d * z.w * i, dx = d * z.w * (1 - i);
-    if(cy > z.cy){ p[6] += sx; p[4] -= dx; } else { p[0] += sx; p[2] -= dx; }
-  }
   /* da piccola la finestra mostra il suo disegno, non la sua cima: cosi il
      disegno della miniatura e quello grande combaciano, e cresce uno solo */
   const T = Math.min(A - alta, (v.T || 0) * (1 - liscio(0.05, 0.8, s)));
-  const m = piega(L, alta, p, T), t = 'inset(' + T.toFixed(1) + 'px 0 ' + Math.max(0, A - alta - T).toFixed(1) + 'px 0 round ' + (z.r / k).toFixed(1) + 'px)';
-  v.pezzi.forEach(e => { e.style.transform = m; e.style.clipPath = t; });
-  if(v.velo) v.velo.style.opacity = 1 - liscio(0.1, 0.38, s);
-  if(!q) v.pezzi[0].style.opacity = liscio(0.05, 0.6, s);
-  return s;
+  return {fuori: 'translate(' + (z.cx - z.w / 2).toFixed(2) + 'px,' + (z.cy - z.h / 2).toFixed(2) + 'px) scale(' + k.toFixed(5) + ',' + (z.h / A).toFixed(5) + ')',
+    dentro: 'scale(1,' + (A / alta).toFixed(5) + ') translateY(' + (-T).toFixed(2) + 'px)',
+    tondo: (z.r / k).toFixed(2) + 'px / ' + (z.r * A / Math.max(1, z.h)).toFixed(2) + 'px', velo: 1 - liscio(v.mini ? 0.1 : 0.04, v.mini ? 0.38 : 0.24, s),
+    vede: q ? (v.velo ? 1 : liscio(0, 0.16, s)) : liscio(0.05, 0.6, s), s};
 }
 const liscio = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); };
 const avanza = (v, z) => Math.max(0, Math.min(1, (z.h - v.da.h) / (v.A - v.da.h || 1)));
@@ -20179,89 +20187,160 @@ function tondo(){
   if(!TONDO_){ const e = document.createElement('div'); e.style.cssText = 'position:fixed;visibility:hidden;height:max(env(safe-area-inset-top,0px),env(safe-area-inset-left,0px))'; document.body.append(e); TONDO_ = e.offsetHeight > 30 ? 50 : 14; e.remove(); }
   return TONDO_;
 }
-/* o: {el: la finestra, L, A: le sue misure, da: l'origine o null, apre,
-       z: da dove parte (se no dall'inizio), vz: con che velocita, sfondo(b), fine} */
+const SFOCA = typeof document !== 'undefined' && 'backdropFilter' in document.documentElement.style ? 'backdropFilter' : 'webkitBackdropFilter';
+/* Il volo intero, un quadro ogni PASSO millesimi (120 al secondo): la stessa molla di prima,
+   ma calcolata tutta in una volta. Velocita e freno sono misurati sul video
+   di iOS: chi apre arriva senza rimbalzo, chi torna all'icona passa di poco
+   il segno; aprendo si allarga prima di allungarsi, chiudendo si accorcia
+   prima di stringersi. Da ferma parte piano: la meta si allontana in un
+   attimo invece di saltare. */
+const PASSO = 25 / 3;
+/* quanto va piu in fretta di iOS: "vorrei le animazioni piu veloci" (31
+   dicembre). Da 600 a 400 millesimi. Per cambiarla basta questo numero. */
+const RITMO = 1.5;
+function traiettoria(v, z, vz, meta, o){
+  const M = o.apre ? {w: [20.5, 1], h: [19, 1], r: [19, 1], cx: [20, 0.96], cy: [20, 0.96]} : {w: [18.5, 1], h: [23, 1], r: [18.5, 1], cx: [16.5, 0.82], cy: [16.5, 0.82]};
+  const via = Object.assign({}, z), quadri = [], n = 5, h = PASSO * RITMO / 1000 / n;
+  let fondo = o.fondo === undefined ? (o.apre ? 0 : 1) : o.fondo;
+  /* dentro il conto il tempo corre a RITMO: le velocita vere si traducono */
+  vz = Object.fromEntries(Object.keys(vz).map(c => [c, vz[c] / RITMO]));
+  for(let k = 0; k < 120; k++){
+    quadri.push({z: Object.assign({}, z), vz: Object.fromEntries(Object.keys(vz).map(c => [c, vz[c] * RITMO])), fondo});
+    if(Object.keys(M).every(c => Math.abs(meta[c] - z[c]) < 0.5 && Math.abs(vz[c]) < 12) && (o.apre ? fondo > 0.97 : fondo < 0.03)) break;
+    for(let i = 0; i < n; i++){
+      const t = (k + i / n) * PASSO * RITMO / 1000, lascia = o.z ? 1 : 1 - Math.exp(-t / 0.028);
+      for(const c in M){ const [w, f] = M[c], m = via[c] + (meta[c] - via[c]) * lascia; vz[c] += (w * w * (m - z[c]) - 2 * f * w * vz[c]) * h; z[c] += vz[c] * h; }
+    }
+    /* aprendo lo sfondo si sfoca prima che la finestra sia grande; chiudendo
+       torna a fuoco per ultimo */
+    const meta2 = o.apre ? Math.min(1, avanza(v, z) * 1.7) : 0;
+    fondo += (meta2 - fondo) * (1 - Math.exp(-PASSO * RITMO / 1000 * (o.apre ? 26 : 10)));
+  }
+  /* l'ultimo quadro e esatto: quello che resta dopo e identico */
+  quadri.push({z: Object.assign({}, meta), vz: {cx: 0, cy: 0, w: 0, h: 0, r: 0}, fondo: o.apre ? 1 : 0});
+  return quadri;
+}
+/* o: {el: la finestra, dentro: il suo contenuto, L, A: le sue misure,
+       da: l'origine o null, apre, z: da dove parte (se no dall'inizio), vz:
+       con che velocita, strati: cosa cambia dietro [{el, css(b)}], ferma(b):
+       come resta alla fine, fine} */
 function vola(o){
   if(VOLO) VOLO.taglia();
   const pieno = forma({x: 0, y: 0, w: o.L, h: o.A}, o.tondo || tondo()), q = o.da && o.da.q;
-  const piccolo = q ? forma({x: q.x - (o.x || 0), y: q.y - (o.y || 0), w: q.w, h: q.h}, o.da.r) : forma({x: o.L * 0.2, y: o.A * 0.2, w: o.L * 0.6, h: o.A * 0.6}, tondo());
-  const v = {L: o.L, A: o.A, da: piccolo, q: q && {x: q.x - (o.x || 0), y: q.y - (o.y || 0), w: q.w, h: q.h}, pezzi: [o.el], T: o.T || 0};
-  if(o.da && o.da.velo){ v.velo = o.da.velo; if(v.T) v.velo.style.top = v.T + 'px'; const g = document.createElement('div'); g.className = 'volo-f'; g.append(v.velo); o.el.after(g); v.pezzi.push(g); if(o.z0) g.style.zIndex = o.z0; g.style.top = (o.y || 0) + 'px'; }
-  const z = Object.assign({}, o.z || (o.apre ? piccolo : pieno)), vz = Object.assign({cx: 0, cy: 0, w: 0, h: 0, r: 0}, o.vz), meta = o.apre ? pieno : piccolo;
-  /* velocita e freno, misurati sul video: chi apre arriva senza rimbalzo, chi
-     torna all'icona passa di poco il segno. Aprendo si allarga prima di
-     allungarsi, chiudendo si accorcia prima di stringersi */
-  const M = o.apre ? {w: [21, 1], h: [19, 1], r: [19, 1], cx: [20, 0.96], cy: [20, 0.96]} : {w: [19, 1], h: [25, 1], r: [19, 1], cx: [17, 0.8], cy: [17, 0.8]};
-  let prima = 0, forza = o.forza !== undefined ? o.forza : o.z ? 0 : 1, fondo = o.fondo === undefined ? (o.apre ? 0 : 1) : o.fondo, giro = 0, finito = false;
-  if(o.da && o.da.mini) o.da.el.style.visibility = 'hidden';
-  o.el.classList.add('in-volo');
-  const io = {o, z, vz, get fondo(){ return fondo; },
-    /* ferma tutto e lascia la finestra dov'e, per chi la riprende */
-    prendi(){ cancelAnimationFrame(giro); finito = true; VOLO = null; if(v.velo) v.velo.parentNode.remove(); if(o.da) o.da.el.style.visibility = ''; return {z, vz, fondo, forza}; },
-    /* in fondo subito: serve quando si apre altro */
-    taglia(){ if(!finito) chiude(); }};
-  const chiude = () => {
-    io.prendi();
-    v.pezzi.forEach(e => { e.style.transform = e.style.clipPath = e.style.opacity = ''; }); o.el.classList.remove('in-volo');
-    o.sfondo(o.apre ? 1 : 0, true);
-    if(o.fine) o.fine();
+  const piccolo = q ? forma({x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}, o.da.r) : forma({x: o.L * 0.2, y: o.A * 0.2, w: o.L * 0.6, h: o.A * 0.6}, tondo());
+  const v = {L: o.L, A: o.A, da: piccolo, q: q && {x: q.x, y: q.y - (o.y || 0), w: q.w, h: q.h}, T: o.T || 0, mini: !!(o.da && o.da.mini), velo: o.da && o.da.velo}, su = o.el.scrollTop;
+  const quadri = traiettoria(v, Object.assign({}, o.z || (o.apre ? piccolo : pieno)), Object.assign({cx: 0, cy: 0, w: 0, h: 0, r: 0}, o.vz), o.apre ? pieno : piccolo, o);
+  const pose = quadri.map(x => posa(v, x.z)), durata = (quadri.length - 1) * PASSO, anime = [], pronti = [];
+  const anima = animaDa(anime, durata);
+  let foglio = null;
+  if(v.mini) o.da.el.style.visibility = 'hidden';
+  /* la prima e la guida: quella che dice a che punto si e */
+  anima(o.el, {transform: pose.map(p => p.fuori), opacity: pose.map(p => p.vede)});
+  if(v.velo){
+    foglio = document.createElement('div'); foglio.className = 'volo-f'; foglio.style.top = su + 'px'; foglio.style.height = o.A + 'px';
+    v.velo.style.top = v.T + 'px'; foglio.append(v.velo); o.el.append(foglio);
+    anima(foglio, {transform: pose.map(p => p.dentro)}); anima(v.velo, {opacity: pose.map(p => p.velo)});
+  }
+  o.el.classList.add('in-volo'); o.dentro.style.transformOrigin = '0 ' + su + 'px'; o.dentro.style.willChange = 'transform';
+  anima(o.dentro, {transform: pose.map(p => p.dentro)}); anima(o.el, {borderRadius: pose.map(p => p.tondo)});
+  o.strati.forEach(x => {
+    const tutti = quadri.map(k => x.css(k.fondo)), css = {}; Object.keys(tutti[0]).forEach(c => { css[c] = tutti.map(t => String(t[c])); });
+    x.el.style.willChange = Object.keys(css).map(c => c === 'scale' ? 'transform' : c.replace(/^webkit/, '-webkit').replace(/[A-Z]/g, m => '-' + m.toLowerCase())).join(); pronti.push(x.el); anima(x.el, css);
+  });
+  const togli = () => {
+    if(foglio) foglio.remove(); pronti.forEach(e => { e.style.willChange = ''; });
+    ['transform', 'borderRadius', 'opacity'].forEach(c => { o.el.style[c] = ''; }); ['transform', 'transformOrigin', 'willChange'].forEach(c => { o.dentro.style[c] = ''; }); o.el.classList.remove('in-volo');
   };
-  const passo = ora => {
-    let dt = prima ? Math.min(0.034, (ora - prima) / 1000) : 0.0167; prima = ora;
-    forza += (1 - forza) * Math.min(1, dt * 14);
-    for(let n = Math.max(1, Math.ceil(dt / 0.004)), h = dt / n, i = 0; i < n; i++)
-      for(const c in M){ const [w, f] = M[c]; vz[c] += (w * w * (meta[c] - z[c]) - 2 * f * w * vz[c]) * h; z[c] += vz[c] * h; }
-    const s = posaFinestra(v, z, forza);
-    /* aprendo lo sfondo si sfoca prima che la finestra sia grande; chiudendo
-       torna a fuoco per ultimo */
-    const meta2 = o.apre ? Math.min(1, s * 1.7) : 0; fondo += (meta2 - fondo) * Math.min(1, dt * (o.apre ? 30 : 9)); o.sfondo(fondo);
-    const ferma = Object.keys(M).every(c => Math.abs(meta[c] - z[c]) < 0.35 && Math.abs(vz[c]) < 10);
-    if(ferma && (o.apre || fondo < 0.03)) chiude(); else giro = requestAnimationFrame(passo);
-  };
-  o.sfondo(fondo); posaFinestra(v, z, forza); VOLO = io; giro = requestAnimationFrame(passo);
+  return corri({o, anime, durata, quadri, togli, subito: o.subito, libera(){ if(o.da) o.da.el.style.visibility = ''; },
+    /* aprendo si lascia tutto come resta e poi si tolgono le animazioni;
+       chiudendo prima sparisce la finestra: cosi non si vede nessuno scambio */
+    fine(via){ if(o.apre){ if(o.ferma) o.ferma(1); via(); if(o.fine) o.fine(); } else { if(o.fine) o.fine(); if(o.ferma) o.ferma(0); via(); } }});
+}
+/* un pezzo che si muove: preparato e fermo sulla prima posa */
+function animaDa(anime, durata){
+  return (el, css) => { const a = el.animate(css, {duration: durata, easing: 'linear', fill: 'both'}); a.pause(); a.currentTime = 0; anime.push(a); return a; };
+}
+/* fa correre insieme tutti i pezzi preparati. c: {anime, durata, quadri, o,
+   subito, libera(): appena il volo non e piu in corso, togli(): via quello
+   che si era messo addosso alla pagina, fine(via): a volo finito} */
+function corri(c){
+  let finito = false, giro = 0, orologio = 0;
+  const {anime, durata, quadri} = c, guida = anime[0];
+  const ferma = () => { cancelAnimationFrame(giro); clearTimeout(orologio); }, via = () => { anime.forEach(a => a.cancel()); c.togli(); };
+  const smonta = () => { ferma(); finito = true; if(VOLO === io) VOLO = null; if(c.libera) c.libera(); };
+  const chiude = () => { if(finito) return; smonta(); c.fine(via); };
+  const parte = () => { giro = 0; const t = document.timeline.currentTime; anime.forEach(a => { a.startTime = t; }); orologio = setTimeout(chiude, durata + 250); };
+  const io = {o: c.o, durata, anime, taglia: chiude,
+    /* quanto ne ha gia fatto, da 0 a 1 */
+    get fatto(){ return (guida.currentTime || 0) / durata; },
+    /* si prende a meta: dov'e e come si muove, per chi la riporta indietro */
+    prendi(){ const x = quadri[Math.max(0, Math.min(quadri.length - 1, Math.round((guida.currentTime || 0) / PASSO)))]; smonta(); via(); return {z: Object.assign({}, x.z), vz: Object.assign({}, x.vz), fondo: x.fondo, subito: true}; },
+    /* finisce per conto suo, e a togliere tutto ci pensa chi gli va sopra */
+    lascia(){ if(giro){ ferma(); parte(); } smonta(); return via; },
+    /* per le prove: fermo a tanti millesimi dall'inizio */
+    vai(ms){ ferma(); giro = 0; if(ms >= durata) return chiude(); anime.forEach(a => { a.pause(); a.currentTime = ms; }); }};
+  guida.onfinish = chiude; VOLO = io;
+  /* un quadro per disegnare tutto da fermo, e si parte da quello dopo; chi
+     e gia in volo invece non aspetta */
+  if(c.subito) parte(); else giro = requestAnimationFrame(() => { giro = requestAnimationFrame(parte); });
   return io;
 }
-function siVola(){ return typeof requestAnimationFrame === 'function' && telefono() && !senzaMoto(); }
+function siVola(){ return typeof requestAnimationFrame === 'function' && !!Element.prototype.animate && telefono() && !senzaMoto(); }
 
 /* ---------- LE PAGINE (piatti e ricette) ----------
    Lo sfondo e tutto quello che sta sotto: --dietro lo rimpicciolisce dal
    centro dello schermo, il velo della finestra lo sfoca. */
+const DIETRO = 'header.top,main,nav.tabs,#flottanti,#fl-cosa,#dietro .strato .modal-box';
 function centraDietro(){
   const L = largoPagina(), A = altoPagina();
-  aRiposo(() => document.querySelectorAll('header.top,main,nav.tabs,#flottanti,#fl-cosa,#dietro .strato .modal-box').forEach(e => {
+  /* un elenco lungo (le ricette sono venti schermate) non si rimpicciolisce:
+     ridisegnarlo faceva perdere i primi fotogrammi, e sotto la sfocatura non
+     si nota */
+  document.body.classList.toggle('dietro-fermo', document.querySelector('main').offsetHeight > A * 3.2);
+  aRiposo(() => document.querySelectorAll(DIETRO).forEach(e => {
     e.style.transformOrigin = ''; if(!e.getClientRects().length) return;
     const q = riquadro(e); e.style.transformOrigin = (L / 2 - q.x).toFixed(1) + 'px ' + (A / 2 - q.y).toFixed(1) + 'px';
   }));
 }
+function stratiPagina(){
+  const st = [{el: document.querySelector('#modal .modal-bg'), css: b => ({opacity: b.toFixed(3), [SFOCA]: 'blur(' + (b * 14).toFixed(2) + 'px)'})}];
+  if(!document.body.classList.contains('dietro-fermo')) document.querySelectorAll(DIETRO).forEach(e => { if(e.getClientRects().length) st.push({el: e, css: b => ({scale: (1 - b * 0.06).toFixed(5)})}); });
+  return st;
+}
+/* lo stesso, a mano: mentre la tiene il dito, e alla fine (fermo) */
 function sfondoPagina(b, fermo){
-  const bg = document.querySelector('#modal .modal-bg'), f = fermo || b < 0.02 ? '' : 'blur(' + (b * 14).toFixed(1) + 'px)';
-  bg.style.opacity = fermo && b ? '' : b; bg.style.webkitBackdropFilter = bg.style.backdropFilter = f;
+  const bg = document.querySelector('#modal .modal-bg');
+  bg.style.opacity = fermo && b ? '' : b; bg.style[SFOCA] = fermo || b < 0.02 ? '' : 'blur(' + (b * 14).toFixed(1) + 'px)';
   parallasse(b);
 }
 function voloPagina(apre, extra){
-  const m = $('#modal'), box = m.querySelector('.modal-box'), o = Object.assign({el: box, L: box.offsetWidth, A: box.offsetHeight, apre, da: apre ? m._da : doveTornare(m._da), sfondo: sfondoPagina}, extra);
+  const m = $('#modal'), box = m.querySelector('.modal-box'), o = Object.assign({el: box, dentro: $('#modal-content'), L: box.offsetWidth, A: box.offsetHeight, apre, da: apre ? m._da : doveTornare(m._da), strati: stratiPagina(), ferma: b => sfondoPagina(b, true)}, extra);
   /* il disegno grande, se si vede: a che altezza sta quello della miniatura */
   const im = box.querySelector('.pg-img');
-  if(o.da && o.da.mini && im && box.scrollTop < 30 && im.offsetWidth > o.L * 0.9) o.T = Math.max(0, im.offsetTop + im.offsetHeight / 2 - o.da.q.h * o.L / o.da.q.w / 2);
+  if(o.da && o.da.mini && im && box.scrollTop < 30 && im.offsetWidth > o.L * 0.9) o.T = Math.max(0, im.offsetTop + im.offsetHeight / 2 - o.da.q.h * o.L / o.da.q.w / 2 - box.scrollTop);
   return vola(o);
 }
 function apreDalTocco(){
   const m = $('#modal');
   m._da = TOCCO && performance.now() - TOCCO.t < 700 ? TOCCO.o : null; TOCCO = null;
+  /* toccato mentre un altro si chiudeva: la schermata era ancora un po'
+     rimpicciolita, e adesso e tornata al suo posto */
+  if(VOLO) VOLO.taglia();
+  if(m._da && m._da.el.getClientRects().length) m._da.q = aRiposo(() => riquadro(m._da.el));
   document.body.classList.add('dietro'); parallasse(0); centraDietro();
   /* una pagina aperta dalla riga di un foglio che si e chiuso: la riga non
      c'e piu, ma si sa dov'era */
   voloPagina(true, {fine: assestaDietro});
 }
 
-/* ---------- I GIORNI E IL PROFILO ----------
-   Non sono finestre ma la schermata stessa che cambia. Se ne fa una copia
+/* ---------- IL PROFILO ----------
+   Non e una finestra ma la schermata stessa che cambia. Se ne fa una copia
    com'era (la scena, dietro) e una com'e adesso (la finestra, che vola); in
    fondo si tolgono e resta quella vera, uguale. */
 const FERMA_T = ['padding', 'margin', 'font-size', 'font-weight', 'line-height', 'display'], FERMA_C = FERMA_T.concat(['background-color', 'box-shadow', 'width', 'height', 'flex-direction', 'justify-content', 'align-items', 'gap', 'border', 'border-radius', 'opacity', 'position']);
 function copiaVista(quali, y){
-  const c = document.createElement('div'); c.className = 'copia-vista'; c.setAttribute('aria-hidden', 'true'); c.inert = true;
-  c.style.backgroundColor = getComputedStyle(document.body).backgroundColor;
+  const c = document.createElement('div'), d = document.createElement('div'); c.className = 'copia-vista'; d.className = 'copia-d'; c.setAttribute('aria-hidden', 'true'); c.inert = true;
+  c.style.backgroundColor = getComputedStyle(document.body).backgroundColor; c.append(d);
   quali.forEach(s => { const e = document.querySelector(s); if(!e || !e.getClientRects().length) return;
     const q = riquadro(e), k = e.cloneNode(true), dentro = s === '#flottanti' ? '*' : '.titolo-vista,.titolo-vista *,.top-azioni,.top-row', nn = [e, ...e.querySelectorAll(dentro)], kk = [k, ...k.querySelectorAll(dentro)];
     /* cambiando schermata cambiano le regole (e vai() spegne tutte le viste):
@@ -20270,24 +20349,56 @@ function copiaVista(quali, y){
     k.querySelectorAll('.view').forEach(v => { if(v.classList.contains('on')) v.style.setProperty('display', 'block', 'important'); else v.remove(); });
     k.style.setProperty('margin', '0', 'important');
     ['position:absolute', 'left:' + q.x + 'px', 'top:' + (q.y - (y || 0)) + 'px', 'right:auto', 'bottom:auto', 'width:' + q.w + 'px', 'max-width:none', 'height:' + q.h + 'px', 'box-sizing:border-box'].forEach(r => { const n = r.indexOf(':'); k.style.setProperty(r.slice(0, n), r.slice(n + 1), 'important'); });
-    c.append(k); });
+    d.append(k); });
   return c;
 }
-function sfondoScena(sc){
-  return (b, fermo) => { if(fermo) return; sc.style.filter = b < 0.02 ? '' : 'blur(' + (b * 12).toFixed(1) + 'px) brightness(' + (1 - b * 0.1).toFixed(3) + ')'; sc.style.scale = 1 - b * 0.06; };
-}
+const stratoScena = sc => ({el: sc, css: b => ({filter: 'blur(' + (b * 12).toFixed(2) + 'px) brightness(' + (1 - b * 0.1).toFixed(4) + ')', scale: (1 - b * 0.06).toFixed(5)})});
 /* cambia = la funzione che cambia schermata. Torna false se non si anima. */
 function cambiaVolando(da, cambia, quali, piano){
   if(!siVola() || !da) return false;
   if(VOLO) VOLO.taglia();
-  const sc = copiaVista(quali.scena), z0 = quali.sopra ? 45 : 30;
+  const sc = copiaVista(quali), z0 = 45;
   cambia();
-  const y = quali.cima ? Math.max(0, riquadro(document.querySelector('main')).y) : 0, fi = copiaVista(quali.finestra, y);
+  const fi = copiaVista(quali);
   /* rimpicciolendosi la scena lascerebbe vedere ai bordi quella nuova */
   const dietro = document.createElement('div'); dietro.className = 'copia-vista'; dietro.style.zIndex = z0; dietro.append(sc);
-  sc.style.position = 'absolute'; sc.style.transformOrigin = '50% 50%'; fi.style.zIndex = z0 + 1; fi.style.top = y + 'px';
+  sc.style.position = 'absolute'; sc.style.transformOrigin = '50% 50%'; fi.style.zIndex = z0 + 1;
   document.body.append(dietro, fi);
-  vola({el: fi, L: largoPagina(), A: altoPagina() - y, y, da, apre: true, tondo: quali.tondo, z0: z0 + 1, sfondo: sfondoScena(sc), fine(){ dietro.remove(); fi.remove(); }});
+  vola({el: fi, dentro: fi.firstChild, L: largoPagina(), A: altoPagina(), da, apre: true, strati: [stratoScena(sc)], fine(){ dietro.remove(); fi.remove(); }});
+  return true;
+}
+/* ---------- I GIORNI ----------
+   "Se clicco l'1 e sono sul 31, il 31 non deve scomparire: l'1 gli va sopra"
+   (31 dicembre). Il giorno di prima resta fermo e nitido. Quello nuovo esce
+   da destra, dietro la colonna, all'altezza del suo numero: gia intero e gia
+   leggibile (parte a NASCE della misura vera, non da zero), e gli si posa
+   sopra. Si muove una pagina sola, dritta, tutta insieme: e il volo piu
+   leggero. */
+const NASCE = 0.6;
+let GIORNI_SU = null;
+function giornoSopra(da, cambia){
+  if(!siVola() || !da) return false;
+  /* chi tocca un altro giorno mentre uno sta ancora arrivando: quello finisce
+     il suo giro per conto suo, e il nuovo gli passa sopra */
+  let sotto = null;
+  if(VOLO && VOLO.o.giorno){ sotto = GIORNI_SU; sotto.via.push(VOLO.lascia()); } else if(VOLO) VOLO.taglia();
+  const sc = sotto ? null : copiaVista(['header.top', 'main']);
+  cambia();
+  /* la pagina che vola e il foglio grigio, coi suoi angoli tondi; la fascia
+     bianca sopra il foglio cambia per ultima */
+  const cima = Math.max(0, riquadro(document.querySelector('main')).y), y = Math.max(cima, riquadro(document.querySelector('#v-piano .foglio') || document.querySelector('main')).y), L = largoPagina(), A = altoPagina() - y, fi = copiaVista(['main'], y);
+  const fascia = copiaVista(['main'], cima), buio = document.createElement('div'), ombra = document.createElement('div'); buio.className = 'giorno-buio'; ombra.className = 'giorno-ombra'; fi.classList.add('giorno-su');
+  [buio, ombra, fi].forEach(n => { n.style.top = y + 'px'; n.style.height = A + 'px'; }); fascia.style.top = cima + 'px'; fascia.style.bottom = 'auto'; fascia.style.height = y - cima + 24 + 'px';
+  const nodi = [sc, buio, fascia, ombra, fi].filter(Boolean); nodi.forEach(n => { n.style.zIndex = 30; document.body.append(n); });
+  const pieno = forma({x: 0, y: 0, w: L, h: A}, 0), k0 = NASCE, piccolo = {cx: L + L * k0 / 2, cy: Math.max(A * k0 / 2, da.q.y + da.q.h / 2 - y), w: L * k0, h: A * k0, r: 0}, v = {A, da: piccolo};
+  const quadri = traiettoria(v, Object.assign({}, piccolo), {cx: 0, cy: 0, w: 0, h: 0, r: 0}, pieno, {apre: true}), durata = (quadri.length - 1) * PASSO, anime = [], anima = animaDa(anime, durata);
+  /* a destra resta sempre attaccata al bordo, dietro la colonna */
+  const pose = quadri.map(({z}) => { const k = Math.min(1, z.w / L), s = (k - k0) / (1 - k0), x = Math.max(L * (1 - k), z.cx - L * k / 2), su = Math.max(0, z.cy - A * k / 2);
+    return {t: `translate(${x.toFixed(2)}px,${su.toFixed(2)}px) scale(${k.toFixed(5)})`, ombra: liscio(0, 0.12, s) * (1 - liscio(0.8, 1, s)), fascia: liscio(0.7, 1, s), buio: liscio(0, 0.4, s) * (1 - liscio(0.8, 1, s))}; });
+  fi.classList.add('in-volo');
+  anima(fi, {transform: pose.map(p => p.t)}); anima(ombra, {transform: pose.map(p => p.t), opacity: pose.map(p => p.ombra)}); anima(buio, {opacity: pose.map(p => p.buio)}); anima(fascia, {opacity: pose.map(p => p.fascia)});
+  const io = GIORNI_SU = {nodi: (sotto ? sotto.nodi : []).concat(nodi), via: sotto ? sotto.via : []};
+  corri({o: {giorno: true, el: fi, apre: true}, anime, durata, quadri, togli(){}, fine(via){ io.nodi.forEach(n => n.remove()); via(); io.via.forEach(f => f()); }});
   return true;
 }
 /* il profilo si stacca col dito, come un piatto: la copia segue il dito, e
@@ -20298,13 +20409,13 @@ function profiloStacca(){
   const y = window.scrollY, fi = copiaVista(['header.top', 'main', '#flottanti']), velo = document.createElement('div'), prima = VISTA_PRIMA && VISTA_PRIMA !== 'profilo' ? VISTA_PRIMA : 'piano';
   velo.className = 'velo-vista'; fi.style.zIndex = 46; fi.classList.add('in-volo');
   document.body.append(velo, fi); vai(prima);
-  const sfondo = (b, fermo) => { if(!fermo) velo.style.webkitBackdropFilter = velo.style.backdropFilter = b < 0.02 ? 'none' : 'blur(' + (b * 12).toFixed(1) + 'px)'; };
+  const strato = {el: velo, css: b => ({[SFOCA]: 'blur(' + (b * 12).toFixed(2) + 'px)'})}, sfondo = b => Object.assign(velo.style, strato.css(b));
   const via = () => { velo.remove(); fi.remove(); }, L = largoPagina(), A = altoPagina();
   sfondo(1);
   return {tieni: (g, t) => tieniFinestra(fi, L, A, g, t, sfondo),
     lascia(va, s){
       const da = va ? origineDi(document.getElementById('fl-profilo')) : null;
-      vola(Object.assign({el: fi, L, A, da, apre: !va, z0: 46, sfondo, fine(){ if(!va){ vai('profilo'); window.scrollTo(0, y); if(VERSO) document.body.scrollTop = y; } via(); }}, s));
+      vola(Object.assign({el: fi, dentro: fi.firstChild, L, A, da, apre: !va, strati: [strato], fine(){ if(!va){ vai('profilo'); window.scrollTo(0, y); if(VERSO) document.body.scrollTop = y; } via(); }}, s));
     }};
 }
 /* la finestra staccata dallo schermo: il punto sotto il dito resta sotto il
@@ -20313,13 +20424,18 @@ function profiloStacca(){
 function tieniFinestra(el, L, A, g, t, sfondo){
   const q = Math.min(1, g.d / L), k = 1 - 0.34 * q, y = (t.y - g.y) * Math.min(1, g.d / 90), ora = performance.now();
   const z = {cx: g.x + g.d + (L / 2 - g.x) * k, cy: g.y + y + (A / 2 - g.y) * k, w: L * k, h: A * k, r: tondo() * Math.min(1, g.d / 26)}, fondo = 1 - 0.55 * q;
-  posaFinestra({L, A, da: {h: 0}, pezzi: [el], q: {x: 0, y: 0, w: 1, h: 1}}, z, 0); sfondo(fondo);
+  const c = posa({L, A, da: {h: 0}, q: null}, z); el.style.transform = c.fuori; el.style.borderRadius = c.tondo; sfondo(fondo);
   const p = g.su, vy = p && ora > p.ora ? (z.cy - p.z.cy) / (ora - p.ora) * 1000 : 0;
   return {z, fondo, ora, vy: p ? p.vy * 0.5 + vy * 0.5 : 0};
 }
 
 (function(){
   if(typeof document === 'undefined') return;
+  /* chi comincia a scorrere un giorno che sta ancora finendo di aprirsi deve
+     muovere quello vero, non la copia */
+  const copia = () => VOLO && VOLO.o.el.classList.contains('copia-vista') && VOLO.o.apre;
+  document.addEventListener('touchstart', e => { if(copia() && VOLO.fatto > 0.45 && !e.target.closest('#flottanti')) VOLO.taglia(); }, {capture: true, passive: true});
+  window.addEventListener('scroll', () => { if(copia() && VOLO.fatto > 0.05) VOLO.taglia(); }, {passive: true});
   document.addEventListener('click', e => { const el = siVola() ? sorgenteDi(e.target) : null; TOCCO = el ? {t: performance.now(), o: origineDi(el)} : null; }, true);
 })();
 
@@ -20421,7 +20537,7 @@ function entraFinestra(pagina){
   if(pagina){ if(siVola()) apreDalTocco(); else assestaDietro(); return; }
   m.classList.remove('entra', 'sale'); void m.offsetWidth; m.classList.add(cl);
   assestaDietro();
-  setTimeout(() => m.classList.remove(cl), 720);
+  setTimeout(() => m.classList.remove(cl), 480);
 }
 
 /* ---------- ANDARE VIA ---------- */
@@ -20443,10 +20559,10 @@ function via(spinta){
       if($('#modal-content').firstChild === segno) fatto();
       puliziaGesti();
       if(m.classList.contains('on')) assestaDietro();
-    }}, da.z ? {z: da.z, vz: da.vz, fondo: da.fondo, forza: da.forza} : {}));
+    }}, da.z ? {z: da.z, vz: da.vz, fondo: da.fondo, subito: true} : {}));
     return;
   }
-  box.style.transition = 'transform .28s ' + CURVA; bg.style.transition = 'opacity .28s';
+  box.style.transition = 'transform .19s ' + CURVA; bg.style.transition = 'opacity .19s';
   box.style.transform = 'translateY(100%)'; bg.style.opacity = 0;
   setTimeout(() => {
     IN_USCITA = false;
@@ -20454,7 +20570,7 @@ function via(spinta){
     if($('#modal-content').firstChild === segno) fatto();
     puliziaGesti();
     if(m.classList.contains('on')) assestaDietro();
-  }, 285);
+  }, 195);
 }
 
 /* ---------- IL DITO ---------- */
@@ -20499,13 +20615,13 @@ function via(spinta){
     const lascia = e && e.type !== 'touchcancel' && (q.d > basta || (v > 0.45 && q.d > 20));
     if(q.pagina){
       const s = {z: q.su.z, vz: {cx: v * 1000, cy: q.su.vy}, fondo: q.su.fondo};
-      if(lascia) via(s); else voloPagina(true, Object.assign({da: null, fine: assestaDietro}, s));
+      if(lascia) via(s); else voloPagina(true, Object.assign({da: null, subito: true, fine: assestaDietro}, s));
       return;
     }
     if(lascia){ via(); return; }
-    box.style.transition = 'transform .3s ' + CURVA; bg.style.transition = 'opacity .3s';
+    box.style.transition = 'transform .2s ' + CURVA; bg.style.transition = 'opacity .2s';
     box.style.transform = ''; bg.style.opacity = '';
-    setTimeout(() => { if(!g && !IN_USCITA) puliziaGesti(); }, 310);
+    setTimeout(() => { if(!g && !IN_USCITA) puliziaGesti(); }, 215);
   }
   modal.addEventListener('touchstart', inizio, {passive: true});
   modal.addEventListener('touchmove', muovi, {passive: false});
